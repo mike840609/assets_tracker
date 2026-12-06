@@ -223,6 +223,7 @@ const COINGECKO_IDS: Record<string, string> = {
   FIL: "filecoin",
   NEAR: "near",
   APT: "aptos",
+  XNO: "nano",
 };
 
 // Some exchanges are quoted by Yahoo in a currency's *minor* unit rather than
