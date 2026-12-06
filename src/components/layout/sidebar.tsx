@@ -306,8 +306,9 @@ export function MobileNav() {
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
 
   // The mobile "Plan" tab opens the consolidated hub at /goals (Goals + Watchlist +
-  // Projections sub-tabs). Labeled "Plan" so the watchlist/projections sub-views are
-  // a discoverable promise — they have no slot of their own in the 5-item bar.
+  // Projections sub-tabs). The bar is icon-only, so the tab's name lives in its
+  // aria-label and the Target icon carries the hub promise — the sub-views have no
+  // slot of their own in the 5-item bar.
   const navItems = [
     { label: t("nav.dashboard"), href: "/", icon: LayoutDashboard },
     { label: t("nav.accounts"), href: "/accounts", icon: Copy },
@@ -374,7 +375,7 @@ export function MobileNav() {
   return (
     <nav
       className={cn(
-        "md:hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-sm flex items-stretch gap-1 px-2 py-1.5 rounded-full border border-border/60 bg-background/95 dark:bg-card/95 shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.15),0_4px_12px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-6px_28px_-4px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] transition-transform motion-normal will-change-transform",
+        "md:hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 w-[calc(100%-1.5rem)] max-w-sm flex items-stretch gap-1 p-[1.5px] rounded-full border border-border/60 bg-background/95 dark:bg-card/95 shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.15),0_4px_12px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-6px_28px_-4px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] transition-transform motion-normal will-change-transform",
         hidden && "translate-y-[calc(100%+1.75rem+env(safe-area-inset-bottom))]",
       )}
     >
@@ -418,26 +419,23 @@ export function MobileNav() {
                 router.push(item.href);
               });
             }}
-            className="group relative flex flex-1 basis-0 min-w-0 min-h-12 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+            className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
             aria-label={item.label}
             aria-current={isActive ? "page" : undefined}
           >
             <span
               className={cn(
-                "flex w-full h-full flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-full text-[10px] font-medium tracking-tight normal-case transition-colors motion-normal",
-                isActive
-                  ? "text-primary font-semibold"
-                  : "text-muted-foreground group-hover:text-foreground",
+                "flex h-full w-full items-center justify-center rounded-full transition-colors motion-normal",
+                isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
               )}
             >
               <Icon
                 key={isActive ? "on" : "off"}
                 className={cn(
                   "transition-transform motion-fast",
-                  isActive ? "motion-safe:ios-tab-pop h-[20px] w-[20px]" : "h-[18px] w-[18px]",
+                  isActive ? "motion-safe:ios-tab-pop h-[22px] w-[22px]" : "h-5 w-5",
                 )}
               />
-              <span className="truncate w-full text-center">{item.label}</span>
             </span>
           </button>
         );
