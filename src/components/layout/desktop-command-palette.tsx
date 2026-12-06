@@ -6,7 +6,6 @@ import {
   BarChart3,
   CalendarDays,
   ChartCandlestick,
-  Copy,
   History,
   LayoutDashboard,
   LogOut,
@@ -18,6 +17,7 @@ import {
   Sparkles,
   Target,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import {
@@ -59,7 +59,7 @@ export function DesktopCommandPaletteDialog({
   const navItems = useMemo(
     () => [
       { href: "/", label: t("nav.dashboard"), icon: LayoutDashboard, kbd: "1" },
-      { href: "/accounts", label: t("nav.accounts"), icon: Copy, kbd: "2" },
+      { href: "/accounts", label: t("nav.accounts"), icon: Wallet, kbd: "2" },
       { href: "/goals", label: t("nav.goals"), icon: Target, kbd: "3" },
       { href: "/stocks", label: t("nav.stocks"), icon: ChartCandlestick, kbd: "4" },
       { href: "/analysis", label: t("nav.analysis"), icon: BarChart3, kbd: "5" },
