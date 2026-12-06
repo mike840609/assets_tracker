@@ -10,7 +10,6 @@ import {
   ChartCandlestick,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Eye,
   EyeOff,
   History,
@@ -19,6 +18,7 @@ import {
   Settings,
   Target,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
 import { usePrivacyMode } from "./privacy-mode-context";
@@ -124,7 +124,7 @@ export function Sidebar({
 
   const navItems = [
     { label: t("nav.dashboard"), href: "/", icon: LayoutDashboard },
-    { label: t("nav.accounts"), href: "/accounts", icon: Copy },
+    { label: t("nav.accounts"), href: "/accounts", icon: Wallet },
     { label: t("nav.goals"), href: "/goals", icon: Target },
     { label: t("nav.stocks"), href: "/stocks", icon: ChartCandlestick },
     { label: t("nav.analysis"), href: "/analysis", icon: BarChart3 },
@@ -311,7 +311,7 @@ export function MobileNav() {
   // slot of their own in the 5-item bar.
   const navItems = [
     { label: t("nav.dashboard"), href: "/", icon: LayoutDashboard },
-    { label: t("nav.accounts"), href: "/accounts", icon: Copy },
+    { label: t("nav.accounts"), href: "/accounts", icon: Wallet },
     { label: t("nav.plan"), href: "/goals", icon: Target },
     { label: t("nav.analysis"), href: "/analysis", icon: BarChart3 },
     { label: t("nav.history"), href: "/history", icon: History },
@@ -385,7 +385,7 @@ export function MobileNav() {
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute left-0 top-0 rounded-full bg-primary/15 dark:bg-primary/20",
+          "pointer-events-none absolute left-0 top-0 rounded-full bg-primary/25",
           animate &&
             "transition-[transform,opacity] duration-[280ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
         )}
