@@ -825,4 +825,27 @@ describe("fetchCryptoPrices — bounded CoinGecko requests", () => {
     expect(result.has("COIN50-USD")).toBe(false);
     expect(result.has("COIN119-USD")).toBe(true);
   });
+
+  it("asks CoinGecko for Nano by its coin id, not its XNO ticker", async () => {
+    vi.mocked(getYahooClient).mockResolvedValue({
+      quote: vi.fn().mockResolvedValue([]),
+    } as never);
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => coinGeckoPayload(url, 0.9),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchCryptoPrices(["XNO-USD"]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.searchParams.get("ids")).toBe("nano");
+    expect(result.get("XNO-USD")?.price).toBe(0.9);
+  });
 });
