@@ -331,8 +331,8 @@ export function MobileNav() {
   // and translate the pill there; only `transform` is transitioned (the buttons are
   // equal-width, so width/height stay constant). `animate` gates the transition on
   // for one frame after the first measurement so the pill places itself on mount
-  // without sliding in from the left edge. routes not in the tab bar (e.g. /history)
-  // leave activeIndex at -1, hiding the pill.
+  // without sliding in from the left edge. Routes outside the tab bar (e.g.
+  // /settings) leave activeIndex at -1, hiding the pill.
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [indicator, setIndicator] = useState<{
     x: number;
@@ -372,6 +372,8 @@ export function MobileNav() {
     }
   }, [indicator, animate]);
 
+  // 49px = 44px touch target + 2 × 1.5px padding + 2 × 1px border, the iOS
+  // tab-bar height.
   return (
     <nav
       className={cn(
@@ -419,7 +421,7 @@ export function MobileNav() {
                 router.push(item.href);
               });
             }}
-            className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+            className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             aria-label={item.label}
             aria-current={isActive ? "page" : undefined}
           >
