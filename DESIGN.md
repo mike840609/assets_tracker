@@ -264,7 +264,7 @@ Navigation changes shape by device but keeps the same vocabulary of icons, activ
 
 - **Desktop Sidebar:** 256px expanded or 72px collapsed, sidebar background at 80% opacity with backdrop blur, active items use primary text plus a primary tint block and thin border.
 - **Mobile Header:** Safe-area aware, large-title synchronized, with logo fading away as the page title collapses.
-- **Mobile Tab Bar:** Floating full-pill dock, max-width 24rem, 49px tall to match the iOS tab bar, safe-area aware, icon-only, five items only. Active item uses a primary icon and a primary tint pill; inactive icons stay muted until hover/tap. Without visible labels, each tab's name ships as its `aria-label`.
+- **Mobile Tab Bar:** Floating full-pill dock, 16px side gutters, max-width 24rem, 49px tall to match the iOS tab bar, safe-area aware, icon-only, five items only. Active item uses a primary icon and a primary tint pill; inactive icons stay muted until hover/tap. Without visible labels, each tab's name ships as its `aria-label`.
 - **Command Entry:** Search affordance uses muted background, thin border, and monospace keyboard hints.
 
 ### Dialogs / Sheets
