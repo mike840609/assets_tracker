@@ -25,7 +25,12 @@ import { DiscardConfirmDialog } from "@/components/discard-confirm-dialog";
 import type { SerializedAccountWithHoldings } from "@/lib/types";
 import { HoldingSearch } from "./holding-search";
 import type { SearchResult } from "./holding-search";
-import { maskAmountInput, parseAmountInput, formatAmountInput } from "@/lib/amount-input";
+import {
+  maskAmountInput,
+  parseAmountInput,
+  formatAmountInput,
+  formatHoldingAmountInput,
+} from "@/lib/amount-input";
 import { HOLDING_ASSET_TYPES } from "@/lib/enums";
 
 // ssr: false gives it its own Suspense boundary; see accounts-list.tsx.
@@ -112,7 +117,7 @@ export function QuickAddHolding({
       return;
     }
     setQuantityError("");
-    setQuantity(formatAmountInput(parsed, 6));
+    setQuantity(formatHoldingAmountInput(parsed));
   }
 
   function handleUnitPriceChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -133,7 +138,7 @@ export function QuickAddHolding({
       setUnitPrice("");
       return;
     }
-    setUnitPrice(formatAmountInput(result.value, 6));
+    setUnitPrice(formatHoldingAmountInput(result.value));
   }
 
   function selectResult(result: SearchResult) {

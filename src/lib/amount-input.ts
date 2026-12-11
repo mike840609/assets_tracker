@@ -33,3 +33,17 @@ export function parseAmountInput(value: string): number {
 export function formatAmountInput(value: number, maxFractionDigits = 2): string {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: maxFractionDigits }).format(value);
 }
+
+/**
+ * Fraction digits for holding quantity and unit-price inputs. `Holding.quantity`
+ * and `HoldingTransaction.unitPrice` are stored as Decimal(28, 8), so the input
+ * keeps all 8 places. With fewer, a crypto quantity such as 0.12345678 BTC (or a
+ * unit price such as 0.00001234) is rounded when the field is re-rendered, and
+ * the rounded number is what gets saved.
+ */
+export const HOLDING_AMOUNT_FRACTION_DIGITS = 8;
+
+/** {@link formatAmountInput} at the scale holding quantities and unit prices are stored with. */
+export function formatHoldingAmountInput(value: number): string {
+  return formatAmountInput(value, HOLDING_AMOUNT_FRACTION_DIGITS);
+}
