@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, TriangleAlert } from "lucide-react";
-import { useReducedMotion } from "framer-motion";
+import { useDashboardReducedMotion } from "@/hooks/use-dashboard-reduced-motion";
 import { useTranslations } from "next-intl";
 import { Treemap, type TreemapNode } from "recharts";
 import { useDensity } from "@/components/layout/density-context";
@@ -216,7 +216,7 @@ export function PortfolioHeatmap({
   const { density } = useDensity();
   const isCompact = density === "compact";
   const isPhone = useIsMobile(640);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useDashboardReducedMotion();
   const chartSummaryId = useId();
   const chartRef = useRef<HTMLDivElement>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
