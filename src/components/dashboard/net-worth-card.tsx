@@ -126,7 +126,10 @@ export function NetWorthCard({
 
   const animatedNetWorth = useCountUp(netWorth, 600);
 
-  const delta = previousNetWorth !== undefined ? netWorth - previousNetWorth : null;
+  const delta =
+    previousNetWorth !== undefined
+      ? Math.round((netWorth - previousNetWorth) * 100) / 100 || 0
+      : null;
   const pct =
     delta !== null && previousNetWorth !== undefined && previousNetWorth !== 0
       ? (delta / Math.abs(previousNetWorth)) * 100
@@ -207,12 +210,17 @@ export function NetWorthCard({
                   )}
                   <span className="truncate">
                     {deltaSign}
-                    {formatCurrency(delta, baseCurrency)}
+                    {formatCurrency(delta, baseCurrency, { maxDecimals: 2, locale })}
                   </span>
                 </div>
                 <span className={`text-xs font-semibold tabular-nums ${deltaColor}`}>
                   {deltaSign}
-                  {pct.toFixed(2)}%
+                  {Math.abs(pct) < 0.005 && pct !== 0
+                    ? pct < 0
+                      ? "−<0.01"
+                      : "<0.01"
+                    : pct.toFixed(2)}
+                  %
                 </span>
               </div>
               {snapshotLabel && (
