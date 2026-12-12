@@ -73,8 +73,7 @@ const fetchPreviousSnapshot = cache(fetchPreviousSnapshotInner);
 
 /**
  * Cached "prices last updated" read. Invalidated via the `prices` tag on
- * refresh paths; the client-side `clientRefreshAt` overlay in DashboardActions
- * covers refreshes that changed nothing.
+ * refresh paths. Only display the timestamp recorded by the server.
  */
 async function fetchLastPriceUpdate(): Promise<string | null> {
   "use cache";

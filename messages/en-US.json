@@ -851,6 +851,10 @@
     "accountCount": "{count, plural, =0 {no accounts} one {# account} other {# accounts}}"
   },
   "dashboardActions": {
+    "offline": "Offline · Showing previous data",
+    "cachedPage": "Cached page · {time}",
+    "expired": "Session expired. Sign in again",
+    "partial": "Some quotes are still cached",
     "pricesUpdated": "Prices updated {age}",
     "pricesUpdatedMobile": "{age}",
     "snapshot": "Snapshot {age}",
@@ -1146,6 +1150,7 @@
     "closeHint": "Set to 0 to close the position."
   },
   "accountDetail": {
+    "enterBalance": "Enter new balance",
     "backdateNote": "Shows in ledgers and analysis; past net-worth history isn't recalculated.",
     "breadcrumb": "Accounts",
     "deleteAccount": "Delete Account",

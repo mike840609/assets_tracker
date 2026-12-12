@@ -197,6 +197,15 @@ function raceWithTimeout(event, network, cached, timeoutMs) {
   });
 }
 
+// Mark only a document actually served from cache. The cached copy stays untouched.
+function cachedDocument(response) {
+  const date = Date.parse(response.headers?.get?.("date"));
+  if (!Number.isFinite(date) || typeof Response === "undefined") return response;
+  const headers = new Headers(response.headers);
+  headers.append("Server-Timing", 'astt-cache;desc="' + date + '"');
+  return new Response(response.body, { status: response.status, headers });
+}
+
 async function handleNavigation(event) {
   const generation = navCacheGeneration;
   const cache = await caches.open(NAV_CACHE);
@@ -222,17 +231,18 @@ async function handleNavigation(event) {
       });
     const cached = isLogin ? undefined : await cache.match(event.request);
     if (cached && isFresh(cached)) {
-      return await raceWithTimeout(event, network, cached, NAV_TIMEOUT_MS);
+      const result = await raceWithTimeout(event, network, cached, NAV_TIMEOUT_MS);
+      return result === cached ? cachedDocument(cached) : result;
     }
     const offline = await cache.match(OFFLINE_URL);
     if (!offline) return await network;
     return await raceWithTimeout(event, network, offline, NAV_OFFLINE_TIMEOUT_MS);
   } catch {
     const cached = isLogin ? undefined : await cache.match(event.request);
-    if (cached && isFresh(cached)) return cached;
+    if (cached && isFresh(cached)) return cachedDocument(cached);
     const offline = await cache.match(OFFLINE_URL);
     if (offline) return offline;
-    if (cached) return cached;
+    if (cached && !isLogin) return cachedDocument(cached);
     throw new Error("offline and no cache");
   }
 }

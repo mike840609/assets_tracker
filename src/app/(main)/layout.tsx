@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Sidebar, MobileNav } from "@/components/layout/sidebar";
 import { MobileHeader } from "@/components/layout/mobile-header";
+import { DataStatus } from "@/components/layout/data-status";
 import { MobileMainShell } from "@/components/layout/mobile-main-shell";
 import { PullToRefreshIndicator } from "@/components/layout/pull-to-refresh-indicator";
 import { PrivacyModeProvider } from "@/components/layout/privacy-mode-context";
@@ -89,6 +90,7 @@ async function AuthenticatedMainLayout({
               </Suspense>
               <PullToRefreshIndicator />
               <MobileMainShell>
+                <DataStatus demo={demoExpiry !== null} />
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
                   <MobileHeader disableAutoHide={demoExpiry !== null} />
                   {demoExpiry ? <DemoModeBanner expiresAt={demoExpiry} /> : null}

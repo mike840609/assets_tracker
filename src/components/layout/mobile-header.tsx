@@ -10,6 +10,7 @@ import { useLargeTitle } from "./large-title-context";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { hapticTick } from "@/lib/haptics";
+import { useAccountReturn } from "./account-return";
 import { AppIcon } from "./app-icon";
 
 function getPageTitle(pathname: string, nav: (k: string) => string): string {
@@ -36,9 +37,11 @@ export function MobileHeader({ disableAutoHide = false }: { disableAutoHide?: bo
   const isNestedRoute = pathname !== "/" && /^\/[^/]+\/.+/.test(pathname);
   const showBackButton = isNestedRoute && !isVisible;
 
+  const returnToSource = useAccountReturn();
   const handleBack = () => {
     hapticTick();
-    router.back();
+    if (pathname.startsWith("/accounts/")) returnToSource();
+    else router.back();
   };
 
   return (

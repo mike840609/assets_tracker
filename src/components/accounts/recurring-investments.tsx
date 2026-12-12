@@ -1,4 +1,5 @@
 "use client";
+import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -51,6 +52,7 @@ export function RecurringInvestments({
   onChange?: () => void;
 }) {
   const t = useTranslations("recurringInvest");
+  const { privacyMode } = usePrivacyMode();
   const tCommon = useTranslations("common");
   const isMobile = useIsMobile();
 
@@ -391,7 +393,7 @@ export function RecurringInvestments({
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="font-mono font-semibold text-sm">{rule.symbol}</span>
                     <span className="text-sm tabular-nums">
-                      {formatCurrency(rule.amount, currency)}
+                      {privacyMode ? "***" : formatCurrency(rule.amount, currency)}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {t(`freq${rule.frequency}` as Parameters<typeof t>[0])}

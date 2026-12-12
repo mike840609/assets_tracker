@@ -3,6 +3,7 @@
 import { useState, useMemo, startTransition, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAccountReturn } from "@/components/layout/account-return";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,7 @@ export function AccountDetail({
   ratesMap?: Record<string, number>;
   isDemo?: boolean;
 }) {
+  const returnToSource = useAccountReturn();
   const router = useRouter();
   const t = useTranslations();
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -331,14 +333,14 @@ export function AccountDetail({
     <>
       {/* Mobile Back Nav */}
       <div className="flex items-center gap-1.5 mb-4 md:hidden">
-        <Link
-          href="/accounts"
+        <button
+          type="button"
+          onClick={returnToSource}
           className="inline-flex items-center gap-0.5 text-sm font-medium text-primary hover:text-primary/80 active:text-primary/60 transition-colors -ml-1"
-          transitionTypes={["nav-back"]}
         >
           <ChevronLeft className="h-5 w-5" />
           {t("accountDetail.breadcrumb")}
-        </Link>
+        </button>
       </div>
 
       {/* Desktop Breadcrumb */}

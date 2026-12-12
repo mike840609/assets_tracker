@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { RefreshCw, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { hapticTick } from "@/lib/haptics";
 import { refreshMarketData } from "@/lib/refresh-client";
 import { useRefreshCooldown } from "@/hooks/use-refresh-cooldown";
@@ -18,10 +18,11 @@ interface DashboardActionsProps {
 }
 
 export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: DashboardActionsProps) {
+  const locale = useLocale();
   const router = useRouter();
   const t = useTranslations("dashboardActions");
   const [refreshing, setRefreshing] = useState(false);
-  const [clientRefreshAt, setClientRefreshAt] = useState<string | null>(null);
+
   const { coolingDown, secondsLeft } = useRefreshCooldown();
 
   const handleRefreshPrices = useCallback(async () => {
@@ -33,8 +34,7 @@ export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: Dashboar
         case "updated":
           toast.success(t("refreshSuccess", { count: outcome.prices }));
           if (outcome.ratesFetchFailed) toast.warning(t("ratesRefreshFailed"));
-          setClientRefreshAt(new Date().toISOString());
-          if (outcome.changed > 0) router.refresh();
+          router.refresh();
           break;
         case "fresh":
           if (outcome.ratesFetchFailed) {
@@ -63,28 +63,24 @@ export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: Dashboar
     return () => window.removeEventListener("prices:refresh", handler);
   }, [handleRefreshPrices]);
 
-  // Pull-to-refresh runs its own fetch and dispatches "prices:refreshed" when done.
-  // Stamp clientRefreshAt so the badge shows the user's action time even when the
-  // server-side updatedAt didn't move (e.g. refreshAllPrices returned `updated: 0`).
-  useEffect(() => {
-    const handler = () => setClientRefreshAt(new Date().toISOString());
-    window.addEventListener("prices:refreshed", handler);
-    return () => window.removeEventListener("prices:refreshed", handler);
-  }, []);
-
-  const effectiveLastUpdate =
-    clientRefreshAt && (!lastPriceUpdate || clientRefreshAt > lastPriceUpdate)
-      ? clientRefreshAt
-      : lastPriceUpdate;
-
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 justify-between">
       <div
-        className="flex flex-nowrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground overflow-hidden min-w-0"
+        className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground overflow-hidden min-w-0"
         aria-live="polite"
       >
-        {effectiveLastUpdate && (
-          <FreshnessBadge kind="price" timestamp={effectiveLastUpdate} mobileShort />
+        {lastPriceUpdate && (
+          <>
+            <FreshnessBadge kind="price" timestamp={lastPriceUpdate} mobileShort />
+            <time dateTime={lastPriceUpdate}>
+              {new Date(lastPriceUpdate).toLocaleString(locale, {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: "Asia/Taipei",
+              })}{" "}
+              (UTC+8)
+            </time>
+          </>
         )}
         {lastSnapshotDate && (
           // Only surfaces when the daily cron has missed 2+ days — a real gap,
@@ -96,7 +92,7 @@ export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: Dashboar
             showOnlyWhenStale
           />
         )}
-        {!effectiveLastUpdate && !lastSnapshotDate && (
+        {!lastPriceUpdate && (
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" />
             {t("noPriceData")}

@@ -75,6 +75,9 @@ export async function refreshMarketData(): Promise<RefreshOutcome> {
       data: { prices: priceData, rates: ratesData },
     } = (await res.json()) as { data: { prices: RefreshPayload; rates: RefreshPayload } };
 
+    window.dispatchEvent(
+      new CustomEvent("prices:partial", { detail: priceData.outcome === "partial_success" }),
+    );
     const pricesUpdated = priceData.updated ?? 0;
     const ratesUpdated = ratesData.updated ?? 0;
     if (isTotalPriceRefreshFailure(priceData.outcome)) return { status: "error" };

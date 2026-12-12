@@ -851,6 +851,10 @@
     "accountCount": "{count, plural, =0 {无账户} other {# 个账户}}"
   },
   "dashboardActions": {
+    "offline": "离线中，显示上次数据",
+    "cachedPage": "缓存页面 · {time}",
+    "expired": "登录已过期，请重新登录",
+    "partial": "部分报价仍使用缓存",
     "pricesUpdated": "价格更新于 {age}",
     "pricesUpdatedMobile": "{age}",
     "snapshot": "快照于 {age}",
@@ -1146,6 +1150,7 @@
     "closeHint": "设为 0 即可平仓。"
   },
   "accountDetail": {
+    "enterBalance": "输入新余额",
     "backdateNote": "会显示在账目与分析中；过往的净值历史不会重新计算。",
     "breadcrumb": "账户",
     "deleteAccount": "删除账户",

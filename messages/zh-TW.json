@@ -851,6 +851,10 @@
     "accountCount": "{count, plural, =0 {無帳戶} other {# 個帳戶}}"
   },
   "dashboardActions": {
+    "offline": "離線中，顯示上次資料",
+    "cachedPage": "快取頁面 · {time}",
+    "expired": "登入已逾期，請重新登入",
+    "partial": "部分報價仍使用快取",
     "pricesUpdated": "價格更新於 {age}",
     "pricesUpdatedMobile": "{age}",
     "snapshot": "快照於 {age}",
@@ -1146,6 +1150,7 @@
     "closeHint": "設為 0 即可平倉。"
   },
   "accountDetail": {
+    "enterBalance": "輸入新餘額",
     "backdateNote": "會顯示於帳目與分析；過去的淨值歷史不會重新計算。",
     "breadcrumb": "帳戶",
     "deleteAccount": "刪除帳戶",
