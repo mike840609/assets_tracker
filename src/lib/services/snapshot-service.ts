@@ -1,4 +1,5 @@
 import "server-only";
+import { snapshotValues } from "../change-sources";
 import { prisma } from "@/lib/prisma";
 import {
   computeNetWorthSummary,
@@ -57,9 +58,7 @@ export async function createSnapshot(
   // the `userId_date_baseCurrency` upsert key stays timezone-independent.
   const today = opts.businessDay ?? taiwanCalendarDay(snapshotTakenAt);
 
-  const breakdown = Object.fromEntries(
-    summary.accounts.map((a) => [a.id, { value: a.totalValue, currency: a.currency }]),
-  );
+  const breakdown = Object.fromEntries(summary.accounts.map((a) => [a.id, snapshotValues(a)]));
 
   const snapshot = await prisma.netWorthSnapshot.upsert({
     where: {

@@ -1,3 +1,4 @@
+import { changeSources } from "@/lib/change-sources";
 import { Suspense, cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -61,7 +62,7 @@ async function fetchPreviousSnapshotInner(userId: string) {
     netWorth: Number(snapshot.netWorth),
     baseCurrency: snapshot.baseCurrency,
     createdAt: snapshot.createdAt.toISOString(),
-    // Keys only: which accounts the snapshot knew about.
+    breakdown,
     accountIds:
       breakdown && typeof breakdown === "object" && !Array.isArray(breakdown)
         ? Object.keys(breakdown)
@@ -243,8 +244,20 @@ async function NetWorthSection({
     }
   }
 
+  let sources = null;
+  if (
+    previousSnapshot?.baseCurrency === baseCurrency &&
+    previousNetWorth !== undefined &&
+    previousSnapshot.accountIds?.length
+  ) {
+    const rates = await getAllExchangeRates();
+    sources = changeSources(summary, previousNetWorth, previousSnapshot.breakdown, (currency) =>
+      resolveRate(rates, currency, baseCurrency),
+    );
+  }
   return (
     <NetWorthCard
+      sources={sources}
       summary={summary}
       previousNetWorth={previousNetWorth}
       previousSnapshotDate={previousNetWorth !== undefined ? previousSnapshot?.date : undefined}

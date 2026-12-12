@@ -64,3 +64,20 @@ describe("NetWorthCard secondary currency", () => {
     expect(html).not.toContain("¥");
   });
 });
+
+it("removes the entire attribution disclosure when private", () => {
+  const props = { summary, previousNetWorth: 60, sources: { cashChange: 20 } };
+  privacy.enabled = false;
+  expect(renderToStaticMarkup(createElement(NetWorthCard, props))).toContain("cashChange");
+  privacy.enabled = true;
+  expect(renderToStaticMarkup(createElement(NetWorthCard, props))).not.toContain("<details");
+});
+
+it("does not show a loss for sub-cent snapshot rounding", () => {
+  privacy.enabled = false;
+  const html = renderToStaticMarkup(
+    createElement(NetWorthCard, { summary, previousNetWorth: 80.001 }),
+  );
+  expect(html).not.toContain("-$0");
+  expect(html).not.toContain("-0.00");
+});

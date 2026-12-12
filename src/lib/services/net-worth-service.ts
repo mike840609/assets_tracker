@@ -201,6 +201,7 @@ export async function computeNetWorthSummary(
       const marketValue = currentPrice !== null ? currentPrice * quantity * multiplier : null;
       return {
         ...h,
+        quoteCurrency: cached?.currency || h.currency || "USD",
         currentPrice,
         marketValue,
         marketValueInBaseCurrency: null,

@@ -7,6 +7,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { useCountUp } from "@/hooks/use-count-up";
+import type { ChangeSources } from "@/lib/change-sources";
 import type { NetWorthSummary } from "@/lib/types";
 import { TrendingUp, TrendingDown, Layers, Wallet } from "lucide-react";
 
@@ -105,12 +106,14 @@ export function NetWorthCard({
   summary,
   previousNetWorth,
   previousSnapshotDate,
+  sources,
   secondaryCurrency,
   secondaryRate,
 }: {
   summary: NetWorthSummary;
   previousNetWorth?: number;
   previousSnapshotDate?: string;
+  sources?: ChangeSources | null;
   secondaryCurrency?: string | null;
   secondaryRate?: number;
 }) {
@@ -123,7 +126,10 @@ export function NetWorthCard({
 
   const animatedNetWorth = useCountUp(netWorth, 600);
 
-  const delta = previousNetWorth !== undefined ? netWorth - previousNetWorth : null;
+  const delta =
+    previousNetWorth !== undefined
+      ? Math.round((netWorth - previousNetWorth) * 100) / 100 || 0
+      : null;
   const pct =
     delta !== null && previousNetWorth !== undefined && previousNetWorth !== 0
       ? (delta / Math.abs(previousNetWorth)) * 100
@@ -204,12 +210,17 @@ export function NetWorthCard({
                   )}
                   <span className="truncate">
                     {deltaSign}
-                    {formatCurrency(delta, baseCurrency)}
+                    {formatCurrency(delta, baseCurrency, { maxDecimals: 2, locale })}
                   </span>
                 </div>
                 <span className={`text-xs font-semibold tabular-nums ${deltaColor}`}>
                   {deltaSign}
-                  {pct.toFixed(2)}%
+                  {Math.abs(pct) < 0.005 && pct !== 0
+                    ? pct < 0
+                      ? "−<0.01"
+                      : "<0.01"
+                    : pct.toFixed(2)}
+                  %
                 </span>
               </div>
               {snapshotLabel && (
@@ -287,6 +298,42 @@ export function NetWorthCard({
           )}
         </CardContent>
       </Card>
+      {!privacyMode && sources && delta !== null && (
+        <details className="col-span-full rounded-2xl border bg-card px-4 text-sm">
+          <summary className="cursor-pointer py-3 font-medium">
+            {t("changeSources")}{" "}
+            {snapshotLabel && (
+              <span className="text-xs font-normal text-muted-foreground">
+                {t("sinceSnapshot", { date: snapshotLabel })}
+              </span>
+            )}
+          </summary>
+          <dl className="space-y-2 border-t pt-3">
+            {(Object.keys(sources) as (keyof ChangeSources)[]).map((key) => {
+              const amount = sources[key]!;
+              return (
+                <div key={key} className="flex items-baseline justify-between gap-3">
+                  <dt>{t(key)}</dt>
+                  <dd
+                    className={`tabular-nums font-medium ${amount > 0 ? "text-[var(--gain-ink)]" : "text-[var(--loss-ink)]"}`}
+                  >
+                    {amount > 0 ? "+" : ""}
+                    {formatCurrency(amount, baseCurrency, { maxDecimals: 2, locale })}
+                  </dd>
+                </div>
+              );
+            })}
+            <div className="flex justify-between gap-3 border-t pt-2 font-semibold">
+              <dt>{t("totalChange")}</dt>
+              <dd className="tabular-nums">
+                {delta > 0 ? "+" : ""}
+                {formatCurrency(delta, baseCurrency, { maxDecimals: 2, locale })}
+              </dd>
+            </div>
+          </dl>
+          <p className="py-3 text-xs text-muted-foreground">{t("changeNote")}</p>
+        </details>
+      )}
     </div>
   );
 }
