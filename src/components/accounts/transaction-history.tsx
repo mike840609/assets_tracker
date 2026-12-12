@@ -1,5 +1,6 @@
 "use client";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
+import { transactionDisplay } from "@/lib/transaction-display";
 
 import { useRef, useState, useEffect, useCallback, startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ function getDisplayQuantity(tx: SerializedTransaction, isCash: boolean): number 
 }
 
 interface TxRowProps {
-  tx: SerializedTransaction;
+  note: string | null;
   typeLabel: string;
   typeVariant: "default" | "secondary" | "destructive";
   symbol: string | null;
@@ -74,7 +75,7 @@ interface TxRowProps {
 }
 
 function SwipeableTxRow({
-  tx,
+  note,
   typeLabel,
   typeVariant,
   symbol,
@@ -112,7 +113,7 @@ function SwipeableTxRow({
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {[time, tx.note].filter(Boolean).join(" · ")}
+          {[time, note].filter(Boolean).join(" · ")}
         </p>
       </div>
       <div className="text-right shrink-0">
@@ -594,11 +595,10 @@ export function TransactionHistory({
                     <div key={tx.id}>
                       {index > 0 && <div className="h-px bg-border/60 mx-4" />}
                       <SwipeableTxRow
-                        tx={tx}
+                        {...transactionDisplay(privacyMode, qty, tx.note)}
                         typeLabel={typeLabel}
                         typeVariant={typeVariant}
                         symbol={symbol}
-                        qty={privacyMode ? "***" : qty}
                         time={time}
                         when={[dateKey, time].filter(Boolean).join(" ")}
                         onEdit={() => handleEditClick(tx)}

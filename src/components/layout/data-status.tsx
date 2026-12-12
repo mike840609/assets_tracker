@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { startTransition, useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { refreshMarketData } from "@/lib/refresh-client";
-import { resumePolicy } from "@/lib/resume-policy";
+import { resumeQueue } from "@/lib/resume-policy";
 
-export function DataStatus({ demo }: { demo: boolean }) {
+export function DataStatus({ demo, userId }: { demo: boolean; userId: string }) {
+  const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("dashboardActions");
   const [offline, setOffline] = useState(false);
@@ -21,14 +22,21 @@ export function DataStatus({ demo }: { demo: boolean }) {
     const stamp = Number(
       nav?.serverTiming?.find((entry) => entry.name === "astt-cache")?.description,
     );
+    const dequeue = resumeQueue();
+    function refreshPage() {
+      startTransition(() => {
+        router.refresh();
+        setCache("");
+      });
+    }
     let away = document.hidden ? Date.now() : null;
     let active = true;
     let running = false;
     async function resume(elapsed: number) {
-      const action = resumePolicy(elapsed);
-      if (action === "keep" || running || !navigator.onLine) return;
+      const action = dequeue(elapsed, !document.hidden && !running && navigator.onLine);
+      if (action === "keep") return;
       if (demo) {
-        router.refresh();
+        refreshPage();
         return;
       }
       running = true;
@@ -38,7 +46,7 @@ export function DataStatus({ demo }: { demo: boolean }) {
           signal: AbortSignal.timeout(10000),
         });
         if (!active) return;
-        if (res.status === 401 || (res.ok && !(await res.json())?.user)) {
+        if (res.status === 401 || (res.ok && (await res.json())?.user?.id !== userId)) {
           setExpired(true);
           return;
         }
@@ -54,12 +62,15 @@ export function DataStatus({ demo }: { demo: boolean }) {
               ("ratesFetchFailed" in outcome && outcome.ratesFetchFailed),
           );
         }
-        if (active) router.refresh();
+        if (active) refreshPage();
       } catch {
         if (active) setFailed(true);
       } finally {
         running = false;
-        if (active) setBusy(false);
+        if (active) {
+          setBusy(false);
+          void resume(0);
+        }
       }
     }
     function visibility() {
@@ -77,14 +88,16 @@ export function DataStatus({ demo }: { demo: boolean }) {
     }
     function reconnect() {
       connectivity();
-      void resume(30001);
+      void resume(30000);
     }
     function quotes(event: Event) {
       setPartial((event as CustomEvent<boolean>).detail);
+      setFailed(false);
     }
     function init() {
       connectivity();
-      if (stamp) setCache(new Date(stamp).toLocaleString());
+      if (stamp && nav && new URL(nav.name).pathname === location.pathname)
+        setCache(new Date(stamp).toLocaleString());
     }
     init();
     window.addEventListener("online", reconnect);
@@ -98,9 +111,13 @@ export function DataStatus({ demo }: { demo: boolean }) {
       window.removeEventListener("prices:partial", quotes);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [router, demo]);
+  }, [router, demo, userId]);
+  useEffect(() => {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && new URL(nav.name).pathname !== pathname) startTransition(() => setCache(""));
+  }, [pathname]);
   const message = offline
-    ? t("offline")
+    ? [t("offline"), cache].filter(Boolean).join(" · ")
     : busy
       ? t("refreshing")
       : failed

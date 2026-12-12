@@ -378,7 +378,7 @@ export function RecurringCashTransactions({
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5 truncate">
                     {!inactive ? t("nextRun", { date: formatRunDate(rule.nextRunDate) }) : null}
-                    {rule.note ? `${!inactive ? " · " : ""}${rule.note}` : ""}
+                    {!privacyMode && rule.note ? `${!inactive ? " · " : ""}${rule.note}` : ""}
                   </p>
                 </div>
                 <RecurringRowMenu

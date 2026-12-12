@@ -90,7 +90,7 @@ async function AuthenticatedMainLayout({
               </Suspense>
               <PullToRefreshIndicator />
               <MobileMainShell>
-                <DataStatus demo={demoExpiry !== null} />
+                <DataStatus userId={context.session.user.id} demo={demoExpiry !== null} />
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
                   <MobileHeader disableAutoHide={demoExpiry !== null} />
                   {demoExpiry ? <DemoModeBanner expiresAt={demoExpiry} /> : null}

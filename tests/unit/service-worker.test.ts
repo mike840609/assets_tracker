@@ -207,6 +207,13 @@ async function flushMicrotasks() {
 }
 
 describe("service worker fetch boundary", () => {
+  it("never falls back to expired balances without an offline page", async () => {
+    const { fetchListener, networkFetch, cache } = loadFetchListener();
+    const nav = { method: "GET", url: "https://astt.app/accounts", mode: "navigate" };
+    await cache.put(nav, makeResponse("expired", undefined, { date: hoursAgo(48) }));
+    networkFetch.mockRejectedValueOnce(new Error("offline"));
+    await expect(dispatchFetch(fetchListener, nav).response()).rejects.toThrow();
+  });
   it("returns a cached static asset immediately and refreshes it in the background", async () => {
     const { fetchListener, networkFetch, cache } = loadFetchListener();
     const request = { method: "GET", url: "https://astt.app/_next/static/chunk.js" };

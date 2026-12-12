@@ -242,7 +242,6 @@ async function handleNavigation(event) {
     if (cached && isFresh(cached)) return cachedDocument(cached);
     const offline = await cache.match(OFFLINE_URL);
     if (offline) return offline;
-    if (cached && !isLogin) return cachedDocument(cached);
     throw new Error("offline and no cache");
   }
 }
