@@ -844,6 +844,15 @@
     "cellToday": "{label}, today"
   },
   "netWorthCard": {
+    "changeSources": "What changed?",
+    "cashChange": "Cash balance changes",
+    "holdingChange": "Holdings · prices and trades",
+    "debtChange": "Debt impact on net worth",
+    "fxChange": "Estimated FX impact",
+    "legacyChange": "Assets without position detail",
+    "unclassified": "FX and other differences",
+    "totalChange": "Net change",
+    "changeNote": "Opening values are converted at current rates. Changes include trades and balance edits. New accounts are excluded. Incomplete snapshots group FX and other differences.",
     "netWorth": "Net Worth",
     "totalAssets": "Total Assets",
     "totalLiabilities": "Total Liabilities",

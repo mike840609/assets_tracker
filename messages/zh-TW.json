@@ -844,6 +844,15 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "changeSources": "淨資產變動來源",
+    "cashChange": "現金餘額變動",
+    "holdingChange": "持倉市值（含交易）",
+    "debtChange": "負債對淨資產的影響",
+    "fxChange": "匯率影響估算",
+    "legacyChange": "未分項的資產變動",
+    "unclassified": "匯率及其他差額",
+    "totalChange": "淨變動",
+    "changeNote": "以目前匯率換算期初部位，變動包含交易及餘額調整，不含新增帳戶。快照資料不足時，匯率與其他差額合併顯示。",
     "netWorth": "淨資產",
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",

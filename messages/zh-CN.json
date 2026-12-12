@@ -844,6 +844,15 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "changeSources": "净资产变动来源",
+    "cashChange": "现金余额变动",
+    "holdingChange": "持仓市值（含交易）",
+    "debtChange": "负债对净资产的影响",
+    "fxChange": "汇率影响估算",
+    "legacyChange": "未分项的资产变动",
+    "unclassified": "汇率及其他差额",
+    "totalChange": "净变动",
+    "changeNote": "以当前汇率换算期初头寸，变动包含交易及余额调整，不含新增账户。快照数据不足时，汇率与其他差额合并显示。",
     "netWorth": "净资产",
     "totalAssets": "总资产",
     "totalLiabilities": "总负债",

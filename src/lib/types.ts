@@ -112,6 +112,7 @@ export type SerializedCalendarEntry = {
 // ---------------------------------------------------------------------------
 
 export type HoldingWithPrice = SerializedHolding & {
+  quoteCurrency?: string;
   currentPrice: number | null;
   marketValue: number | null;
   marketValueInBaseCurrency: number | null;
