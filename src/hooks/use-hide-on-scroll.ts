@@ -23,6 +23,11 @@ export function useHideOnScroll({ threshold = 64 }: Options = {}): boolean {
 
     const getScrollY = () => Math.max(main?.scrollTop ?? 0, window.scrollY);
 
+    function restored() {
+      lastY = getScrollY();
+      setHidden(false);
+    }
+
     const flush = () => {
       pending = false;
       const y = getScrollY();
@@ -53,6 +58,7 @@ export function useHideOnScroll({ threshold = 64 }: Options = {}): boolean {
       else if (delta < -10) setHidden(false);
     };
 
+    main?.addEventListener("tab-scroll-restored", restored);
     main?.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -60,6 +66,7 @@ export function useHideOnScroll({ threshold = 64 }: Options = {}): boolean {
 
     return () => {
       cancelAnimationFrame(frame);
+      main?.removeEventListener("tab-scroll-restored", restored);
       main?.removeEventListener("scroll", schedule);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("touchstart", onTouchStart);
