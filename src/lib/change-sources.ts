@@ -2,7 +2,13 @@ import type { AccountWithValue, NetWorthSummary } from "./types";
 
 export type ChangeSources = Partial<
   Record<
-    "cashChange" | "holdingChange" | "debtChange" | "fxChange" | "legacyChange" | "unclassified",
+    | "cashChange"
+    | "holdingChange"
+    | "debtChange"
+    | "fxChange"
+    | "legacyChange"
+    | "unclassified"
+    | "rounding",
     number
   >
 >;
@@ -56,6 +62,19 @@ export function changeSources(
     const fx = rate(account.currency);
     if (account.currency !== summary.baseCurrency) foreign = true;
     if (!fx || fx <= 0 || !Number.isFinite(fx)) return null;
+    // Summary and FX caches can refresh independently. Reprice the current
+    // positions first so a stale valuation cannot masquerade as a trade.
+    let currentHoldings = 0;
+    for (const holding of account.holdings) {
+      if (holding.marketValue === null) continue;
+      if (!holding.quoteCurrency) return null;
+      const conversion = rate(holding.quoteCurrency);
+      if (!numeric(conversion) || conversion <= 0) return null;
+      currentHoldings += holding.marketValue * conversion;
+    }
+    const repriced = account.cashBalance * fx + currentHoldings;
+    if (!numeric(repriced) || Math.abs(repriced - account.totalValueInBaseCurrency) > 0.000001)
+      return null;
     const debt = account.type === "LIABILITY";
     if (
       !numeric(prior.cash) ||
@@ -77,7 +96,7 @@ export function changeSources(
       openingHoldings += value * conversion;
     }
     const cash = (account.cashBalance - prior.cash) * fx;
-    const holdings = account.totalValueInBaseCurrency - account.cashBalance * fx - openingHoldings;
+    const holdings = currentHoldings - openingHoldings;
     if (debt) result.debtChange = (result.debtChange ?? 0) - cash - holdings;
     else {
       result.cashChange = (result.cashChange ?? 0) + cash;
@@ -85,7 +104,12 @@ export function changeSources(
     }
   }
   if (!Object.keys(result).length) return null;
-  // Reconcile in cents so the signed rows sum to the displayed net change.
+  // Classify the residual before rounding any individual row. A rounding
+  // difference is not an exchange-rate movement.
+  const residual =
+    summary.netWorth - baseline - Object.values(result).reduce((sum, v) => sum + v, 0);
+  result[foreign && complete && !remaining.size ? "fxChange" : "unclassified"] = residual;
+
   let balance = Math.round((summary.netWorth - baseline) * 100);
   for (const key of Object.keys(result) as (keyof ChangeSources)[]) {
     const cents = Math.round(result[key]! * 100);
@@ -95,7 +119,6 @@ export function changeSources(
     else delete result[key];
   }
   if (!Number.isSafeInteger(balance)) return null;
-  if (balance)
-    result[foreign && complete && !remaining.size ? "fxChange" : "unclassified"] = balance / 100;
+  if (balance) result.rounding = balance / 100;
   return Object.keys(result).length ? result : null;
 }

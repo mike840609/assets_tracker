@@ -850,6 +850,7 @@
     "debtChange": "Debt impact on net worth",
     "fxChange": "Estimated FX impact",
     "legacyChange": "Assets without position detail",
+    "rounding": "Rounding",
     "unclassified": "FX and other differences",
     "totalChange": "Net change",
     "changeNote": "Opening values are converted at current rates. Changes include trades and balance edits. New accounts are excluded. Incomplete snapshots group FX and other differences.",

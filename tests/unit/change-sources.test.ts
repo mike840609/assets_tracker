@@ -78,3 +78,33 @@ describe("snapshot sources", () => {
     ).toEqual({ currency: "USD", value: 5 });
   });
 });
+
+it("does not turn a stale foreign cash valuation into a holdings loss", () => {
+  const account = {
+    ...summary.accounts[0],
+    currency: "USD",
+    cashBalance: 100,
+    totalValueInBaseCurrency: 3000,
+    holdings: [],
+  };
+  const prior = { a: { type: "ASSET", currency: "USD", value: 100, cash: 100, positions: {} } };
+  expect(
+    changeSources({ ...summary, netWorth: 3000, accounts: [account] }, 3000, prior, rate),
+  ).toBeNull();
+});
+
+it("separates display rounding from FX on unchanged rates", () => {
+  const account = {
+    ...summary.accounts[0],
+    cashBalance: 100.006,
+    totalValueInBaseCurrency: 420.012,
+    holdings: [{ ...summary.accounts[0].holdings[0], marketValue: 320.006 / 32 }],
+  };
+  const sources = changeSources(
+    { ...summary, netWorth: 420.012, accounts: [account] },
+    420,
+    { a: opening.a },
+    rate,
+  );
+  expect(sources).toEqual({ cashChange: 0.01, holdingChange: 0.01, rounding: -0.01 });
+});
