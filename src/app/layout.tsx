@@ -99,6 +99,7 @@ async function LocaleProviders({ children }: { children: React.ReactNode }) {
         "app",
         "nav",
         "commandPalette",
+        "dashboardActions",
         "common",
         "errors",
         "demo",

@@ -1,4 +1,5 @@
 "use client";
+import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
 import { useRef, useState, useEffect, useCallback, startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -157,6 +158,7 @@ export function TransactionHistory({
 }) {
   const router = useRouter();
   const t = useTranslations("transactionHistory");
+  const { privacyMode } = usePrivacyMode();
   const tCommon = useTranslations("common");
   const isMobile = useIsMobile();
 
@@ -596,7 +598,7 @@ export function TransactionHistory({
                         typeLabel={typeLabel}
                         typeVariant={typeVariant}
                         symbol={symbol}
-                        qty={qty}
+                        qty={privacyMode ? "***" : qty}
                         time={time}
                         when={[dateKey, time].filter(Boolean).join(" ")}
                         onEdit={() => handleEditClick(tx)}

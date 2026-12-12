@@ -100,7 +100,9 @@ export function InlineBalanceEditor({
         <Input
           type="text"
           inputMode="decimal"
-          placeholder={formatNumber(currentBalance, 0)}
+          placeholder={
+            privacyMode ? t("accountDetail.enterBalance") : formatNumber(currentBalance, 0)
+          }
           value={balance}
           onChange={handleBalanceChange}
           onBlur={handleBalanceBlur}
@@ -128,8 +130,12 @@ export function InlineBalanceEditor({
           <Button
             size="sm"
             variant="outline"
+            disabled={saving}
             className="flex-1"
             onClick={() => {
+              setBalance("");
+              setError("");
+              setOccurredOn(localToday());
               setEditing(false);
               setNote("");
             }}
