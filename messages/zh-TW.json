@@ -1154,6 +1154,7 @@
     "closeHint": "設為 0 即可平倉。"
   },
   "accountDetail": {
+    "enterBalance": "輸入新餘額",
     "backdateNote": "會顯示於帳目與分析；過去的淨值歷史不會重新計算。",
     "breadcrumb": "帳戶",
     "deleteAccount": "刪除帳戶",

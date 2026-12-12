@@ -105,7 +105,9 @@ export function InlineBalanceEditor({
         <Input
           type="text"
           inputMode="decimal"
-          placeholder={formatNumber(currentBalance, 0)}
+          placeholder={
+            privacyMode ? t("accountDetail.enterBalance") : formatNumber(currentBalance, 0)
+          }
           value={balance}
           onChange={handleBalanceChange}
           onBlur={handleBalanceBlur}

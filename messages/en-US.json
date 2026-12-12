@@ -1154,6 +1154,7 @@
     "closeHint": "Set to 0 to close the position."
   },
   "accountDetail": {
+    "enterBalance": "Enter new balance",
     "backdateNote": "Shows in ledgers and analysis; past net-worth history isn't recalculated.",
     "breadcrumb": "Accounts",
     "deleteAccount": "Delete Account",
