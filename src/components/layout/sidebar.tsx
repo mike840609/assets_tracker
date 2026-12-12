@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import { useMobileTabs } from "./use-mobile-tabs";
 import { ThemeToggle } from "./theme-toggle";
 import { usePrivacyMode } from "./privacy-mode-context";
 import { useTranslations } from "next-intl";
@@ -303,6 +304,7 @@ export function MobileNav() {
   const t = useTranslations();
   const hidden = useHideOnScroll();
   const [isPending, startTransition] = useTransition();
+  const selectTab = useMobileTabs(pathname);
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
 
   // The mobile "Plan" tab opens the consolidated hub at /goals (Goals + Watchlist +
@@ -414,11 +416,13 @@ export function MobileNav() {
               if (!isActive) router.prefetch(item.href);
             }}
             onClick={() => {
-              if (isActive) return;
+              if (isPending) return;
+              const destination = selectTab(navItems[activeIndex]?.href, item.href);
+              if (!destination) return;
               hapticTick();
               setOptimisticHref(item.href);
               startTransition(() => {
-                router.push(item.href);
+                router.push(destination, { scroll: false });
               });
             }}
             className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"

@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { useSwitcherShield } from "@/components/layout/switcher-shield";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
 type PrivacySecurityProps = {
@@ -37,6 +38,7 @@ function RowIcon({ children }: { children: React.ReactNode }) {
 
 export function PrivacySecurity({ isDemo, userEmail, signOutAction }: PrivacySecurityProps) {
   const t = useTranslations("settings");
+  const shield = useSwitcherShield();
   const { privacyMode, togglePrivacyMode } = usePrivacyMode();
   const [isExporting, setIsExporting] = useState(false);
 
@@ -127,6 +129,19 @@ export function PrivacySecurity({ isDemo, userEmail, signOutAction }: PrivacySec
             </Button>
           </div>
 
+          <label className="flex items-center justify-between gap-4 border-b p-4 text-sm font-medium">
+            <span>
+              {t("switcherShield")}
+              <span className="block text-muted-foreground font-normal">{t("switcherHint")}</span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={shield.checked}
+              onChange={shield.toggle}
+              className="size-5 shrink-0 accent-primary"
+            />
+          </label>
           {isDemo ? (
             <>
               <div className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">

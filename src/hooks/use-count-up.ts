@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useDashboardReducedMotion } from "@/hooks/use-dashboard-reduced-motion";
 
 export function useCountUp(end: number, duration: number = 1000) {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useDashboardReducedMotion();
   const [count, setCount] = useState(0);
   // The value the next animation starts from. 0 on first mount gives the intro
   // count-up; afterward it holds the last displayed figure so a value change

@@ -217,7 +217,18 @@ export function AccountsList({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [showArchived, setShowArchived] = useState(false);
+  const showArchived = React.useSyncExternalStore(
+    subscribeArchiveFilter,
+    () => new URLSearchParams(location.search).get("archived") === "1",
+    () => false,
+  );
+  function toggleArchived() {
+    const url = new URL(location.href);
+    if (showArchived) url.searchParams.delete("archived");
+    else url.searchParams.set("archived", "1");
+    history.replaceState(null, "", url);
+    window.dispatchEvent(new Event("archive-filter"));
+  }
   const [manageMode, setManageMode] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [draftAssets, setDraftAssets] = useState<ReorderDraftAccount[]>([]);
@@ -736,7 +747,7 @@ export function AccountsList({
             <div className="rounded-xl border overflow-hidden">
               <button
                 type="button"
-                onClick={() => setShowArchived((prev) => !prev)}
+                onClick={toggleArchived}
                 aria-expanded={showArchived}
                 className="w-full px-4 py-3 flex items-center justify-between bg-muted/30 hover:bg-muted/50 transition-colors"
               >
@@ -1284,4 +1295,13 @@ function MobileAccountRow({
       </div>
     </div>
   );
+}
+
+function subscribeArchiveFilter(update: () => void) {
+  window.addEventListener("popstate", update);
+  window.addEventListener("archive-filter", update);
+  return () => {
+    window.removeEventListener("popstate", update);
+    window.removeEventListener("archive-filter", update);
+  };
 }

@@ -179,6 +179,8 @@
     "OTHER": "其他"
   },
   "settings": {
+    "switcherShield": "切換 App 時遮蔽畫面",
+    "switcherHint": "系統截圖時機依裝置而異，可能無法完全遮蔽。",
     "title": "設定",
     "appPhilosophy": "關於 astt",
     "appDescription": "astt 幫助您視覺化整體的財富增長旅程。透過定期快照追蹤資產成長，讓您專注於大局，而非每日的交易波動。",

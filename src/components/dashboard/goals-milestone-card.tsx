@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
+import { useDashboardReducedMotion } from "@/hooks/use-dashboard-reduced-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
@@ -26,7 +26,7 @@ export function GoalsMilestoneCard({
   const t = useTranslations("goalsMilestone");
   const locale = useLocale();
   const { privacyMode } = usePrivacyMode();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useDashboardReducedMotion();
 
   // Fill the progress bar from 0 → its value the frame after mount so the
   // milestone reads as advancing. Reduced motion lands at the final width.

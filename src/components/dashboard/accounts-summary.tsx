@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useDashboardReducedMotion } from "@/hooks/use-dashboard-reduced-motion";
 import { ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
@@ -24,7 +25,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
   const { privacyMode } = usePrivacyMode();
   const { density } = useDensity();
   const isCompact = density === "compact";
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useDashboardReducedMotion();
 
   // Allocation bars grow from 0 → their share once, the frame after mount, so
   // proportion reads as a quick fill (the existing transition-[width] carries it).

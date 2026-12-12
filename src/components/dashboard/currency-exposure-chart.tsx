@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useDashboardReducedMotion } from "@/hooks/use-dashboard-reduced-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
@@ -26,7 +26,7 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const t = useTranslations("currencyExposure");
   const { privacyMode } = usePrivacyMode();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useDashboardReducedMotion();
 
   // Wipe the proportion bar in from the left once after mount (a horizontal
   // reveal, distinct from the allocation donut's radial sweep). Reduced motion
