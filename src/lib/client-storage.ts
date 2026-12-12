@@ -18,6 +18,7 @@ function key(name: string, legacy: string): ClientStorageKey {
 
 /** App-owned Web Storage keys. Cookies and dependency-owned keys are separate. */
 export const CLIENT_STORAGE_KEYS = {
+  switcherShield: key("switcher-shield", "asset-tracker:switcher-shield"),
   privacyMode: key("privacy-mode", "privacy-mode"),
   colorSchema: key("color-schema", "asset-tracker:color-schema"),
   sidebarCollapsed: key("sidebar-collapsed", "asset-tracker:sidebar-collapsed"),

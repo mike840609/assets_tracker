@@ -179,6 +179,8 @@
     "OTHER": "Other"
   },
   "settings": {
+    "switcherShield": "Hide app in the app switcher",
+    "switcherHint": "Snapshot timing depends on your device.",
     "title": "Settings",
     "appPhilosophy": "About astt",
     "appDescription": "astt is designed to help you visualize your high-level wealth journey. By tracking asset growth through periodic snapshots, you can focus on the big picture instead of daily trading noise.",
