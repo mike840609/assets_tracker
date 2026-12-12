@@ -1,4 +1,5 @@
 "use client";
+import { useQuickAction } from "./use-quick-action";
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
@@ -214,6 +215,8 @@ export function AccountsList({
   const t = useTranslations();
   const [showForm, setShowForm] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  useQuickAction("account", () => setShowForm(true));
+  useQuickAction("holding", () => setShowQuickAdd(true));
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
