@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { fetchUserAccountsWithHoldings } from "@/lib/services/net-worth-service";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { getSession } from "@/lib/auth-session";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
@@ -9,6 +12,7 @@ import { LargeTitleHeading } from "@/components/layout/large-title-heading";
 
 const CLIENT_NAMESPACES = [
   "dashboard",
+  "quickActions",
   "dashboardActions",
   "freshness",
   "history",
@@ -25,6 +29,21 @@ const CLIENT_NAMESPACES = [
   "common",
 ];
 
+async function DashboardShortcuts({ userId }: { userId: string }) {
+  const accounts = await fetchUserAccountsWithHoldings(userId);
+  return (
+    <QuickActions
+      accounts={accounts.map(({ id, name, currency, category, type }) => ({
+        id,
+        name,
+        currency,
+        category,
+        type,
+      }))}
+    />
+  );
+}
+
 async function DashboardPageContent() {
   const session = await getSession();
   if (!session?.user?.id) return null;
@@ -37,6 +56,9 @@ async function DashboardPageContent() {
         <div className="space-y-4 md:space-y-8 animate-in fade-in duration-200">
           <div className="flex items-center justify-between mb-2">
             <LargeTitleHeading>{t("title")}</LargeTitleHeading>
+            <Suspense fallback={null}>
+              <DashboardShortcuts userId={userId} />
+            </Suspense>
           </div>
 
           <DashboardContent userId={userId} />

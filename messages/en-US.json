@@ -304,6 +304,14 @@
     "marketDataFresh": "Market data is already up to date",
     "refreshCooldown": "Please wait {seconds}s before refreshing"
   },
+  "quickActions": {
+    "title": "Quick add",
+    "buy": "Record purchase",
+    "cash": "Deposit / withdraw",
+    "balance": "Update balance",
+    "holding": "Add holding",
+    "account": "Add account"
+  },
   "dashboard": {
     "title": "Dashboard",
     "emptyTitle": "Welcome to astt",

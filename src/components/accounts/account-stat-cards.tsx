@@ -1,4 +1,5 @@
 "use client";
+import { useQuickAction } from "./use-quick-action";
 
 import { startTransition, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -128,6 +129,7 @@ export function AccountStatCards({
     setOverdraftConfirmed(false);
   }
 
+  useQuickAction("cash", openCashDialog);
   function openCashDialog() {
     resetCashForm();
     setCashDialogOpen(true);

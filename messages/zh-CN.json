@@ -304,6 +304,14 @@
     "marketDataFresh": "市场数据已是最新",
     "refreshCooldown": "请等待 {seconds} 秒后再刷新"
   },
+  "quickActions": {
+    "title": "快速新增",
+    "buy": "新增买入交易",
+    "cash": "存款／取款",
+    "balance": "更新账户余额",
+    "holding": "新增持仓",
+    "account": "新增账户"
+  },
   "dashboard": {
     "title": "面板",
     "emptyTitle": "欢迎使用 astt",

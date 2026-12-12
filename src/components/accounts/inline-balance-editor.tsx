@@ -1,4 +1,5 @@
 "use client";
+import { useQuickAction } from "./use-quick-action";
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -43,6 +44,10 @@ export function InlineBalanceEditor({
   const [saving, setSaving] = useState(false);
   const { privacyMode } = usePrivacyMode();
 
+  useQuickAction("balance", () => {
+    setOccurredOn(localToday());
+    setEditing(true);
+  });
   function handleBalanceChange(e: React.ChangeEvent<HTMLInputElement>) {
     const next = maskAmountInput(e.target.value);
     if (next === null) return;
