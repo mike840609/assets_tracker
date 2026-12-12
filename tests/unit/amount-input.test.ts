@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { maskAmountInput, parseAmountInput, formatAmountInput } from "@/lib/amount-input";
+import {
+  maskAmountInput,
+  parseAmountInput,
+  formatAmountInput,
+  formatHoldingAmountInput,
+} from "@/lib/amount-input";
 
 describe("maskAmountInput", () => {
   it("groups the integer part with thousands separators", () => {
@@ -57,5 +62,27 @@ describe("formatAmountInput", () => {
 
   it("round-trips with parseAmountInput", () => {
     expect(parseAmountInput(formatAmountInput(1234567.89, 2))).toBe(1234567.89);
+  });
+});
+
+describe("formatHoldingAmountInput", () => {
+  // Holding quantities and unit prices are Decimal(28, 8). Every value the
+  // database can hold must survive the input's format -> parse round trip,
+  // or the edit dialog sends a rounded quantity back even when only the name
+  // was changed.
+  it.each([0.12345678, 0.00000001, 0.00001234, 1234.56789012, 2.5, 100])(
+    "round-trips %s at the stored 8-decimal scale",
+    (value) => {
+      expect(parseAmountInput(formatHoldingAmountInput(value))).toBe(value);
+    },
+  );
+
+  it("keeps grouping and drops trailing zeros", () => {
+    expect(formatHoldingAmountInput(1234567.5)).toBe("1,234,567.5");
+    expect(formatHoldingAmountInput(0.12345678)).toBe("0.12345678");
+  });
+
+  it("does not turn a sub-6-decimal quantity into zero", () => {
+    expect(formatHoldingAmountInput(0.0000004)).toBe("0.0000004");
   });
 });

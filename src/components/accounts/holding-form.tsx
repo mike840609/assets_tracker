@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { HoldingSearch } from "./holding-search";
 import type { SearchResult } from "./holding-search";
 import { OptionBuilder } from "./option-builder";
-import { maskAmountInput, parseAmountInput, formatAmountInput } from "@/lib/amount-input";
+import { maskAmountInput, parseAmountInput, formatHoldingAmountInput } from "@/lib/amount-input";
 
 const ASSET_TYPES = ["STOCK", "ETF", "CRYPTO", "MUTUAL_FUND", "BOND", "OTHER"] as const;
 
@@ -71,7 +71,7 @@ export function HoldingForm({
       return;
     }
     setQuantityError("");
-    setQuantity(formatAmountInput(parsed, 6));
+    setQuantity(formatHoldingAmountInput(parsed));
   }
 
   function handleUnitPriceChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -93,7 +93,7 @@ export function HoldingForm({
       return;
     }
     setUnitPriceError("");
-    setUnitPrice(formatAmountInput(parsed, 6));
+    setUnitPrice(formatHoldingAmountInput(parsed));
   }
 
   function selectResult(result: SearchResult) {

@@ -13,7 +13,12 @@ import { assertOk, errorText } from "@/lib/api-error";
 import type { SerializedHolding } from "@/lib/types";
 
 import { getOptionDisplay } from "@/lib/options";
-import { maskAmountInput, parseAmountInput, formatAmountInput } from "@/lib/amount-input";
+import {
+  maskAmountInput,
+  parseAmountInput,
+  formatAmountInput,
+  formatHoldingAmountInput,
+} from "@/lib/amount-input";
 
 const ASSET_TYPES = ["STOCK", "ETF", "CRYPTO", "MUTUAL_FUND", "BOND", "OTHER"] as const;
 
@@ -39,7 +44,9 @@ export function EditHoldingDialog({
   const fieldId = useId();
   const [loading, setLoading] = useState(false);
   const [quantity, setQuantity] = useState(() =>
-    formatAmountInput(Number(holding.quantity), holding.assetType === "OPTION" ? 0 : 6),
+    holding.assetType === "OPTION"
+      ? formatAmountInput(Number(holding.quantity), 0)
+      : formatHoldingAmountInput(Number(holding.quantity)),
   );
   const [name, setName] = useState(holding.name);
   const [assetType, setAssetType] = useState<
@@ -58,7 +65,7 @@ export function EditHoldingDialog({
     if (!val) return;
     const parsed = isOption ? parseInt(val, 10) : parseAmountInput(val);
     if (isNaN(parsed)) return;
-    setQuantity(isOption ? formatAmountInput(parsed, 0) : formatAmountInput(parsed, 6));
+    setQuantity(isOption ? formatAmountInput(parsed, 0) : formatHoldingAmountInput(parsed));
   }
 
   function handleOpen(isOpen: boolean) {
