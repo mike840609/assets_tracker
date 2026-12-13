@@ -192,9 +192,22 @@ export function Sidebar({
           aria-label={toggleLabel}
           aria-keyshortcuts="Control+B Meta+B"
           title={toggleLabel + " (" + SIDEBAR_SHORTCUT_HINT + ")"}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="group relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <PanelLeft aria-hidden className="size-5" />
+          {collapsed && (
+            <AppIcon
+              gradientId="sidebar-icon-g"
+              className="absolute size-8 transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
+            />
+          )}
+          <PanelLeft
+            aria-hidden
+            className={cn(
+              "size-5",
+              collapsed &&
+                "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none",
+            )}
+          />
         </button>
       </div>
       <div className={cn("space-y-2 pt-3", collapsed ? "px-2" : "px-3")}>

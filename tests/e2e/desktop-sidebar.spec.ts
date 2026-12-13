@@ -16,6 +16,19 @@ test("desktop sidebar persists and quick add works repeatedly on the current pag
   await page.reload();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(sidebar).toHaveCSS("width", "72px");
+  const logo = toggle.locator("svg").first();
+  const panel = toggle.locator("svg").last();
+  await expect(logo).toHaveCSS("opacity", "1");
+  await expect(panel).toHaveCSS("opacity", "0");
+  await toggle.hover();
+  await expect(logo).toHaveCSS("opacity", "0");
+  await expect(panel).toHaveCSS("opacity", "1");
+  await page.mouse.move(400, 200);
+  await expect(logo).toHaveCSS("opacity", "1");
+  await sidebar.getByRole("button", { name: "Quick add" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(toggle).toBeFocused();
+  await expect(panel).toHaveCSS("opacity", "1");
   for (const key of ["Control+b", "Meta+b"]) {
     await sidebar.getByRole("button", { name: "Quick add" }).click();
     await page.getByRole("menuitem", { name: "Add account", exact: true }).click();
@@ -42,4 +55,10 @@ test("mobile dashboard keeps a single quick add button and ignores desktop short
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Quick add" })).toHaveCount(1);
+  const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+  await collapse.tap();
+  const expand = page.getByRole("button", { name: "Expand sidebar" });
+  await expect(expand.locator("svg").first()).toHaveCSS("opacity", "1");
+  await expand.tap();
+  await expect(collapse).toBeVisible();
 });

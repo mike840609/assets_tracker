@@ -171,7 +171,9 @@ export function ThemeToggle({
   }
 
   if (variant === "cycle") {
-    const currentIndex = CYCLE_ORDER.indexOf((theme as ThemeValue) ?? "system");
+    const currentIndex = CYCLE_ORDER.indexOf(
+      mounted ? ((theme as ThemeValue) ?? "system") : "system",
+    );
     const nextTheme = CYCLE_ORDER[(currentIndex + 1) % CYCLE_ORDER.length];
     const nextEntry = themes.find((t) => t.value === nextTheme)!;
     const nextLabel = t(nextEntry.value);
