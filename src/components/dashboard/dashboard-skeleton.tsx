@@ -27,7 +27,7 @@ export function NetWorthSkeleton() {
             <Skeleton className="mt-3 h-6 w-28 max-w-full rounded-full" />
             <Skeleton className="mt-1.5 h-4 w-20" />
           </div>
-          <div className="grid grid-rows-2 divide-y border-l pl-3">
+          <div className="grid self-center gap-3">
             {[0, 1].map((i) => (
               <div key={i} className="flex flex-col items-end justify-center gap-1">
                 <Skeleton className="h-4 w-16" />

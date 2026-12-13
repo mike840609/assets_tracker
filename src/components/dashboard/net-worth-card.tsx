@@ -148,7 +148,7 @@ export function NetWorthCard({
             <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
               {t("netWorth")}
             </p>
-            <span className="ml-auto text-xs font-medium text-muted-foreground">
+            <span className="md:ml-auto text-xs font-medium text-muted-foreground">
               {baseCurrency}
             </span>
           </div>
@@ -200,9 +200,9 @@ export function NetWorthCard({
         </CardContent>
       </Card>
 
-      {/* On mobile the totals share a divided right column. At md they
+      {/* On mobile the totals share the right column. At md they
           participate directly in the original three-card grid. */}
-      <div className="relative grid min-w-0 grid-rows-2 border-l border-foreground/15 pl-3 text-right md:contents md:text-left">
+      <div className="relative grid min-w-0 self-center gap-3 text-right md:contents md:text-left">
         {[
           {
             label: t("totalAssets"),
@@ -210,7 +210,6 @@ export function NetWorthCard({
             count: assetCount,
             Icon: Wallet,
             color: "text-[var(--gain-ink)]",
-            mobileLayout: "max-md:pb-2",
           },
           {
             label: t("totalLiabilities"),
@@ -218,12 +217,11 @@ export function NetWorthCard({
             count: liabilityCount,
             Icon: TrendingDown,
             color: "text-[var(--loss-ink)]",
-            mobileLayout: "max-md:border-t max-md:border-foreground/15 max-md:pt-2",
           },
-        ].map(({ label, amount, count, Icon, color, mobileLayout }) => (
+        ].map(({ label, amount, count, Icon, color }) => (
           <Card key={label} className="min-w-0 rounded-2xl bg-muted/30 max-md:contents">
             <CardContent
-              className={`${padding} max-md:p-0 ${mobileLayout} h-full flex flex-col justify-center min-w-0`}
+              className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0`}
             >
               <div className="flex items-center max-md:justify-end gap-2 md:mb-1 whitespace-nowrap overflow-hidden">
                 <Icon className={`hidden md:block h-4 w-4 shrink-0 ${color}`} />

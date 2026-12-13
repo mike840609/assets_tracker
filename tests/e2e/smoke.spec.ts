@@ -213,8 +213,10 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     if (isMobile) {
       expect(assets.left).toBeGreaterThan(net.right);
       expect(debts.left).toBe(assets.left);
-      expect(debts.top).toBeCloseTo(assets.bottom);
-      await expect(cards.nth(2)).toHaveCSS("border-top-width", "1px");
+      expect(debts.top - assets.bottom).toBeCloseTo(12);
+      const totals = netWorthCard.locator(":scope > div").filter({ hasText: "Total Assets" });
+      await expect(totals).toHaveCSS("border-left-width", "0px");
+      await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
       const toggle = composition.locator("summary");
       await expect(toggle).toBeVisible();
       await toggle.tap();
