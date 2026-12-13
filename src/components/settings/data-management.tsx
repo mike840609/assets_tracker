@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
+  DownloadIcon,
   UploadIcon,
   Loader2Icon,
   AlertTriangleIcon,
@@ -273,10 +274,13 @@ function FormalDataManagement() {
   };
 
   return (
-    <div className="space-y-3 w-full">
-      <h3 className="text-lg font-semibold text-foreground">{t("title")}</h3>
+    <section aria-labelledby="backup-title" className="space-y-3 w-full">
+      <h3 id="backup-title" className="text-lg font-semibold text-foreground">
+        {t("title")}
+      </h3>
       <Card className="overflow-hidden p-0">
         <CardContent className="p-0">
+          <ExportBackupRow />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4">
             <div className="flex-1 space-y-1">
               <p className="text-sm font-medium">{t("import")}</p>
@@ -516,6 +520,62 @@ function FormalDataManagement() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </section>
+  );
+}
+
+function ExportBackupRow() {
+  const t = useTranslations("settings");
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+      const response = await fetch("/api/settings/data");
+      if (!response.ok) throw new Error("Export failed");
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `assets-tracker-backup-${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      toast.success(t("privacy.backupStarted"));
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error(error);
+      toast.error(t("privacy.backupFailed"));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{t("privacy.exportBackup")}</p>
+        <p className="max-w-[55ch] text-sm text-muted-foreground">
+          {t("privacy.exportBackupDescription")}
+        </p>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={handleExport}
+        disabled={isExporting}
+        aria-busy={isExporting}
+        className="h-11 md:h-8 w-full sm:w-auto sm:min-w-[150px]"
+      >
+        {isExporting ? (
+          <Loader2Icon className="mr-2 size-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <DownloadIcon className="mr-2 size-4" aria-hidden="true" />
+        )}
+        {isExporting ? t("privacy.preparingBackup") : t("privacy.exportBackupAction")}
+      </Button>
     </div>
   );
 }
