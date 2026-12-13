@@ -21,6 +21,7 @@ import {
   buildOccSymbol,
   formatOptionLabel,
   formatOptionShort,
+  formatStrike,
   parseOccSymbol,
   tryParseOccSymbol,
   type OptionSide,
@@ -475,14 +476,16 @@ export function OptionBuilder({ loading, onSubmit, onConfigure, onCancel }: Opti
               }}
             >
               <SelectTrigger id={`${fieldId}-strike`} className="w-full">
-                <SelectValue>{strike ? `$${strike}` : t("selectStrike")}</SelectValue>
+                <SelectValue>
+                  {strike ? `$${formatStrike(Number(strike))}` : t("selectStrike")}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {strikesForSide.map((c) => {
                   const askLabel = c.ask !== null ? t("askLabel", { price: c.ask.toFixed(2) }) : "";
                   return (
                     <SelectItem key={c.contractSymbol} value={String(c.strike)}>
-                      ${c.strike}
+                      ${formatStrike(c.strike)}
                       {askLabel}
                     </SelectItem>
                   );
