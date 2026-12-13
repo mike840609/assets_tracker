@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import {
+  ArrowUpRight,
   ChevronUp,
   Eye,
   EyeOff,
@@ -19,6 +20,8 @@ import {
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { exitPublicDemoAction } from "@/app/demo/actions";
+import { REPO_URL } from "@/lib/repo";
+import { GitHubMark } from "./github-mark";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -152,6 +155,11 @@ export function ProfileMenu({
           <History />
           {t("nav.profileChangelog")}
           <DropdownMenuShortcut>v{appVersion}</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}>
+          <GitHubMark />
+          Star on GitHub
+          <ArrowUpRight aria-hidden className="ml-auto text-muted-foreground" />
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem

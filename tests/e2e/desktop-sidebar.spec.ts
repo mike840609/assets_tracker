@@ -90,6 +90,11 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
     "Settings",
   );
   await expect(item(/Changelog/)).toHaveAttribute("href", "/changelog");
+  const github = menu.locator('a[href="/changelog"] + a');
+  await expect(github).toHaveAccessibleName("Star on GitHub");
+  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
   await expect(item(/Sign Out/)).toBeVisible();
   await item(/Hide values/).click();
   await profile.click();
@@ -116,6 +121,7 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
     "aria-checked",
     "true",
   );
+  await expect(github).toBeVisible();
   await item(/Keyboard shortcuts/).click();
   await expect(page.getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");
