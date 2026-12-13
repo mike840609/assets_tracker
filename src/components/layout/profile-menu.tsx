@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { ProfileAvatar, profileName, type AvatarProfile } from "./profile-avatar";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
@@ -15,7 +15,6 @@ import {
   Moon,
   Settings,
   Sun,
-  UserRound,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { exitPublicDemoAction } from "@/app/demo/actions";
@@ -32,12 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePrivacyMode } from "./privacy-mode-context";
 
-export type Profile = {
-  name?: string | null;
-  image?: string | null;
-  email?: string | null;
-  isDemo: boolean;
-};
+export type Profile = AvatarProfile & { email?: string | null };
 
 const themes = [
   ["light", Sun],
@@ -57,14 +51,8 @@ export function ProfileMenu({
   const t = useTranslations();
   const { theme, setTheme } = useTheme();
   const { privacyMode, togglePrivacyMode } = usePrivacyMode();
-  const [avatarError, setAvatarError] = useState(false);
-  const { name, email, image, isDemo } = profile;
-  const displayName = isDemo
-    ? t("demo.banner.title")
-    : name?.trim() && !name.includes("@")
-      ? name.trim()
-      : t("nav.profileMenu");
-  const initial = displayName === t("nav.profileMenu") ? null : Array.from(displayName)[0];
+  const { name, email, isDemo } = profile;
+  const displayName = isDemo ? t("demo.banner.title") : profileName(name) || t("nav.profileMenu");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -75,20 +63,7 @@ export function ProfileMenu({
           collapsed ? "justify-center" : "px-2",
         )}
       >
-        <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-primary">
-          {image && !avatarError && !isDemo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- remote identity provider avatar
-            <img
-              src={image}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-8 object-cover"
-              onError={() => setAvatarError(true)}
-            />
-          ) : (
-            initial || <UserRound className="size-4" />
-          )}
-        </span>
+        <ProfileAvatar profile={profile} />
         {!collapsed && (
           <>
             <span className="flex-1 truncate text-left">{displayName}</span>

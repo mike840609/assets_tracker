@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, Eye, EyeOff, Search, Settings } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff, Search } from "lucide-react";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { SearchAccount } from "@/components/dashboard/quick-accounts";
@@ -12,6 +12,7 @@ import { useLargeTitle } from "./large-title-context";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { hapticTick } from "@/lib/haptics";
+import { ProfileAvatar, type AvatarProfile } from "./profile-avatar";
 import { AppIcon } from "./app-icon";
 
 const MobileCommandPalette = dynamic(() => import("./mobile-command-palette"), { ssr: false });
@@ -29,9 +30,11 @@ function getPageTitle(pathname: string, nav: (k: string) => string): string {
 }
 
 export function MobileHeader({
+  profile,
   accounts,
   disableAutoHide = false,
 }: {
+  profile: AvatarProfile;
   accounts: Promise<SearchAccount[]>;
   disableAutoHide?: boolean;
 }) {
@@ -139,12 +142,10 @@ export function MobileHeader({
           aria-label={t("nav.settings")}
           className={cn(
             "inline-flex items-center justify-center rounded-md h-11 w-11 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            pathname.startsWith("/settings")
-              ? "text-primary"
-              : "text-muted-foreground hover:text-foreground",
+            pathname.startsWith("/settings") ? "bg-primary/10" : "hover:bg-muted/60",
           )}
         >
-          <Settings className="h-4 w-4" />
+          <ProfileAvatar profile={profile} compact />
         </Link>
       </div>
     </header>

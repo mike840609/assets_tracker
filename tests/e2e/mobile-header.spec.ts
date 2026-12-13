@@ -12,9 +12,20 @@ test("mobile header keeps search and privacy while theme selection lives in Sett
     timeout: 20000,
   });
   await expect(header.getByRole("button")).toHaveCount(2);
+  const settings = header.getByRole("link", { name: "Settings" });
+  const avatar = settings.locator("span");
+  await expect(settings).toHaveCSS("width", "44px");
+  await expect(settings).toHaveCSS("height", "44px");
+  await expect(avatar).toHaveCSS("width", "26px");
+  await expect(avatar).toHaveCSS("height", "26px");
+  await expect(avatar).toHaveText("E");
   await header.getByRole("button", { name: "Hide values" }).tap();
+  await expect(avatar).toHaveText("");
+  await expect(avatar.locator("svg")).toBeVisible();
+  await expect(avatar.locator("img")).toHaveCount(0);
   await header.getByRole("button", { name: "Show values" }).tap();
-  await header.getByRole("link", { name: "Settings" }).tap();
+  await expect(avatar).toHaveText("E");
+  await settings.tap();
   await expect(page).toHaveURL(/\/settings$/, { timeout: 20000 });
   const theme = (name: string) => page.getByRole("button", { name, exact: true });
   for (const name of ["Light", "System", "Dark"]) {
