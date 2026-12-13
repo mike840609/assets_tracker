@@ -192,7 +192,6 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     const netWorthCard = page.getByTestId("net-worth-card");
     await expect(netWorthCard).toBeVisible({ timeout: 15_000 });
     await expect(netWorthCard.getByText(/net worth/i).first()).toBeVisible();
-    await expect(netWorthCard.getByText("Total Assets", { exact: true })).toBeVisible();
 
     await expect(
       page
@@ -203,25 +202,32 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
 
     await expect(netWorthCard).not.toContainText("***");
     const cards = netWorthCard.locator("[data-slot=card-content]");
+    await expect(
+      cards.nth(1).getByText(isMobile ? "Assets" : "Total Assets", { exact: true }),
+    ).toBeVisible();
     const heights = () => cards.evaluateAll((nodes) => nodes.map((node) => node.clientHeight));
     const visibleHeights = await heights();
     expect(visibleHeights).toHaveLength(3);
     const [net, assets, debts] = await cards.evaluateAll((nodes) =>
       nodes.map((node) => node.getBoundingClientRect().toJSON()),
     );
-    const composition = netWorthCard.locator("details");
+    const composition = netWorthCard.getByTestId("mobile-composition");
     if (isMobile) {
       expect(assets.left).toBeGreaterThan(net.right);
       expect(debts.left).toBe(assets.left);
-      expect(debts.top - assets.bottom).toBeCloseTo(12);
-      const totals = netWorthCard.locator(":scope > div").filter({ hasText: "Total Assets" });
+      expect(debts.top - assets.bottom).toBeCloseTo(24);
+      const totals = netWorthCard
+        .locator(":scope > div")
+        .filter({ has: page.locator("[data-slot=card-content]") })
+        .last();
       await expect(totals).toHaveCSS("border-left-width", "0px");
       await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
-      const toggle = composition.locator("summary");
-      await expect(toggle).toBeVisible();
-      await toggle.tap();
-      await expect(composition.getByText("Debt-to-asset ratio", { exact: true })).toBeVisible();
-      await toggle.tap();
+      await expect(composition).toBeVisible();
+      await expect(composition.locator("dd")).toHaveCount(2);
+      await expect(netWorthCard.locator("details, summary, button")).toHaveCount(0);
+      await expect(cards.first().locator(":scope > p").first()).toHaveCSS("font-size", "28px");
+      await expect(cards.nth(1).getByText(/^\d+$/, { exact: true }).first()).toBeVisible();
+      await expect(netWorthCard).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await page.locator("header").getByRole("button", { name: "Hide values" }).tap();
     } else {
       expect(debts.left).toBeGreaterThan(assets.right);

@@ -99,7 +99,7 @@ export function NetWorthCard({
   const deltaColor =
     delta === null ? "" : isPositive ? "text-[var(--gain-ink)]" : "text-[var(--loss-ink)]";
   const bgDeltaColor =
-    delta === null ? "" : isPositive ? "bg-[var(--gain)]/10" : "bg-[var(--loss)]/10";
+    delta === null ? "" : isPositive ? "md:bg-[var(--gain)]/10" : "md:bg-[var(--loss)]/10";
   const deltaSign = delta !== null && delta > 0 ? "+" : "";
   const snapshotLabel = previousSnapshotDate
     ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(
@@ -131,23 +131,26 @@ export function NetWorthCard({
   return (
     <div
       data-testid="net-worth-card"
-      className={`grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-3 max-md:relative max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:border-border/50 max-md:bg-card max-md:shadow-sm md:grid-cols-2 md:p-0 lg:grid-cols-4 ${padding} ${isCompact ? "md:gap-3" : "md:gap-6"} animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both`}
+      className={`net-worth-summary grid grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)] gap-x-3 max-md:relative max-md:overflow-hidden max-md:rounded-xl max-md:ring-1 max-md:ring-foreground/10 md:grid-cols-2 md:p-0 lg:grid-cols-4 ${isCompact ? "px-2.5 py-3 md:gap-3" : "px-4 py-5 md:gap-6"} animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both`}
     >
       {/* Primary Hero Metric: Net Worth — spans half the row on desktop so it
           leads the hierarchy by footprint, not just styling */}
       <Card className="max-md:contents max-md:after:hidden md:col-span-2 glass card-gradient rounded-2xl overflow-hidden shadow-sm relative min-w-0">
-        <div className={privacyMode ? "hero-mesh-neutral" : meshClass} />
+        <div className={`max-md:hidden ${privacyMode ? "hero-mesh-neutral" : meshClass}`} />
         <div className="net-worth-card-accent hidden md:block absolute inset-x-0 bottom-0 h-1 opacity-100 transition-opacity" />
         <CardContent
           className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0 relative z-10`}
         >
-          <div className="flex items-center gap-2.5 max-md:gap-1.5 mb-1.5 whitespace-nowrap overflow-hidden">
-            <div className="h-8 w-8 max-md:hidden rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+          <div className="flex items-center gap-1 max-[360px]:gap-0.5 md:gap-2.5 mb-[5px] md:mb-1.5 whitespace-nowrap overflow-hidden">
+            <div className="h-8 w-8 max-md:mr-0.5 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
               <Layers className="h-4 w-4" />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
+            <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
               {t("netWorth")}
             </p>
+            <span aria-hidden="true" className="md:hidden text-xs text-muted-foreground">
+              ·
+            </span>
             <span className="md:ml-auto text-xs font-medium text-muted-foreground">
               {baseCurrency}
             </span>
@@ -157,25 +160,25 @@ export function NetWorthCard({
             displayAmount={animatedNetWorth}
             currency={baseCurrency}
             privacy={privacyMode}
-            className="relative text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"
+            className="relative text-[28px] max-md:leading-9 md:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"
           />
           {secondaryValue(netWorth, "mt-1")}
           {hasChange && privacyMode && (
-            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full bg-muted px-2.5 py-1">{HIDDEN}</span>
+            <div className="mt-3.5 md:mt-3 flex items-center gap-1 md:gap-2 text-xs text-muted-foreground">
+              <span className="rounded-full md:bg-muted md:px-2.5 md:py-1">{HIDDEN}</span>
               <span>{HIDDEN}</span>
             </div>
           )}
           {hasChange && !privacyMode && (
-            <div className="mt-3">
+            <div className="mt-3.5 md:mt-3">
               <div className="flex items-center gap-2 max-md:gap-1">
                 <div
-                  className={`inline-flex items-center gap-1.5 px-2.5 max-md:px-1.5 max-md:gap-1 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
+                  className={`inline-flex items-center gap-1.5 md:px-2.5 md:py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
                 >
                   {isPositive ? (
-                    <TrendingUp className="h-3.5 w-3.5 max-[360px]:hidden shrink-0" />
+                    <TrendingUp className="h-3.5 w-3.5 max-md:hidden shrink-0" />
                   ) : (
-                    <TrendingDown className="h-3.5 w-3.5 max-[360px]:hidden shrink-0" />
+                    <TrendingDown className="h-3.5 w-3.5 max-md:hidden shrink-0" />
                   )}
                   <FitCurrency
                     amount={delta}
@@ -186,14 +189,15 @@ export function NetWorthCard({
                   />
                 </div>
                 <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
+                  <span className="md:hidden">(</span>
                   {deltaSign}
-                  {pct.toFixed(2)}%
+                  {pct.toFixed(2)}%<span className="md:hidden">)</span>
                 </span>
               </div>
             </div>
           )}
           {hasChange && snapshotLabel && (
-            <p className="mt-1.5 text-[11px] text-muted-foreground">
+            <p className="max-md:sr-only mt-1.5 text-[11px] text-muted-foreground">
               {t("sinceSnapshot", { date: snapshotLabel })}
             </p>
           )}
@@ -202,10 +206,11 @@ export function NetWorthCard({
 
       {/* On mobile the totals share the right column. At md they
           participate directly in the original three-card grid. */}
-      <div className="relative grid min-w-0 self-center gap-3 text-right md:contents md:text-left">
+      <div className="relative grid min-w-0 self-center gap-6 text-right md:contents md:text-left">
         {[
           {
             label: t("totalAssets"),
+            mobileLabel: t("assets"),
             amount: totalAssets,
             count: assetCount,
             Icon: Wallet,
@@ -213,21 +218,27 @@ export function NetWorthCard({
           },
           {
             label: t("totalLiabilities"),
+            mobileLabel: t("liabilities"),
             amount: totalLiabilities,
             count: liabilityCount,
             Icon: TrendingDown,
             color: "text-[var(--loss-ink)]",
           },
-        ].map(({ label, amount, count, Icon, color }) => (
+        ].map(({ label, mobileLabel, amount, count, Icon, color }) => (
           <Card key={label} className="min-w-0 rounded-2xl bg-muted/30 max-md:contents">
             <CardContent
               className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0`}
             >
-              <div className="flex items-center max-md:justify-end gap-2 md:mb-1 whitespace-nowrap overflow-hidden">
-                <Icon className={`hidden md:block h-4 w-4 shrink-0 ${color}`} />
+              <div className="flex items-center max-md:justify-end gap-1 md:gap-2 md:mb-1 whitespace-nowrap overflow-hidden">
+                <Icon className={`size-3.5 md:size-4 shrink-0 ${color}`} />
                 <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
-                  {label}
+                  <span className="md:hidden">{mobileLabel}</span>
+                  <span className="hidden md:inline">{label}</span>
                 </p>
+                <span className="min-w-4 shrink-0 rounded-[5px] bg-foreground/[0.06] px-1 text-center text-[11px] leading-4 font-medium text-muted-foreground tabular-nums md:hidden">
+                  <span aria-hidden="true">{count}</span>
+                  <span className="sr-only">{t("accountCount", { count })}</span>
+                </span>
               </div>
               <FitCurrency
                 amount={amount}

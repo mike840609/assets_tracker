@@ -862,11 +862,8 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
-    "assets": "資產",
-    "liabilities": "負債",
-    "debtRatio": "負債率",
-    "debtFormula": "負債率 = 總負債 ÷ 總資產",
-    "shareFormula": "上方比例條以總資產與總負債的合計為分母，顯示兩者各自的占比。",
+    "assets": "總資產",
+    "liabilities": "總負債",
     "netWorth": "淨資產",
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",
@@ -902,7 +899,6 @@
     "unresolvedRates": "無法取得 {pairs} 匯率，受影響的金額以未換算數值顯示。"
   },
   "trendChart": {
-    "hidden": "隱私模式已隱藏趨勢",
     "title": "淨資產趨勢",
     "noData": "尚無資料。新增帳戶後，系統每天會自動記錄你的淨資產。",
     "seriesName": "淨資產",

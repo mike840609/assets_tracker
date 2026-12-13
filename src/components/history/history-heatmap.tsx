@@ -82,7 +82,7 @@ type Props = {
 export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
   const format = useFormatter();
   const t = useTranslations("history");
-  const { privacyMode } = usePrivacyMode({ maskUntilReady: true });
+  const { privacyMode } = usePrivacyMode();
   const [tooltip, setTooltip] = useState<{ day: GridDay; x: number; y: number } | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const tooltipLabels = labels ?? { netWorth: t("netWorth"), change: t("change") };
@@ -315,7 +315,13 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
   }, []);
 
   return (
-    <div className="w-full" inert={privacyMode} aria-hidden={privacyMode || undefined}>
+    <div
+      className={cn(
+        "w-full transition-[filter] duration-300",
+        privacyMode && "blur-sm pointer-events-none select-none",
+      )}
+      aria-hidden={privacyMode || undefined}
+    >
       {/* Header: year label on the left, intensity legend on the right. Sits
           above the grid (not overlaid) so it never collides with the month
           labels, and gives the heatmap a visible title. */}
@@ -325,10 +331,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
         </span>
         <div
           role="img"
-          className={cn(
-            "flex items-center gap-1.5 text-[11px] text-muted-foreground",
-            privacyMode && "invisible",
-          )}
+          className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
           aria-label={`${t("legendLoss")} – ${t("legendGain")}`}
         >
           <span aria-hidden="true">{t("legendLoss")}</span>
@@ -414,7 +417,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                       );
                     }
 
-                    const canShowDetails = !privacyMode && day.hasSnapshot && !day.isFuture;
+                    const canShowDetails = day.hasSnapshot && !day.isFuture;
                     const isToday = day.dateString === todayString;
                     const isSelected = canShowDetails && day.dateString === selectedDate;
 
@@ -446,7 +449,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                     let bgClass = day.isFuture
                       ? "bg-muted/20 dark:bg-muted/10"
                       : "bg-muted/40 dark:bg-muted/20";
-                    if (canShowDetails) {
+                    if (!day.isFuture && day.hasSnapshot) {
                       if (day.change === null || day.change === 0) {
                         bgClass = "bg-muted-foreground/30 dark:bg-muted-foreground/25";
                       } else if (day.change < 0) {
@@ -570,10 +573,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
         <div
           role="region"
           aria-label={t("selectedSnapshot")}
-          className={cn(
-            "mt-3 animate-in rounded-lg bg-muted/45 px-3 py-3 ring-1 ring-foreground/10 fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none md:hidden",
-            privacyMode && "invisible",
-          )}
+          className="mt-3 animate-in rounded-lg bg-muted/45 px-3 py-3 ring-1 ring-foreground/10 fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none md:hidden"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -666,8 +666,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
         </div>
       )}
 
-      {!privacyMode &&
-        typeof document !== "undefined" &&
+      {typeof document !== "undefined" &&
         tooltip &&
         createPortal(
           <div

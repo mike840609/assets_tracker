@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useCallback, useRef, type ReactNode } from "react";
-import { EyeOff } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -184,7 +183,7 @@ export function TrendChart({
   );
   const [pctMode, setPctMode] = usePersistedRange<PctMode>("trend-pct-mode", "off", PCT_MODES);
   const t = useTranslations("trendChart");
-  const { privacyMode } = usePrivacyMode({ maskUntilReady: true });
+  const { privacyMode } = usePrivacyMode();
   const { isAnimationActive, onAnimationEnd } = useChartAnimation();
   const { handlers: crosshairHandlers } = useChartCrosshair();
   const shouldReduceMotion = useReducedMotion();
@@ -327,11 +326,9 @@ export function TrendChart({
               }
               aria-hidden={privacyMode || undefined}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold tabular-nums ${
-                privacyMode
-                  ? "bg-muted text-muted-foreground"
-                  : periodChange.delta >= 0
-                    ? "bg-[var(--gain)]/10 text-[var(--gain-ink)]"
-                    : "bg-[var(--loss)]/10 text-[var(--loss-ink)]"
+                periodChange.delta >= 0
+                  ? "bg-[var(--gain)]/10 text-[var(--gain-ink)]"
+                  : "bg-[var(--loss)]/10 text-[var(--loss-ink)]"
               }`}
             >
               {privacyMode ? (
@@ -385,77 +382,72 @@ export function TrendChart({
             {t("noData")}
           </div>
         ) : (
-          <div ref={containerRef} className="relative flex-1 min-h-[200px]">
-            {privacyMode ? (
-              <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-xl bg-muted/50 text-sm text-muted-foreground">
-                <EyeOff className="size-4" aria-hidden="true" />
-                {t("hidden")}
-              </div>
-            ) : (
-              containerWidth > 0 &&
-              containerHeight > 0 && (
-                <motion.div
-                  key={range}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={rangeFadeTransition}
-                  style={{ width: containerWidth, height: containerHeight }}
+          <div
+            ref={containerRef}
+            className={`relative flex-1 min-h-[200px] transition-[filter] duration-300 ${privacyMode ? "blur-sm pointer-events-none select-none" : ""}`}
+          >
+            {containerWidth > 0 && containerHeight > 0 && (
+              <motion.div
+                key={range}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={rangeFadeTransition}
+                style={{ width: containerWidth, height: containerHeight }}
+              >
+                <AreaChart
+                  width={containerWidth}
+                  height={containerHeight}
+                  data={chartData}
+                  margin={{ top: 5, right: 5, left: 0, bottom: 0 }}
+                  {...crosshairHandlers}
                 >
-                  <AreaChart
-                    width={containerWidth}
-                    height={containerHeight}
-                    data={chartData}
-                    margin={{ top: 5, right: 5, left: 0, bottom: 0 }}
-                    {...crosshairHandlers}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis
-                      dataKey="date"
-                      height={60}
-                      tick={{ fontSize: 12 }}
-                      angle={-45}
-                      textAnchor="end"
-                      tickFormatter={xTickFormatter}
-                    />
-                    <YAxis
-                      width={42}
-                      tick={{ fontSize: 12 }}
-                      tickFormatter={(v: number) => yTickFormatter(v, yAxisTicks?.step)}
-                      ticks={yAxisTicks?.ticks}
-                      // niceTicks already caps the count; don't let recharts thin it unevenly.
-                      interval={yAxisTicks ? 0 : undefined}
-                      domain={
-                        yAxisTicks
-                          ? [yAxisTicks.ticks[0], yAxisTicks.ticks[yAxisTicks.ticks.length - 1]]
-                          : ["auto", "auto"]
-                      }
-                    />
-                    <Tooltip
-                      cursor={false}
-                      content={
-                        <TrendTooltip
-                          baseCurrency={baseCurrency}
-                          privacyMode={privacyMode}
-                          isPercentMode={isPercentMode}
-                        />
-                      }
-                    />
-                    <Customized component={CrosshairLines} />
-                    <Customized component={LinkedMarker} />
-                    <Area
-                      type="monotone"
-                      dataKey={isPercentMode ? "netWorthPct" : "netWorth"}
-                      stroke="var(--primary)"
-                      fill="var(--primary)"
-                      fillOpacity={0.1}
-                      strokeWidth={2}
-                      name={t("seriesName")}
-                      isAnimationActive={isAnimationActive}
-                      onAnimationEnd={onAnimationEnd}
-                    />
-                  </AreaChart>
-                </motion.div>
-              )
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis
+                    dataKey="date"
+                    height={60}
+                    tick={{ fontSize: 12 }}
+                    angle={-45}
+                    textAnchor="end"
+                    tickFormatter={xTickFormatter}
+                  />
+                  <YAxis
+                    width={42}
+                    tick={{ fontSize: 12 }}
+                    tickFormatter={(v: number) => yTickFormatter(v, yAxisTicks?.step)}
+                    ticks={yAxisTicks?.ticks}
+                    // niceTicks already caps the count; don't let recharts thin it unevenly.
+                    interval={yAxisTicks ? 0 : undefined}
+                    domain={
+                      yAxisTicks
+                        ? [yAxisTicks.ticks[0], yAxisTicks.ticks[yAxisTicks.ticks.length - 1]]
+                        : ["auto", "auto"]
+                    }
+                  />
+                  <Tooltip
+                    cursor={false}
+                    content={
+                      <TrendTooltip
+                        baseCurrency={baseCurrency}
+                        privacyMode={privacyMode}
+                        isPercentMode={isPercentMode}
+                      />
+                    }
+                  />
+                  <Customized component={CrosshairLines} />
+                  <Customized component={LinkedMarker} />
+                  <Area
+                    type="monotone"
+                    dataKey={isPercentMode ? "netWorthPct" : "netWorth"}
+                    stroke="var(--primary)"
+                    fill="var(--primary)"
+                    fillOpacity={0.1}
+                    strokeWidth={2}
+                    name={t("seriesName")}
+                    isAnimationActive={isAnimationActive}
+                    onAnimationEnd={onAnimationEnd}
+                  />
+                </AreaChart>
+              </motion.div>
             )}
           </div>
         )}

@@ -65,12 +65,12 @@ describe("NetWorthCard secondary currency", () => {
     expect(html).not.toContain("¥");
   });
 
-  it("keeps percentages in the mobile disclosure and account counts on the secondary cards", () => {
+  it("labels the static shares and provides account counts on mobile and desktop", () => {
     const html = renderToStaticMarkup(createElement(NetWorthCard, { summary }));
     expect(html).toContain(">USD<");
-    expect(html.match(/accountCount/g)).toHaveLength(2);
+    expect(html.match(/accountCount/g)).toHaveLength(4);
     expect(html).toContain("83.3%");
-    expect(html.replace(/<details[\s\S]*?<\/details>/g, "")).not.toContain("%");
+    expect(html).not.toMatch(/<details|<summary|<button/);
     expect(html).not.toContain("sinceSnapshot");
   });
 
@@ -98,24 +98,29 @@ describe("mobile asset and liability composition", () => {
     return renderToStaticMarkup(createElement(MobileComposition, { assets, liabilities, privacy }));
   }
 
-  it("distinguishes the two shares from the debt-to-asset ratio", () => {
+  it("shows only the complementary shares with accessible labels", () => {
     const html = render(65191, 1081);
     expect(html).toContain("98.4%");
     expect(html).toContain("1.6%");
-    expect(html).toContain("1.66%");
+    expect(html).not.toContain("1.66%");
+    expect(html).toContain(">assets</dt>");
+    expect(html).toContain(">liabilities</dt>");
   });
 
-  it("allows a debt ratio above 100%", () => {
+  it("keeps the shares complementary when liabilities exceed assets", () => {
     const html = render(100, 150);
     expect(html).toContain("40%");
     expect(html).toContain("60%");
-    expect(html).toContain("150%");
+    expect(html).not.toContain("150%");
   });
 
-  it("shows the composition without dividing by zero when there are only liabilities", () => {
-    const html = render(0, 50);
+  it.each([
+    [0, 50],
+    [50, 0],
+  ])("shows both shares for a single nonzero side %i and %i", (assets, liabilities) => {
+    const html = render(assets, liabilities);
     expect(html).toContain("100%");
-    expect(html).toContain("—");
+    expect(html).toContain(">0%</dd>");
     expect(html).not.toMatch(/NaN|∞|Infinity/);
   });
 
@@ -131,10 +136,9 @@ describe("mobile asset and liability composition", () => {
     const html = render(100000, 1);
     expect(html).toContain("&lt;0.1%");
     expect(html).toContain("&gt;99.9%");
-    expect(html).toContain("&lt;0.01%");
   });
 
-  it("leaves no value or bar width in private markup even when expanded", () => {
+  it("leaves no value or bar width in private markup", () => {
     const html = render(100, 20, true);
     expect(html).not.toMatch(/%|width:/);
     expect(html).toBe(render(20, 100, true));

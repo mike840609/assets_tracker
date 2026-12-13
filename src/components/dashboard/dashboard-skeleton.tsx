@@ -19,26 +19,29 @@ function ChartCardSkeleton() {
 export function NetWorthSkeleton() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-      <Card className="col-span-2 gap-0 rounded-2xl p-4 sm:p-6 md:hidden">
-        <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
-          <div>
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="mt-2.5 h-8 w-32 max-w-full" />
-            <Skeleton className="mt-3 h-6 w-28 max-w-full rounded-full" />
-            <Skeleton className="mt-1.5 h-4 w-20" />
+      <Card className="net-worth-summary col-span-2 gap-0 px-4 py-5 md:hidden">
+        <div className="grid grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)] gap-3">
+          <div className="self-center">
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="size-8 rounded-full" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <Skeleton className="mt-[9px] h-9 w-32 max-w-full" />
+            <Skeleton className="mt-3.5 h-4 w-28 max-w-full" />
           </div>
-          <div className="grid self-center gap-3">
+          <div className="grid self-center gap-6">
             {[0, 1].map((i) => (
               <div key={i} className="flex flex-col items-end justify-center gap-1">
-                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-5 w-20 max-w-full" />
               </div>
             ))}
           </div>
         </div>
-        <div className="mt-2 flex h-11 flex-col justify-center gap-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-1.5 w-full rounded-full" />
+        <Skeleton className="mt-4 h-1 w-full rounded-full" />
+        <div className="mt-2 flex justify-between">
+          <Skeleton className="h-4 w-10" />
+          <Skeleton className="h-4 w-10" />
         </div>
       </Card>
       {/* Primary: Net Worth — spans half the row, mirroring NetWorthCard's

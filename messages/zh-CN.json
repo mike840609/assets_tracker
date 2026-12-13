@@ -862,11 +862,8 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
-    "assets": "资产",
-    "liabilities": "负债",
-    "debtRatio": "负债率",
-    "debtFormula": "负债率 = 总负债 ÷ 总资产",
-    "shareFormula": "上方比例条以总资产与总负债的合计为分母，显示两者各自的占比。",
+    "assets": "总资产",
+    "liabilities": "总负债",
     "netWorth": "净资产",
     "totalAssets": "总资产",
     "totalLiabilities": "总负债",
@@ -902,7 +899,6 @@
     "unresolvedRates": "无法获取 {pairs} 的汇率，受影响金额以原始数值展示。"
   },
   "trendChart": {
-    "hidden": "隐私模式已隐藏趋势",
     "title": "净资产趋势",
     "noData": "暂无数据。添加账户后，系统每天自动记录你的净资产。",
     "seriesName": "净资产",
