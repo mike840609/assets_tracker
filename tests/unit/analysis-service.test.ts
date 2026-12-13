@@ -7,6 +7,7 @@ import {
   buildCashFlowBuckets,
   buildCumulativeGrowth,
   aggregateCategoryHistory,
+  attributionStart,
   computePerformanceAttribution,
   computeInvestmentReturn,
   computeInvestmentReturnSeries,
@@ -385,6 +386,72 @@ describe("computePerformanceAttribution", () => {
   it("returns [] when fewer than two snapshots", () => {
     expect(computePerformanceAttribution([], accounts, [], "2026-01")).toEqual([]);
   });
+
+  it("starts at the first breakdown snapshot when the range opens on total-only ones", () => {
+    const snapshots: SnapshotBreakdown[] = [
+      { date: "2026-01-01", accountValues: {} },
+      { date: "2026-03-10", accountValues: { a1: 1000 } },
+      { date: "2026-06-01", accountValues: { a1: 1500 } },
+    ];
+    const cashFlows: AccountMonthlyContribution[] = [
+      { accountId: "a1", monthKey: "2026-02", contributions: 300 }, // inside the 1000 start value
+      { accountId: "a1", monthKey: "2026-03", contributions: 50 },
+      { accountId: "a1", monthKey: "2026-04", contributions: 150 },
+    ];
+    const items = computePerformanceAttribution(snapshots, accounts, cashFlows, "2026-01");
+    expect(items[0]).toMatchObject({
+      startValue: 1000,
+      endValue: 1500,
+      totalDelta: 500,
+      cashContribution: 200,
+      marketPerformance: 300,
+    });
+  });
+
+  it("returns [] when no snapshot, or only the last one, has a breakdown", () => {
+    const legacy: SnapshotBreakdown[] = [
+      { date: "2026-01-01", accountValues: {} },
+      { date: "2026-02-01", accountValues: {} },
+    ];
+    const cashFlows: AccountMonthlyContribution[] = [
+      { accountId: "a1", monthKey: "2026-01", contributions: 500 },
+    ];
+    expect(computePerformanceAttribution(legacy, accounts, cashFlows, "2026-01")).toEqual([]);
+    const lastOnly = [...legacy, { date: "2026-03-01", accountValues: { a1: 900 } }];
+    expect(computePerformanceAttribution(lastOnly, accounts, cashFlows, "2026-01")).toEqual([]);
+  });
+});
+
+describe("attributionStart", () => {
+  it("keeps a pre-range baseline and the range's flow month", () => {
+    const snapshots: SnapshotBreakdown[] = [
+      { date: "2025-12-31", accountValues: { a1: 1 } },
+      { date: "2026-02-01", accountValues: { a1: 2 } },
+    ];
+    expect(attributionStart(snapshots, "2026-01")).toEqual({
+      startSnap: snapshots[0],
+      flowStartMonthKey: "2026-01",
+    });
+  });
+
+  it("moves the flow month to a later first breakdown", () => {
+    const snapshots: SnapshotBreakdown[] = [
+      { date: "2025-12-31", accountValues: {} },
+      { date: "2026-04-12", accountValues: { a1: 1 } },
+      { date: "2026-05-01", accountValues: { a1: 2 } },
+    ];
+    expect(attributionStart(snapshots, "2026-01")).toEqual({
+      startSnap: snapshots[1],
+      flowStartMonthKey: "2026-04",
+    });
+  });
+
+  it("returns null without two snapshots to compare", () => {
+    expect(attributionStart([], "2026-01")).toBeNull();
+    expect(
+      attributionStart([{ date: "2026-01-01", accountValues: { a1: 1 } }], "2026-01"),
+    ).toBeNull();
+  });
 });
 
 describe("computeInvestmentReturn", () => {
@@ -393,6 +460,21 @@ describe("computeInvestmentReturn", () => {
     { id: "a2", name: "Checking", category: "BANK", type: "ASSET" },
     { id: "a3", name: "Cold Wallet", category: "CRYPTO_WALLET", type: "ASSET" },
   ];
+
+  it("measures from the first breakdown snapshot, not a total-only range start", () => {
+    const snapshots: SnapshotBreakdown[] = [
+      { date: "2026-01-01", accountValues: {} },
+      { date: "2026-03-10", accountValues: { a1: 1000 } },
+      { date: "2026-06-01", accountValues: { a1: 1500 } },
+    ];
+    const cashFlows: AccountMonthlyContribution[] = [
+      { accountId: "a1", monthKey: "2026-02", contributions: 400 }, // before the start value
+      { accountId: "a1", monthKey: "2026-04", contributions: 200 },
+    ];
+    // gain = 1500 − 1000 − 200 = 300; base = 1000 + 200/2 = 1100
+    const result = computeInvestmentReturn(snapshots, accounts, cashFlows, "2026-01");
+    expect(result).toBeCloseTo(300 / 1100, 10);
+  });
 
   it("computes Modified-Dietz return over investment accounts only", () => {
     const snapshots: SnapshotBreakdown[] = [
@@ -670,16 +752,16 @@ describe("computeConcentration", () => {
     const r = computeConcentration(assetSummary(0, []));
     expect(r.top).toEqual([]);
     expect(r.topHoldingPct).toBe(0);
-    expect(r.hhi).toBe(0);
+    expect(r.topSharePct).toBe(0);
   });
 
-  it("reports 100% and hhi 1 for a single holding", () => {
+  it("reports 100% for a single holding", () => {
     const r = computeConcentration(
       assetSummary(1000, [{ name: "Apple", symbol: "AAPL", marketValueInBaseCurrency: 1000 }]),
     );
     expect(r.topHoldingPct).toBeCloseTo(100);
     expect(r.top[0].label).toBe("Apple");
-    expect(r.hhi).toBeCloseTo(1);
+    expect(r.topSharePct).toBeCloseTo(100);
   });
 
   it("sorts descending, caps at 5, and skips non-positive/null holdings", () => {
@@ -697,6 +779,7 @@ describe("computeConcentration", () => {
     );
     expect(r.top.map((p) => p.label)).toEqual(["B", "C", "E", "A", "F"]);
     expect(r.top[0].pct).toBeCloseTo(40);
+    expect(r.topSharePct).toBeCloseTo(95); // the sixth position (D, 5%) is not in the top 5
   });
 
   it("falls back to symbol when a holding has no name", () => {
@@ -711,11 +794,11 @@ describe("computeConcentration", () => {
       assetSummary(1000, [
         { name: "Apple", symbol: "AAPL", marketValueInBaseCurrency: 300 },
         { name: "Apple", symbol: "AAPL", marketValueInBaseCurrency: 200 },
+        { name: "Tesla", symbol: "TSLA", marketValueInBaseCurrency: 500 },
       ]),
     );
-    expect(r.top).toHaveLength(1);
-    expect(r.top[0].pct).toBeCloseTo(50);
-    expect(r.hhi).toBeCloseTo(0.25);
+    expect(r.top).toHaveLength(2);
+    expect(r.top.find((p) => p.label === "Apple")?.pct).toBeCloseTo(50);
   });
 });
 
@@ -922,6 +1005,29 @@ describe("aggregateCategoryHistory — liabilities", () => {
   });
 });
 
+describe("computeInvestmentReturnSeries — total-only snapshots", () => {
+  it("leaves months without a breakdown empty instead of faking a jump", () => {
+    const accounts: AccountMeta[] = [
+      { id: "a1", name: "Brokerage", category: "BROKERAGE", type: "ASSET" },
+    ];
+    const snapshots: SnapshotBreakdown[] = [
+      { date: "2026-01-15", accountValues: {} },
+      { date: "2026-01-31", accountValues: {} },
+      { date: "2026-02-10", accountValues: { a1: 1000 } },
+      { date: "2026-02-28", accountValues: { a1: 1100 } },
+    ];
+    const cashFlows: AccountMonthlyContribution[] = [
+      { accountId: "a1", monthKey: "2026-01", contributions: 500 },
+    ];
+    const points = computeInvestmentReturnSeries(snapshots, accounts, cashFlows, [
+      "2026-01",
+      "2026-02",
+    ]);
+    expect(points[0]).toMatchObject({ monthKey: "2026-01", monthlyReturn: null, isEmpty: true });
+    expect(points[1].monthlyReturn).toBeCloseTo(0.1, 10);
+  });
+});
+
 describe("computeInvestmentReturnSeries — pre-range baseline", () => {
   it("measures the first month from the last snapshot before it", () => {
     const accounts: AccountMeta[] = [
@@ -961,7 +1067,7 @@ describe("computeConcentration — non-holding assets", () => {
     const r = computeConcentration(summary);
     expect(r.top.map((p) => p.label)).toEqual(["Home", "Apple"]);
     expect(r.topHoldingPct).toBeCloseTo(90);
-    expect(r.hhi).toBeCloseTo(0.82);
+    expect(r.topSharePct).toBeCloseTo(100);
   });
 
   it("does not treat bank or brokerage cash as a position", () => {
@@ -985,6 +1091,34 @@ describe("computeConcentration — non-holding assets", () => {
       ],
     } as unknown as NetWorthSummary;
     expect(computeConcentration(summary).top.map((p) => p.label)).toEqual(["Apple"]);
+  });
+
+  it("measures positions against invested assets, so cash doesn't flatten them", () => {
+    const summary = {
+      totalAssets: 1_000_000,
+      accounts: [
+        {
+          type: "ASSET",
+          category: "BANK",
+          name: "Savings",
+          totalValueInBaseCurrency: 990_000,
+          holdings: [],
+        },
+        {
+          type: "ASSET",
+          category: "BROKERAGE",
+          name: "Broker",
+          totalValueInBaseCurrency: 10_000,
+          holdings: [
+            { name: "Apple", symbol: "AAPL", marketValueInBaseCurrency: 7_500 },
+            { name: "Tesla", symbol: "TSLA", marketValueInBaseCurrency: 2_500 },
+          ],
+        },
+      ],
+    } as unknown as NetWorthSummary;
+    const r = computeConcentration(summary);
+    expect(r.topHoldingPct).toBeCloseTo(75);
+    expect(r.topSharePct).toBeCloseTo(100);
   });
 });
 

@@ -35,6 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardOnboarding } from "./dashboard-onboarding";
 import { getCachedTrackedStocks } from "@/lib/services/stock-watch-service";
 import { countActiveAccounts } from "@/lib/services/account-service";
+import { taiwanCalendarDay } from "@/lib/app-day";
 import type { GoalWithProgress } from "@/lib/types";
 
 /**
@@ -42,15 +43,17 @@ import type { GoalWithProgress } from "@/lib/types";
  * so it must not cost a live DB roundtrip per view. Snapshots are only written
  * by the cron and the data import, both of which revalidate `snapshots` /
  * `history:${userId}`. Returns a serialized shape (`"use cache"` can't carry
- * Prisma Decimal/Date).
+ * Prisma Decimal/Date). With `beforeDayIso`, only snapshots from earlier business
+ * days count: the hero's day-over-day baseline, which must skip the snapshot the
+ * cron wrote this morning at the same prices.
  */
-async function fetchPreviousSnapshotInner(userId: string) {
+async function fetchPreviousSnapshotInner(userId: string, beforeDayIso?: string) {
   "use cache";
   cacheTag("snapshots");
   cacheTag(`history:${userId}`);
   cacheLife("hours");
   const snapshot = await prisma.netWorthSnapshot.findFirst({
-    where: { userId },
+    where: { userId, ...(beforeDayIso && { date: { lt: new Date(beforeDayIso) } }) },
     orderBy: { date: "desc" },
     select: { date: true, netWorth: true, baseCurrency: true, createdAt: true, breakdown: true },
   });
@@ -209,14 +212,16 @@ async function NetWorthSection({
   userId,
   baseCurrency,
   secondaryCurrency,
+  businessDayIso,
 }: {
   userId: string;
   baseCurrency: string;
   secondaryCurrency?: string | null;
+  businessDayIso: string;
 }) {
   const [summary, previousSnapshot] = await Promise.all([
     getCachedNetWorthSummary(userId, baseCurrency),
-    fetchPreviousSnapshot(userId),
+    fetchPreviousSnapshot(userId, businessDayIso),
   ]);
 
   if (summary.accounts.length === 0) return null;
@@ -446,6 +451,8 @@ export async function DashboardContent({ userId }: { userId: string }) {
   if (accountCount === 0) {
     return <DashboardOnboarding />;
   }
+  // Read the clock after the request-bound awaits above (cacheComponents rule).
+  const businessDayIso = taiwanCalendarDay(new Date()).toISOString();
 
   return (
     <>
@@ -460,6 +467,7 @@ export async function DashboardContent({ userId }: { userId: string }) {
           userId={userId}
           baseCurrency={baseCurrency}
           secondaryCurrency={settings.secondaryCurrency}
+          businessDayIso={businessDayIso}
         />
       </Suspense>
 

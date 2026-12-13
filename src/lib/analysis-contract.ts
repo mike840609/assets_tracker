@@ -22,6 +22,11 @@ export interface AnalysisRangeSeries {
   returnTrend: ReturnTrendPoint[];
   rangeStartIso: string;
   /**
+   * Set when the range opens on total-only (legacy) snapshots: attribution and
+   * Portfolio Return start at this later date, the first per-account breakdown.
+   */
+  breakdownStartIso: string | null;
+  /**
    * True when at least one snapshot inside the range carries a breakdown entry
    * for an account that has since been deleted. Those values still count in the
    * net-worth trend (History falls back to the stored aggregates) but cannot be

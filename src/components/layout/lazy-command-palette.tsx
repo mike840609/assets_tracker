@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { usePrivacyMode } from "./privacy-mode-context";
+import type { SearchAccount } from "@/components/dashboard/quick-accounts";
 
 const DesktopCommandPaletteDialog = dynamic(
   () =>
@@ -25,7 +26,7 @@ const NAV_HREFS = [
   "/settings",
 ] as const;
 
-export function LazyCommandPalette() {
+export function LazyCommandPalette({ accounts }: { accounts: Promise<SearchAccount[]> }) {
   const router = useRouter();
   const { togglePrivacyMode } = usePrivacyMode();
   const [open, setOpen] = useState(false);
@@ -199,6 +200,7 @@ export function LazyCommandPalette() {
       onRefreshPrices={triggerRefresh}
       onCreateNew={triggerNewItem}
       onAddItem={triggerAddItem}
+      accounts={accounts}
     />
   ) : null;
 }

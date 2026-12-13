@@ -16,7 +16,7 @@ export function ProjectionEntryCard() {
   const t = useTranslations("goalsMilestone");
   return (
     <Link
-      href="/goals#projections"
+      href="/projections"
       className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <Card className="transition-colors hover:bg-muted/30">

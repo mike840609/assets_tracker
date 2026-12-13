@@ -115,6 +115,7 @@
     "groupNavigation": "Navigation",
     "groupActions": "Actions",
     "groupShortcuts": "Shortcuts",
+    "groupHoldings": "Holdings",
     "toggleSidebar": "Toggle sidebar collapse",
     "openPalette": "Open command palette",
     "navigateTabs": "Go to main tabs",
@@ -482,6 +483,7 @@
     "smallestLoss": "Smallest Loss",
     "portfolioReturn": "Portfolio Return",
     "portfolioReturnHint": "Investment accounts",
+    "portfolioReturnHintSince": "Investment accounts · since {date}",
     "portfolioReturnMethodology": "Portfolio Return covers brokerage and crypto accounts only; deposits count at half weight (Modified Dietz approximation). Not annualized.",
     "avgMonthly": "Avg. Monthly Change",
     "ytdGrowth": "Year to date",
@@ -606,6 +608,7 @@
     "cashFlowNote": "Market performance is monthly change minus net deposits and withdrawals.",
     "attribution": "Performance Attribution",
     "attributionSubtitle": "Account change over the selected range, split by cash flow and market movement.",
+    "attributionSubtitleSince": "Account change since {date}, the first snapshot with per-account detail, split by cash flow and market movement.",
     "attributionNoData": "Not enough history to compute attribution.",
     "attributionNote": "Market = ending value minus starting value minus account cash flow.",
     "attrCash": "Cash flow",
@@ -914,11 +917,9 @@
   },
   "concentration": {
     "title": "Concentration",
-    "subtitle": "Largest positions as a share of total assets.",
+    "subtitle": "Largest positions as a share of invested assets (cash excluded).",
     "largestPosition": "Largest position",
-    "level_low": "Well diversified",
-    "level_moderate": "Moderately concentrated",
-    "level_high": "Highly concentrated"
+    "topShare": "Top {count} combined: {pct}"
   },
   "accountsSummary": {
     "title": "All Accounts",

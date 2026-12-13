@@ -115,6 +115,7 @@
     "groupNavigation": "导航",
     "groupActions": "操作",
     "groupShortcuts": "快捷键",
+    "groupHoldings": "持仓",
     "toggleSidebar": "展开/收起侧边栏",
     "openPalette": "打开指令面板",
     "navigateTabs": "切换主标签页",
@@ -482,6 +483,7 @@
     "smallestLoss": "最小跌幅",
     "portfolioReturn": "投资收益率",
     "portfolioReturnHint": "投资账户",
+    "portfolioReturnHintSince": "投资账户 · 自 {date} 起",
     "portfolioReturnMethodology": "投资收益率仅统计券商与加密账户；期间入金采用半权重（修正迪茨法近似），未年化。",
     "avgMonthly": "月均变动",
     "ytdGrowth": "年初至今",
@@ -606,6 +608,7 @@
     "cashFlowNote": "市场收益 = 月度变动 − 净入金/出金。",
     "attribution": "收益归因",
     "attributionSubtitle": "所选区间内各账户变动，拆分为现金流和市场波动。",
+    "attributionSubtitleSince": "自 {date}（首个含账户明细的快照）起的各账户变动，拆分为现金流和市场波动。",
     "attributionNoData": "历史数据不足，无法计算归因。",
     "attributionNote": "市场波动 = 期末价值 − 期初价值 − 账户现金流。",
     "attrCash": "现金流",
@@ -914,11 +917,9 @@
   },
   "concentration": {
     "title": "集中度",
-    "subtitle": "最大持仓占总资产比重。",
+    "subtitle": "最大持仓占投资资产比重（不含现金）。",
     "largestPosition": "最大持仓",
-    "level_low": "分散良好",
-    "level_moderate": "中度集中",
-    "level_high": "高度集中"
+    "topShare": "前 {count} 大合计 {pct}"
   },
   "accountsSummary": {
     "title": "全部账户",

@@ -49,7 +49,7 @@ export function GoalsMilestoneCard({
             <CardTitle className="truncate">{t("title")}</CardTitle>
           </div>
           <Link
-            href="/goals#goals"
+            href="/goals?tab=goals"
             className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t("viewAll", { count: totalGoals })}
@@ -113,7 +113,7 @@ export function GoalsMilestoneCard({
             tab bar gives it no scent. Surface it here, where Goals already lives
             on the dashboard. Desktop reaches Projections via the sidebar. */}
         <Link
-          href="/goals#projections"
+          href="/goals?tab=projections"
           className="md:hidden mt-3 flex items-center justify-between gap-2 rounded-sm border-t border-border/40 pt-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <span className="flex items-center gap-1.5">

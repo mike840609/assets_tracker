@@ -115,6 +115,7 @@
     "groupNavigation": "導覽",
     "groupActions": "動作",
     "groupShortcuts": "快捷鍵",
+    "groupHoldings": "持倉",
     "toggleSidebar": "切換側欄收合",
     "openPalette": "開啟指令面板",
     "navigateTabs": "切換主要分頁",
@@ -482,6 +483,7 @@
     "smallestLoss": "最小跌幅",
     "portfolioReturn": "投資報酬率",
     "portfolioReturnHint": "投資帳戶",
+    "portfolioReturnHintSince": "投資帳戶 · 自 {date} 起",
     "portfolioReturnMethodology": "投資報酬率僅涵蓋券商與加密貨幣帳戶；期間存入資金以半權重計入（Modified Dietz 近似法），未年化。",
     "avgMonthly": "月平均變化",
     "ytdGrowth": "年初至今",
@@ -606,6 +608,7 @@
     "cashFlowNote": "市場表現 = 每月變化 − 淨存入/提領。",
     "attribution": "績效歸因",
     "attributionSubtitle": "所選期間內各帳戶變化，拆分為現金流與市場變動。",
+    "attributionSubtitleSince": "自 {date}（首筆含帳戶明細的快照）起的各帳戶變化，拆分為現金流與市場變動。",
     "attributionNoData": "歷史資料不足，無法計算歸因。",
     "attributionNote": "市場 = 期末價值 − 期初價值 − 帳戶現金流。",
     "attrCash": "現金流",
@@ -914,11 +917,9 @@
   },
   "concentration": {
     "title": "集中度",
-    "subtitle": "最大持倉佔總資產的比重。",
+    "subtitle": "最大持倉佔投資資產的比重（不含現金）。",
     "largestPosition": "最大持倉",
-    "level_low": "分散良好",
-    "level_moderate": "中度集中",
-    "level_high": "高度集中"
+    "topShare": "前 {count} 大合計 {pct}"
   },
   "accountsSummary": {
     "title": "所有帳戶",

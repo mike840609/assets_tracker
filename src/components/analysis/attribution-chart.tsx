@@ -2,12 +2,12 @@
 
 import { memo, useEffect, useMemo, useState, startTransition } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, XAxis, YAxis } from "recharts";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartEmptyState } from "./chart-empty-state";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { formatCurrency } from "@/lib/currencies";
-import { formatChartTick } from "@/lib/chart-formatters";
+import { formatCalendarDay, formatChartTick } from "@/lib/chart-formatters";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { useChartAnimation } from "@/hooks/use-chart-animation";
@@ -17,6 +17,8 @@ import type { AttributionItem } from "@/lib/services/analysis-service";
 interface Props {
   items: AttributionItem[];
   baseCurrency: string;
+  /** First per-account breakdown, when later than the range start. */
+  sinceIso?: string | null;
 }
 
 interface TooltipEntry {
@@ -91,8 +93,13 @@ const truncate = (s: string) =>
 
 const attributionConfig = {} satisfies ChartConfig;
 
-export const AttributionChart = memo(function AttributionChart({ items, baseCurrency }: Props) {
+export const AttributionChart = memo(function AttributionChart({
+  items,
+  baseCurrency,
+  sinceIso,
+}: Props) {
   const t = useTranslations("analysis");
+  const locale = useLocale();
   const tCat = useTranslations("categories");
   const { privacyMode } = usePrivacyMode();
   const { density } = useDensity();
@@ -122,7 +129,11 @@ export const AttributionChart = memo(function AttributionChart({ items, baseCurr
     <>
       <CardHeader className="pb-2 px-2 sm:px-4">
         <CardTitle className="text-base font-medium text-foreground">{t("attribution")}</CardTitle>
-        <p className="text-xs text-muted-foreground">{t("attributionSubtitle")}</p>
+        <p className="text-xs text-muted-foreground">
+          {sinceIso
+            ? t("attributionSubtitleSince", { date: formatCalendarDay(sinceIso, locale, true) })
+            : t("attributionSubtitle")}
+        </p>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col px-2 pb-4 sm:px-4">
         {items.length === 0 ? (

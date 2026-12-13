@@ -10,11 +10,12 @@ import type { NetWorthSummary } from "@/lib/types";
 export function ConcentrationCard({ summary }: { summary: NetWorthSummary }) {
   const t = useTranslations("concentration");
   const { privacyMode } = usePrivacyMode();
-  const { top, topHoldingPct, hhi } = useMemo(() => computeConcentration(summary), [summary]);
+  const { top, topHoldingPct, topSharePct } = useMemo(
+    () => computeConcentration(summary),
+    [summary],
+  );
 
   if (top.length === 0) return null;
-
-  const level = hhi >= 0.25 ? "high" : hhi >= 0.15 ? "moderate" : "low";
 
   return (
     <div data-testid="portfolio-concentration-row">
@@ -31,9 +32,14 @@ export function ConcentrationCard({ summary }: { summary: NetWorthSummary }) {
               </div>
               <div className="text-[11px] text-muted-foreground">{t("largestPosition")}</div>
             </div>
-            <span className="rounded-full bg-muted px-2 py-1 text-[11px] text-muted-foreground">
-              {t(`level_${level}` as "level_low" | "level_moderate" | "level_high")}
-            </span>
+            {top.length > 1 && (
+              <span className="rounded-full bg-muted px-2 py-1 text-[11px] tabular-nums text-muted-foreground">
+                {t("topShare", {
+                  count: top.length,
+                  pct: privacyMode ? "***" : `${topSharePct.toFixed(1)}%`,
+                })}
+              </span>
+            )}
           </div>
           <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
             {top.map((position) => (

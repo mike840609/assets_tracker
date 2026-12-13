@@ -62,6 +62,18 @@ test.describe("mobile Plan hub", () => {
     );
   });
 
+  test("mobile dashboard Plan links open their own tab", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only tab flow");
+
+    // Goal-less users get ProjectionEntryCard, others the in-card link; both lead here.
+    await page.goto("/");
+    await page.locator('main a[href*="projections"]').first().tap();
+    await expect(page).toHaveURL(/\/goals\?tab=projections$/);
+    await expect(
+      page.getByRole("tablist").getByRole("tab", { name: "Projections" }),
+    ).toHaveAttribute("aria-selected", "true");
+  });
+
   test("inactive mobile panels stay unmounted until their tab is selected", async ({
     page,
   }, testInfo) => {

@@ -8,7 +8,9 @@ import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { NetWorthSummary } from "@/lib/types";
-import { TrendingUp, TrendingDown, Layers, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, Layers, Wallet, Minus } from "lucide-react";
+import { formatCalendarDay } from "@/lib/chart-formatters";
+import { deltaDirection } from "@/lib/net-worth-delta";
 
 const HIDDEN = "***";
 
@@ -129,19 +131,30 @@ export function NetWorthCard({
       ? (delta / Math.abs(previousNetWorth)) * 100
       : null;
 
-  const isPositive = delta !== null && delta >= 0;
+  const direction = delta === null ? null : deltaDirection(delta);
   const deltaColor =
-    delta === null ? "" : isPositive ? "text-[var(--gain-ink)]" : "text-[var(--loss-ink)]";
+    direction === "up"
+      ? "text-[var(--gain-ink)]"
+      : direction === "down"
+        ? "text-[var(--loss-ink)]"
+        : "text-muted-foreground";
   const bgDeltaColor =
-    delta === null ? "" : isPositive ? "bg-[var(--gain)]/10" : "bg-[var(--loss)]/10";
-  const deltaSign = delta !== null && delta > 0 ? "+" : "";
+    direction === "up"
+      ? "bg-[var(--gain)]/10"
+      : direction === "down"
+        ? "bg-[var(--loss)]/10"
+        : "bg-muted";
+  const deltaSign = direction === "up" ? "+" : "";
+  const DeltaIcon = direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;
   const snapshotLabel = previousSnapshotDate
-    ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(
-        new Date(previousSnapshotDate),
-      )
+    ? formatCalendarDay(previousSnapshotDate, locale)
     : null;
   const meshClass =
-    delta === null ? "hero-mesh-neutral" : isPositive ? "hero-mesh-positive" : "hero-mesh-negative";
+    direction === "up"
+      ? "hero-mesh-positive"
+      : direction === "down"
+        ? "hero-mesh-negative"
+        : "hero-mesh-neutral";
 
   // Gross = assets + liabilities. Each secondary card carries a slim meter of
   // its share of gross so the two cards read as complementary halves of the
@@ -197,19 +210,15 @@ export function NetWorthCard({
                 <div
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} max-w-full cursor-default tabular-nums`}
                 >
-                  {isPositive ? (
-                    <TrendingUp className="h-3.5 w-3.5 shrink-0" />
-                  ) : (
-                    <TrendingDown className="h-3.5 w-3.5 shrink-0" />
-                  )}
+                  <DeltaIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">
                     {deltaSign}
-                    {formatCurrency(delta, baseCurrency)}
+                    {formatCurrency(direction === "flat" ? 0 : delta, baseCurrency)}
                   </span>
                 </div>
                 <span className={`text-xs font-semibold tabular-nums ${deltaColor}`}>
                   {deltaSign}
-                  {pct.toFixed(2)}%
+                  {(direction === "flat" ? 0 : pct).toFixed(2)}%
                 </span>
               </div>
               {snapshotLabel && (

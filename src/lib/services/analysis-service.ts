@@ -394,6 +394,27 @@ export interface AttributionItem {
   marketPerformance: number;
 }
 
+/** Legacy snapshots carry only totals, no per-account breakdown. */
+const hasBreakdown = (s: SnapshotBreakdown) => Object.keys(s.accountValues).length > 0;
+
+/**
+ * Where per-account attribution can start: the first snapshot in the window that
+ * carries a breakdown. Legacy snapshots hold only totals, so starting from one
+ * would count every account's full value as gained in range. Cash counts from
+ * that snapshot's month when it sits inside the range.
+ * ponytail: monthly flow buckets can't split the start month, so its flows count
+ * in full — same approximation as a range with no prior baseline.
+ */
+export function attributionStart(
+  snapshots: SnapshotBreakdown[],
+  rangeStartMonthKey: string,
+): { startSnap: SnapshotBreakdown; flowStartMonthKey: string } | null {
+  const startSnap = snapshots.find(hasBreakdown);
+  if (!startSnap || startSnap === snapshots.at(-1)) return null;
+  const month = startSnap.date.slice(0, 7);
+  return { startSnap, flowStartMonthKey: month > rangeStartMonthKey ? month : rangeStartMonthKey };
+}
+
 /**
  * Compute per-account performance attribution for a period.
  *
@@ -408,14 +429,14 @@ export function computePerformanceAttribution(
   accountCashFlows: AccountMonthlyContribution[],
   rangeStartMonthKey: string,
 ): AttributionItem[] {
-  if (snapshots.length < 2) return [];
-
-  const startSnap = snapshots[0];
+  const start = attributionStart(snapshots, rangeStartMonthKey);
+  if (!start) return [];
+  const { startSnap, flowStartMonthKey } = start;
   const endSnap = snapshots[snapshots.length - 1];
 
   const cashByAccount = new Map<string, number>();
   for (const c of accountCashFlows) {
-    if (c.monthKey >= rangeStartMonthKey) {
+    if (c.monthKey >= flowStartMonthKey) {
       cashByAccount.set(c.accountId, (cashByAccount.get(c.accountId) ?? 0) + c.contributions);
     }
   }
@@ -460,7 +481,7 @@ export function addFirstAppearanceContributions(
 ): AccountMonthlyContribution[] {
   const direction = new Map(accounts.map((a) => [a.id, a.type === "LIABILITY" ? -1 : 1]));
   // Legacy snapshots carry no breakdown; the first one that does is the baseline.
-  const withBreakdown = snapshots.filter((s) => Object.keys(s.accountValues).length > 0);
+  const withBreakdown = snapshots.filter(hasBreakdown);
   const seen = new Set(Object.keys(withBreakdown[0]?.accountValues ?? {}));
   const added: AccountMonthlyContribution[] = [];
   for (const s of withBreakdown.slice(1)) {
@@ -599,19 +620,20 @@ export function computeInvestmentReturn(
   accountCashFlows: AccountMonthlyContribution[],
   rangeStartMonthKey: string,
 ): number | null {
-  if (snapshots.length < 2) return null;
+  const start = attributionStart(snapshots, rangeStartMonthKey);
+  if (!start) return null;
 
   const investmentIds = new Set(
     accounts.filter((a) => INVESTMENT_CATEGORIES.has(a.category)).map((a) => a.id),
   );
   if (investmentIds.size === 0) return null;
 
-  const startSnap = snapshots[0];
+  const { startSnap, flowStartMonthKey } = start;
   const endSnap = snapshots[snapshots.length - 1];
 
   const cashByAccount = new Map<string, number>();
   for (const c of accountCashFlows) {
-    if (c.monthKey >= rangeStartMonthKey && investmentIds.has(c.accountId)) {
+    if (c.monthKey >= flowStartMonthKey && investmentIds.has(c.accountId)) {
       cashByAccount.set(c.accountId, (cashByAccount.get(c.accountId) ?? 0) + c.contributions);
     }
   }
@@ -661,7 +683,9 @@ export function computeInvestmentReturnSeries(
   accountCashFlows: AccountMonthlyContribution[],
   monthKeys: string[],
 ): ReturnTrendPoint[] {
-  if (snapshots.length < 2) return [];
+  // A total-only month reads as zero invested and would fake a jump.
+  const withBreakdown = snapshots.filter(hasBreakdown);
+  if (withBreakdown.length < 2) return [];
 
   const investmentIds = new Set(
     accounts.filter((a) => INVESTMENT_CATEGORIES.has(a.category)).map((a) => a.id),
@@ -684,7 +708,7 @@ export function computeInvestmentReturnSeries(
   // Input is sorted ascending by date, so `last` set wins per month.
   const monthFirst = new Map<string, SnapshotBreakdown>();
   const monthLast = new Map<string, SnapshotBreakdown>();
-  for (const s of snapshots) {
+  for (const s of withBreakdown) {
     const key = s.date.slice(0, 7);
     if (!monthFirst.has(key)) monthFirst.set(key, s);
     monthLast.set(key, s);
@@ -692,7 +716,7 @@ export function computeInvestmentReturnSeries(
 
   // A snapshot before the first month (the range's pre-start baseline) anchors
   // that month, so its change isn't measured from mid-month.
-  const before = snapshots.filter((s) => s.date.slice(0, 7) < monthKeys[0]).at(-1);
+  const before = withBreakdown.filter((s) => s.date.slice(0, 7) < monthKeys[0]).at(-1);
   let prevEnd: number | null = before ? investmentValue(before) : null;
   let index: number | null = null;
   // Cash between that baseline and the first month belongs to the first change.
@@ -739,10 +763,10 @@ export interface ConcentrationPosition {
 export interface ConcentrationResult {
   /** Up to 5 largest positions, descending by pct. */
   top: ConcentrationPosition[];
-  /** Largest single position as a percent of total assets (0 when empty). */
+  /** Largest single position as a percent of invested assets (0 when empty). */
   topHoldingPct: number;
-  /** Herfindahl index — sum of squared holding weights (0..1). */
-  hhi: number;
+  /** Combined share of the `top` positions, in percent (0 when empty). */
+  topSharePct: number;
 }
 
 /** Categories whose non-holding balance is cash, not a position. */
@@ -750,45 +774,42 @@ const CASH_CATEGORIES = new Set(["BANK", "BROKERAGE", "CRYPTO_WALLET"]);
 
 /**
  * Portfolio concentration from the current net-worth summary: each priced holding
- * across ASSET accounts as a share of total assets, plus the non-holding value of
- * non-cash accounts (a home, a car) as one position each. Cash and liabilities
- * are not positions, so they never appear (but total assets remains the
- * denominator). Pure — no DB access.
+ * across ASSET accounts, plus the non-holding value of non-cash accounts (a home,
+ * a car) as one position each, as a share of those invested assets. Cash and
+ * liabilities are neither positions nor part of the denominator, so a large cash
+ * balance can't flatten every position to ~0%. Pure — no DB access.
  */
 export function computeConcentration(summary: NetWorthSummary): ConcentrationResult {
-  const totalAssets = summary.totalAssets;
   const valueByLabel = new Map<string, number>();
   const add = (label: string, value: number) => {
     if (value > 0) valueByLabel.set(label, (valueByLabel.get(label) ?? 0) + value);
   };
 
-  if (totalAssets > 0) {
-    for (const account of summary.accounts) {
-      if (account.type !== "ASSET") continue;
-      let holdingsValue = 0;
-      for (const h of account.holdings) {
-        const value = h.marketValueInBaseCurrency ?? 0;
-        holdingsValue += value;
-        add(h.name || h.symbol, value);
-      }
-      if (!CASH_CATEGORIES.has(account.category)) {
-        add(account.name, account.totalValueInBaseCurrency - holdingsValue);
-      }
+  for (const account of summary.accounts) {
+    if (account.type !== "ASSET") continue;
+    let holdingsValue = 0;
+    for (const h of account.holdings) {
+      const value = h.marketValueInBaseCurrency ?? 0;
+      holdingsValue += value;
+      add(h.name || h.symbol, value);
+    }
+    if (!CASH_CATEGORIES.has(account.category)) {
+      add(account.name, account.totalValueInBaseCurrency - holdingsValue);
     }
   }
 
-  let hhi = 0;
+  let invested = 0;
+  for (const value of valueByLabel.values()) invested += value;
   const positions: ConcentrationPosition[] = [];
   for (const [label, value] of valueByLabel) {
-    const weight = value / totalAssets;
-    hhi += weight * weight;
-    positions.push({ label, pct: weight * 100 });
+    positions.push({ label, pct: (value / invested) * 100 });
   }
 
   positions.sort((a, b) => b.pct - a.pct);
+  const top = positions.slice(0, 5);
   return {
-    top: positions.slice(0, 5),
-    topHoldingPct: positions[0]?.pct ?? 0,
-    hhi,
+    top,
+    topHoldingPct: top[0]?.pct ?? 0,
+    topSharePct: top.reduce((sum, p) => sum + p.pct, 0),
   };
 }
