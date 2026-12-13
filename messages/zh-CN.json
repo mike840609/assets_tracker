@@ -862,6 +862,8 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "assets": "总资产",
+    "liabilities": "总负债",
     "netWorth": "净资产",
     "totalAssets": "总资产",
     "totalLiabilities": "总负债",

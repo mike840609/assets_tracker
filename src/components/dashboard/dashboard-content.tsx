@@ -1,6 +1,7 @@
 import { Suspense, cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { LargeTitleHeading } from "@/components/layout/large-title-heading";
 import { NetWorthCard } from "@/components/dashboard/net-worth-card";
 import { LazyAllocationChart, LazyCurrencyExposureChart } from "@/components/dashboard/lazy-charts";
 import { TrendChartSkeleton } from "@/components/dashboard/trend-chart-skeleton";
@@ -23,6 +24,7 @@ import { ProjectionEntryCard } from "@/components/dashboard/projection-entry-car
 import { PortfolioHeatmap } from "@/components/analysis/portfolio-heatmap";
 import { WatchlistCard } from "@/components/dashboard/watchlist-card";
 import {
+  NetWorthSkeleton,
   ConcentrationCardSkeleton,
   WatchlistCardSkeleton,
 } from "@/components/dashboard/dashboard-skeleton";
@@ -88,41 +90,6 @@ async function fetchLastPriceUpdate(): Promise<string | null> {
 }
 
 /* ---------- Section skeleton helpers ---------- */
-
-function NetWorthSkeleton() {
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-      {/* Primary: Net Worth */}
-      <Card className="col-span-2 rounded-2xl">
-        <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
-            <Skeleton className="h-3.5 sm:h-4 w-20" />
-          </div>
-          <Skeleton className="h-7 sm:h-8 w-40 max-w-full mt-1" />
-          <Skeleton className="h-6 w-28 rounded-full mt-3" />
-        </CardContent>
-      </Card>
-      {/* Secondary: Assets + Liabilities */}
-      {[0, 1].map((i) => (
-        <Card key={i} className="col-span-1 rounded-2xl">
-          <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
-            <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-              <Skeleton className="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-sm shrink-0" />
-              <Skeleton className="h-3.5 sm:h-4 w-16" />
-            </div>
-            <Skeleton className="h-5 sm:h-6 w-24 max-w-full mt-1" />
-            <Skeleton className="h-1.5 w-full rounded-full mt-3 sm:mt-4" />
-            <div className="mt-1.5 flex items-center justify-between">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-3 w-8" />
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
 
 function ChartCardSkeleton() {
   return (
@@ -425,7 +392,7 @@ async function PortfolioHeatmapSection({
 
 /* ---------- Orchestrator ---------- */
 
-export async function DashboardContent({ userId }: { userId: string }) {
+export async function DashboardContent({ userId, title }: { userId: string; title: string }) {
   // Settings are data-cached (30s TTL) — resolves near-instantly on cache hit
   const settingsP = getOrCreateSettings(userId);
 
@@ -443,16 +410,24 @@ export async function DashboardContent({ userId }: { userId: string }) {
   ]);
   const baseCurrency = settings.baseCurrency;
 
+  const heading = <LargeTitleHeading>{title}</LargeTitleHeading>;
   if (accountCount === 0) {
-    return <DashboardOnboarding />;
+    return (
+      <>
+        {heading}
+        <DashboardOnboarding />
+      </>
+    );
   }
 
   return (
     <>
-      {/* Actions stream first — lightweight metadata, no summary needed */}
-      <Suspense fallback={<div className="h-10 w-full bg-muted animate-pulse rounded-lg" />}>
-        <DashboardActionsSection userId={userId} baseCurrency={baseCurrency} />
-      </Suspense>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {heading}
+        <Suspense fallback={<Skeleton className="h-5 w-28" />}>
+          <DashboardActionsSection userId={userId} baseCurrency={baseCurrency} />
+        </Suspense>
+      </div>
 
       {/* Net worth card — the LCP element, full-bleed headline above the grid */}
       <Suspense fallback={<NetWorthSkeleton />}>

@@ -862,6 +862,8 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "assets": "總資產",
+    "liabilities": "總負債",
     "netWorth": "淨資產",
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",

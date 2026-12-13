@@ -15,37 +15,58 @@ function ChartCardSkeleton() {
   );
 }
 
-/** Net worth cards — mirrors NetWorthSkeleton in dashboard-content so the route
- *  skeleton and the streaming fallback are identical (no jump on reveal). */
-function NetWorthSkeleton() {
+/** Shared by the route skeleton and the streaming fallback. */
+export function NetWorthSkeleton() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      <Card className="net-worth-summary col-span-2 gap-0 px-4 py-5 md:hidden">
+        <div className="grid grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)] gap-3">
+          <div className="self-center">
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="size-8 rounded-full" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <Skeleton className="mt-[9px] h-9 w-32 max-w-full" />
+            <Skeleton className="mt-3.5 h-4 w-28 max-w-full" />
+          </div>
+          <div className="grid self-center gap-6">
+            {[0, 1].map((i) => (
+              <div key={i} className="flex flex-col items-end justify-center gap-1">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-5 w-20 max-w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <Skeleton className="mt-4 h-1 w-full rounded-full" />
+        <div className="mt-2 flex justify-between">
+          <Skeleton className="h-4 w-10" />
+          <Skeleton className="h-4 w-10" />
+        </div>
+      </Card>
       {/* Primary: Net Worth — spans half the row, mirroring NetWorthCard's
           col-span-2 in a 4-col grid. */}
-      <Card className="col-span-2 rounded-2xl">
+      <Card className="hidden md:flex col-span-2 rounded-2xl">
         <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
           <div className="flex items-center gap-2.5 mb-1.5">
             <Skeleton className="h-8 w-8 rounded-full shrink-0" />
             <Skeleton className="h-3.5 sm:h-4 w-20" />
           </div>
-          <Skeleton className="h-7 sm:h-8 w-40 max-w-full mt-1" />
+          <Skeleton className="h-8 sm:h-9 lg:h-10 w-40 max-w-full mt-1" />
           <Skeleton className="h-6 w-28 rounded-full mt-3" />
+          <Skeleton className="h-4 w-20 mt-1.5" />
         </CardContent>
       </Card>
-      {/* Secondary: Assets + Liabilities (with share bar + labels) */}
+      {/* Secondary: Assets + Liabilities */}
       {[0, 1].map((i) => (
-        <Card key={i} className="col-span-1 rounded-2xl">
+        <Card key={i} className="hidden md:flex col-span-1 rounded-2xl">
           <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
               <Skeleton className="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-sm shrink-0" />
               <Skeleton className="h-3.5 sm:h-4 w-16" />
             </div>
-            <Skeleton className="h-5 sm:h-6 w-24 max-w-full mt-1" />
-            <Skeleton className="h-1.5 w-full rounded-full mt-3 sm:mt-4" />
-            <div className="mt-1.5 flex items-center justify-between">
-              <Skeleton className="h-3 w-16" />
-              <Skeleton className="h-3 w-8" />
-            </div>
+            <Skeleton className="h-7 sm:h-8 w-24 max-w-full mt-1" />
+            <Skeleton className="h-4 w-16 mt-2" />
           </CardContent>
         </Card>
       ))}
@@ -172,13 +193,10 @@ export function ConcentrationCardSkeleton() {
 export function DashboardSkeleton() {
   return (
     <div className="space-y-4 md:space-y-8">
-      {/* Title — matches LargeTitleHeading (text-4xl md:text-3xl) */}
-      <div className="flex items-center justify-between mb-2">
-        <Skeleton className="h-10 w-48 rounded-lg md:h-9" />
+      <div className="flex items-center justify-between gap-4">
+        <Skeleton className="h-10 w-36 rounded-lg md:h-9" />
+        <Skeleton className="h-5 w-28" />
       </div>
-
-      {/* Actions bar */}
-      <Skeleton className="h-10 w-full rounded-lg" />
 
       {/* Net worth cards */}
       <NetWorthSkeleton />
