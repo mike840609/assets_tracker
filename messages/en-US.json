@@ -5,6 +5,8 @@
     "subtitleMobile": "Net Worth"
   },
   "nav": {
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
     "dashboard": "Dashboard",
     "accounts": "Accounts",
     "goals": "Goals",
@@ -303,6 +305,17 @@
     "preferencesFailed": "Failed to update settings",
     "marketDataFresh": "Market data is already up to date",
     "refreshCooldown": "Please wait {seconds}s before refreshing"
+  },
+  "quickActions": {
+    "search": "Search accounts, holdings or actions…",
+    "actions": "Quick actions",
+    "choose": "Choose account",
+    "title": "Quick add",
+    "buy": "Record purchase",
+    "cash": "Deposit / withdraw",
+    "balance": "Update balance",
+    "holding": "Add holding",
+    "account": "Add account"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1146,6 +1159,7 @@
     "closeHint": "Set to 0 to close the position."
   },
   "accountDetail": {
+    "enterBalance": "Enter new balance",
     "backdateNote": "Shows in ledgers and analysis; past net-worth history isn't recalculated.",
     "breadcrumb": "Accounts",
     "deleteAccount": "Delete Account",

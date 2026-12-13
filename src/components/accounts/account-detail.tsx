@@ -1,4 +1,5 @@
 "use client";
+import { useQuickAction } from "./use-quick-action";
 
 import { useState, useMemo, startTransition, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -183,6 +184,9 @@ export function AccountDetail({
     });
   }, [holdingsWithValue, sortField, sortDirection]);
 
+  useQuickAction("buy", () => {
+    if (account.type === "ASSET" && account.category !== "BANK") setShowHoldingForm(true);
+  });
   const isBank = account.category === "BANK";
   const filteredSortedHoldings = sortedHoldings.filter((h) => !optimisticHiddenIds.has(h.id));
   const holdingItems = groupHoldingsByUnderlying(

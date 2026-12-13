@@ -5,6 +5,8 @@
     "subtitleMobile": "淨資產"
   },
   "nav": {
+    "expandSidebar": "展開側邊欄",
+    "collapseSidebar": "收合側邊欄",
     "dashboard": "儀表板",
     "accounts": "帳戶",
     "goals": "目標",
@@ -303,6 +305,17 @@
     "preferencesFailed": "更新設定失敗",
     "marketDataFresh": "市場資料已是最新",
     "refreshCooldown": "請稍候 {seconds} 秒後再重新整理"
+  },
+  "quickActions": {
+    "search": "搜尋帳戶、持倉或操作…",
+    "actions": "快速操作",
+    "choose": "選擇帳戶",
+    "title": "快速新增",
+    "buy": "新增買入交易",
+    "cash": "存款／提款",
+    "balance": "更新帳戶餘額",
+    "holding": "新增持倉",
+    "account": "新增帳戶"
   },
   "dashboard": {
     "title": "儀表板",
@@ -1146,6 +1159,7 @@
     "closeHint": "設為 0 即可平倉。"
   },
   "accountDetail": {
+    "enterBalance": "輸入新餘額",
     "backdateNote": "會顯示於帳目與分析；過去的淨值歷史不會重新計算。",
     "breadcrumb": "帳戶",
     "deleteAccount": "刪除帳戶",
