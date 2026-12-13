@@ -228,9 +228,11 @@ const COINGECKO_IDS: Record<string, string> = {
 
 // Some exchanges are quoted by Yahoo in a currency's *minor* unit rather than
 // its major ISO unit: London (`.L`) trades in pence tagged "GBp" and
-// Johannesburg (`.JO`) in cents tagged "ZAc" — each 1/100 of the major unit.
+// Johannesburg (`.JO`) in cents tagged "ZAc", and Tel Aviv (`.TA`) in agorot
+// tagged "ILA" — each 1/100 of the major unit.
 // Stored verbatim, a £0.70 share (7000 "GBp") is later valued as if it were
-// £70 (100x overstatement) because no FX provider carries a "GBp"/"ZAc" rate.
+// £70 (100x overstatement) because no FX provider carries a "GBp"/"ZAc"/"ILA"
+// rate.
 // Normalize such quotes to the major unit + ISO code at the single ingest
 // chokepoint so every downstream consumer (net worth, analysis, watchlist)
 // sees a consistent major-unit price.
@@ -242,6 +244,7 @@ const COINGECKO_IDS: Record<string, string> = {
 const MINOR_UNIT_TO_MAJOR: Record<string, string> = {
   GBp: "GBP",
   ZAc: "ZAR",
+  ILA: "ILS",
 };
 
 export function normalizeMinorCurrencyQuote(
