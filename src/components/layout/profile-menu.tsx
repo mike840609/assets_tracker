@@ -99,7 +99,7 @@ export function ProfileMenu({
       <DropdownMenuContent
         side={collapsed ? "right" : "top"}
         align={collapsed ? "end" : "start"}
-        sideOffset={8}
+        sideOffset={12}
         className="w-60 max-w-[calc(100vw-2rem)] p-1.5 duration-150 motion-reduce:animate-none [&_[role=menuitem]]:min-h-9 [&_[role=menuitem]]:gap-3"
       >
         <div className="px-2 py-2">
