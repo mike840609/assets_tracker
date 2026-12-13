@@ -51,6 +51,11 @@ describe("calendar route integration", () => {
       "utf8",
     );
 
+    const profile = fs.readFileSync(
+      path.join(root, "src/components/layout/profile-menu.tsx"),
+      "utf8",
+    );
+    expect(profile).toContain('href="/settings"');
     const sidebarNavStart = sidebar.indexOf("const navItems = [");
     const sidebarNavBlock = sidebar.slice(
       sidebarNavStart,
@@ -66,7 +71,7 @@ describe("calendar route integration", () => {
     );
 
     expect([...sidebarNavBlock.matchAll(/href: "([^"]+)"/g)].map((match) => match[1])).toEqual(
-      NAV_HREFS,
+      NAV_HREFS.filter((href) => href !== "/settings"),
     );
     expect(
       [...desktopNavBlock.matchAll(/\{ href: "([^"]+)"[^}]+kbd: "(\d)" \}/g)].map(

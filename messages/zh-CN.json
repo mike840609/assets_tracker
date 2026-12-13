@@ -5,6 +5,7 @@
     "subtitleMobile": "净资产"
   },
   "nav": {
+    "profileMenu": "个人菜单",
     "expandSidebar": "展开侧边栏",
     "collapseSidebar": "收起侧边栏",
     "dashboard": "面板",

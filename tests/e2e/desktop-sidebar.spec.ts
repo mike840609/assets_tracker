@@ -71,3 +71,41 @@ test("mobile dashboard moves quick actions into search and ignores desktop short
   await expand.tap();
   await expect(collapse).toBeVisible();
 });
+
+test("desktop profile menu keeps privacy and settings accessible at both widths", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "chromium");
+  await page.goto("/");
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  const profile = page.getByRole("button", { name: "Profile menu" });
+  await expect(profile).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("aside a[href='/settings']")).toHaveCount(0);
+  await profile.click();
+  const menu = page.getByRole("menu");
+  const item = (name: RegExp) => page.getByRole("menuitem", { name });
+  await expect(item(/What's New/)).toHaveAttribute("href", "/changelog");
+  await expect(item(/Sign Out/)).toBeVisible();
+  await item(/Hide values/).click();
+  await profile.click();
+  await expect(menu).not.toContainText("@");
+  await expect(item(/Show values/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await page.keyboard.press("Control+;");
+  await profile.click();
+  await expect(item(/Hide values/)).toBeVisible();
+  await item(/Theme/).hover();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.locator("aside").first()).toHaveCSS("width", "72px");
+  await profile.click();
+  await item(/Shortcuts/).click();
+  await expect(page.getByRole("combobox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await profile.click();
+  await item(/Settings/).click();
+  await expect(page).toHaveURL(/\/settings$/, { timeout: 20000 });
+});

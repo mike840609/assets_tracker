@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Sidebar, MobileNav } from "@/components/layout/sidebar";
+import type { Profile } from "@/components/layout/profile-menu";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { MobileMainShell } from "@/components/layout/mobile-main-shell";
 import { PullToRefreshIndicator } from "@/components/layout/pull-to-refresh-indicator";
@@ -22,19 +23,16 @@ import { getQuickAccounts } from "@/components/dashboard/quick-accounts";
 async function SidebarWithSession({
   userId,
   defaultCollapsed,
-  userImage,
-  userName,
+  profile,
 }: {
   userId: string;
   defaultCollapsed: boolean;
-  userImage: string | null;
-  userName: string | null;
+  profile: Profile;
 }) {
   return (
     <Sidebar
       accounts={await getQuickAccounts(userId)}
-      userImage={userImage}
-      userName={userName}
+      profile={profile}
       defaultCollapsed={defaultCollapsed}
       appVersion={APP_VERSION}
     />
@@ -77,20 +75,17 @@ async function AuthenticatedMainLayout({
           <LargeTitleProvider>
             <PullToRefreshProvider>
               <Suspense
-                fallback={
-                  <Sidebar
-                    userImage={null}
-                    userName={null}
-                    defaultCollapsed={defaultCollapsed}
-                    appVersion={APP_VERSION}
-                  />
-                }
+                fallback={<Sidebar defaultCollapsed={defaultCollapsed} appVersion={APP_VERSION} />}
               >
                 <SidebarWithSession
                   userId={context.principal.userId}
                   defaultCollapsed={defaultCollapsed}
-                  userImage={context.session.user.image ?? null}
-                  userName={context.session.user.name ?? null}
+                  profile={{
+                    image: context.session.user.image,
+                    name: context.session.user.name,
+                    email: context.session.user.email,
+                    isDemo: context.principal.kind === "demo",
+                  }}
                 />
               </Suspense>
               <PullToRefreshIndicator />
