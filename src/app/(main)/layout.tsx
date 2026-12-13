@@ -64,6 +64,12 @@ async function AuthenticatedMainLayout({
   const demoExpiry =
     context.principal.kind === "demo" ? context.principal.expiresAt.toISOString() : null;
 
+  const avatar = {
+    image: context.session.user.image,
+    name: context.session.user.name,
+    isDemo: context.principal.kind === "demo",
+  };
+
   // Seed the sidebar's collapsed width from the cookie so SSR matches the saved
   // preference (no expanded→collapsed flash on reload).
   const defaultCollapsed = (await cookies()).get("asset-tracker:sidebar-collapsed")?.value === "1";
@@ -80,18 +86,14 @@ async function AuthenticatedMainLayout({
                 <SidebarWithSession
                   userId={context.principal.userId}
                   defaultCollapsed={defaultCollapsed}
-                  profile={{
-                    image: context.session.user.image,
-                    name: context.session.user.name,
-                    email: context.session.user.email,
-                    isDemo: context.principal.kind === "demo",
-                  }}
+                  profile={{ ...avatar, email: context.session.user.email }}
                 />
               </Suspense>
               <PullToRefreshIndicator />
               <MobileMainShell>
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
                   <MobileHeader
+                    profile={avatar}
                     accounts={getQuickAccounts(context.principal.userId)}
                     disableAutoHide={demoExpiry !== null}
                   />

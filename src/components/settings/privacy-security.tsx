@@ -1,31 +1,41 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import {
-  DatabaseBackupIcon,
-  DownloadIcon,
-  EyeIcon,
-  EyeOffIcon,
-  KeyRoundIcon,
-  Loader2Icon,
-  LogOutIcon,
-  ShieldCheckIcon,
-} from "lucide-react";
+import { EyeIcon, EyeOffIcon, LogOutIcon, ShieldCheckIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
+import { ProfileAvatar, profileName, type AvatarProfile } from "@/components/layout/profile-avatar";
+import { useIsViewportReady } from "@/hooks/use-is-mobile";
 
-type PrivacySecurityProps = {
-  isDemo: boolean;
-  userEmail?: string | null;
-  signOutAction: () => Promise<void>;
-};
+export function SettingsProfile({
+  profile,
+  email,
+}: {
+  profile: AvatarProfile;
+  email?: string | null;
+}) {
+  const t = useTranslations("settings");
+  const { privacyMode } = usePrivacyMode();
+  const ready = useIsViewportReady();
+  const showIdentity = ready && !privacyMode && !profile.isDemo;
+  const name = showIdentity ? profileName(profile.name) : "";
+  return (
+    <div className="flex min-h-10 items-center gap-3">
+      <ProfileAvatar profile={profile} />
+      <div className="min-w-0 text-sm">
+        <p className="truncate font-medium">
+          {profile.isDemo ? t("demo.temporarySessionTitle") : name || t("privacy.signedInSecurely")}
+        </p>
+        {showIdentity && email && <p className="truncate text-muted-foreground">{email}</p>}
+      </div>
+    </div>
+  );
+}
 
 function RowIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -35,36 +45,9 @@ function RowIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PrivacySecurity({ isDemo, userEmail, signOutAction }: PrivacySecurityProps) {
+export function PrivacySecurity() {
   const t = useTranslations("settings");
   const { privacyMode, togglePrivacyMode } = usePrivacyMode();
-  const [isExporting, setIsExporting] = useState(false);
-
-  const handleExport = async () => {
-    try {
-      setIsExporting(true);
-      const response = await fetch("/api/settings/data");
-      if (!response.ok) throw new Error("Export failed");
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `assets-tracker-backup-${new Date().toISOString().split("T")[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      toast.success(t("privacy.backupStarted"));
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error(error);
-      toast.error(t("privacy.backupFailed"));
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
   return (
     <section className="space-y-3 w-full">
       <h3 className="text-lg font-semibold text-foreground">{t("privacy.title")}</h3>
@@ -127,42 +110,6 @@ export function PrivacySecurity({ isDemo, userEmail, signOutAction }: PrivacySec
             </Button>
           </div>
 
-          {isDemo ? (
-            <>
-              <div className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">{t("demo.temporarySessionTitle")}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("demo.temporarySessionDescription")}
-                  </p>
-                </div>
-                <div className="flex w-full gap-2 sm:w-auto">
-                  <form action={signOutAction} className="flex-1">
-                    <Button type="submit" variant="outline" className="h-11 w-full md:h-8">
-                      {t("demo.exit")}
-                    </Button>
-                  </form>
-                  <Link
-                    href="/login?from=demo"
-                    className={cn(buttonVariants({ className: "h-11 flex-1 md:h-8" }))}
-                  >
-                    {t("demo.signIn")}
-                  </Link>
-                </div>
-              </div>
-              <div className="p-4 text-sm text-muted-foreground">
-                {t("demo.backupRequiresAccount")}
-              </div>
-            </>
-          ) : (
-            <FormalSessionAndBackupRows
-              userEmail={userEmail}
-              signOutAction={signOutAction}
-              onExport={handleExport}
-              isExporting={isExporting}
-            />
-          )}
-
           <div className="flex gap-3 p-4">
             <RowIcon>
               <ShieldCheckIcon className="size-4" aria-hidden="true" />
@@ -180,71 +127,47 @@ export function PrivacySecurity({ isDemo, userEmail, signOutAction }: PrivacySec
   );
 }
 
-function FormalSessionAndBackupRows({
-  userEmail,
+export function SessionActions({
+  isDemo,
   signOutAction,
-  onExport,
-  isExporting,
 }: {
-  userEmail?: string | null;
+  isDemo: boolean;
   signOutAction: () => Promise<void>;
-  onExport: () => Promise<void>;
-  isExporting: boolean;
 }) {
   const t = useTranslations("settings");
-
   return (
-    <>
-      <div className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-3">
-          <RowIcon>
-            <KeyRoundIcon className="size-4" aria-hidden="true" />
-          </RowIcon>
+    <div className="border-t px-4 pt-6 lg:col-span-2">
+      {isDemo ? (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p className="text-sm font-medium">{t("privacy.signedInSecurely")}</p>
-            <p className="max-w-[55ch] text-sm text-muted-foreground">
-              {userEmail
-                ? t("privacy.sessionDescriptionWithEmail", { email: userEmail })
-                : t("privacy.sessionDescription")}
-            </p>
+            <p className="text-sm font-medium">{t("demo.temporarySessionTitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("demo.temporarySessionDescription")}</p>
+          </div>
+          <div className="flex w-full gap-2 sm:w-auto">
+            <form action={signOutAction} className="flex-1">
+              <Button type="submit" variant="outline" className="h-11 w-full md:h-8">
+                {t("demo.exit")}
+              </Button>
+            </form>
+            <Link
+              href="/login?from=demo"
+              className={cn(buttonVariants({ className: "h-11 flex-1 md:h-8" }))}
+            >
+              {t("demo.signIn")}
+            </Link>
           </div>
         </div>
-        <form action={signOutAction} className="w-full sm:w-auto">
-          <Button type="submit" variant="outline" className="h-11 md:h-8 w-full sm:min-w-[150px]">
-            <LogOutIcon className="mr-2 size-4" aria-hidden="true" />
-            {t("signOut")}
-          </Button>
-        </form>
-      </div>
-
-      <div className="flex flex-col gap-4 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-3">
-          <RowIcon>
-            <DatabaseBackupIcon className="size-4" aria-hidden="true" />
-          </RowIcon>
-          <div className="space-y-1">
-            <p className="text-sm font-medium">{t("privacy.exportBackup")}</p>
-            <p className="max-w-[55ch] text-sm text-muted-foreground">
-              {t("privacy.exportBackupDescription")}
-            </p>
-          </div>
+      ) : (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">{t("signOutDesc")}</p>
+          <form action={signOutAction} className="w-full sm:w-auto">
+            <Button type="submit" variant="outline" className="h-11 md:h-8 w-full sm:min-w-[150px]">
+              <LogOutIcon className="mr-2 size-4" aria-hidden="true" />
+              {t("signOut")}
+            </Button>
+          </form>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onExport}
-          disabled={isExporting}
-          aria-busy={isExporting}
-          className="h-11 md:h-8 w-full sm:w-auto sm:min-w-[150px]"
-        >
-          {isExporting ? (
-            <Loader2Icon className="mr-2 size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <DownloadIcon className="mr-2 size-4" aria-hidden="true" />
-          )}
-          {isExporting ? t("privacy.preparingBackup") : t("privacy.exportBackupAction")}
-        </Button>
-      </div>
-    </>
+      )}
+    </div>
   );
 }

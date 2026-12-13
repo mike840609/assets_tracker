@@ -31,8 +31,8 @@ describe("public Demo shell contract", () => {
     expect(demoBranch).toContain('t("demo.temporarySessionTitle")');
     expect(demoBranch).not.toContain("sessionDescriptionWithEmail");
     expect(demoBranch).not.toContain("exportBackupAction");
-    expect(privacySecurity).toContain("FormalSessionAndBackupRows");
-    expect(privacySecurity).toContain("PrivacySecurityProps");
+    expect(privacySecurity).toContain("SessionActions");
+    expect(privacySecurity).toContain("!profile.isDemo");
     expect(privacySecurity).toContain("privacyMode, togglePrivacyMode");
     expect(privacySecurity.indexOf("privacyMode, togglePrivacyMode")).toBeLessThan(
       privacySecurity.indexOf("{isDemo ? ("),
@@ -51,6 +51,8 @@ describe("public Demo shell contract", () => {
     expect(demoComponent).toContain('href="/login?from=demo"');
     expect(demoComponent).not.toContain('type="file"');
     expect(demoComponent).not.toContain("fetch(");
+    expect(demoComponent).not.toContain("<ExportBackupRow");
+    expect(dataManagement).toContain("<ExportBackupRow />");
     expect(dataManagement).toContain("function FormalDataManagement()");
     expect(dataManagement).toContain('type="file"');
     expect(dataManagement).toContain('fetch("/api/settings/data"');
