@@ -126,7 +126,7 @@ The system explicitly rejects generic fintech navy-and-gold dashboards, crypto-n
 
 **Key Characteristics:**
 
-- Native mobile patterns: large titles, docked tab bar, bottom sheets, swipe actions, haptics, safe areas.
+- Native mobile patterns: large titles, floating tab bar, bottom sheets, swipe actions, haptics, safe areas.
 - Dense but legible desktop patterns: collapsible sidebar, command palette, sticky headers, keyboard shortcuts, compact mode.
 - Data-first restraint: tinted surfaces, thin rings, tabular numbers, soft state color.
 - Schema-aware identity: one color schema controls chart tokens, gain/loss, app icon accents, favicon, and dashboard hero gradients.
@@ -204,7 +204,7 @@ The system uses tonal layering first, thin rings second, and shadows as state fe
 
 - **Resting Card** (`shadow-sm` plus `ring-foreground/10` or `border-border/50`): Default card depth without making every panel float.
 - **Interactive Lift** (`hover:shadow-lg` with `hover:-translate-y-1`): Dashboard metric cards and premium cards only.
-- **Mobile Tab Bar**: No shadow; a `border-border/60` top hairline separates the docked bar from content.
+- **Mobile Dock** (`0 8px 24px -8px rgba(0,0,0,0.3)`): Floating bottom navigation, stronger in dark mode.
 - **Dark Ambient Panel** (`0 4px 24px -4px rgba(0,0,0,0.5)`): Dark-mode glass/premium cards where tonal contrast needs help.
 - **App Icon Shadow**: Preserve existing `drop-shadow-lg` and dark-mode SVG shadow treatment; change only the gradient colors when adapting the mark to a schema.
 
@@ -264,7 +264,7 @@ Navigation changes shape by device but keeps the same vocabulary of icons and ac
 
 - **Desktop Sidebar:** 256px expanded or 72px collapsed, sidebar background at 80% opacity with backdrop blur, active items use primary text plus a primary tint block and thin border.
 - **Mobile Header:** Safe-area aware, large-title synchronized, with logo fading away as the page title collapses.
-- **Mobile Tab Bar:** Docked edge to edge like the iOS/Facebook tab bar: full-width background with a top hairline, 49px icon row (1px hairline + 48px) capped at max-width 28rem, and the bar background fills the home-indicator safe area below it — no floating gap. Icon-only, five items only, hides on scroll-down. Active item uses a primary icon and a primary tint pill inset 8px/4px within its cell; inactive icons stay muted until hover/tap. Without visible labels, each tab's name ships as its `aria-label`.
+- **Mobile Tab Bar:** Floating full-pill dock modeled on Facebook's iOS tab bar: 49px tall, 12px side gutters, max-width 28rem, opaque surface. It sits `--mobile-dock-offset` above the screen bottom — sinking 12px into the home-indicator safe area (22px on a notched iPhone) and keeping 12px where there is none. Icon-only, five items only. Active item uses a primary icon and a primary tint pill inset 6px/5px within its full-height tap cell; inactive icons stay muted until hover/tap. Without visible labels, each tab's name ships as its `aria-label`.
 - **Command Entry:** Search affordance uses muted background, thin border, and monospace keyboard hints.
 
 ### Dialogs / Sheets

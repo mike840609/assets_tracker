@@ -416,81 +416,79 @@ export function MobileNav() {
     }
   }, [indicator, animate]);
 
-  // Docked edge to edge like the iOS/Facebook tab bar: 1px hairline + 48px row
-  // = 49px, and the bar's own background fills the home-indicator safe area
-  // instead of leaving a gap under a floating pill.
+  // Proportions measured from Facebook's iOS tab bar: 49px tall (2 × 1px border +
+  // 47px tap row), 12px side gutters, 22px above the screen bottom on a notched
+  // iPhone (--mobile-dock-offset), and a 37px active pill inset within its cell.
   return (
     <nav
       className={cn(
-        "md:hidden fixed inset-x-0 bottom-0 z-50 border-t border-border/60 bg-background dark:bg-card pb-[env(safe-area-inset-bottom)] transition-transform motion-normal will-change-transform",
-        hidden && "translate-y-full",
+        "md:hidden fixed left-1/2 -translate-x-1/2 bottom-[var(--mobile-dock-offset)] z-50 h-[49px] w-[calc(100%-1.5rem)] max-w-md flex items-stretch px-1 rounded-full border border-border/60 bg-background dark:bg-card shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.15),0_4px_12px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-6px_28px_-4px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] transition-transform motion-normal will-change-transform",
+        hidden && "translate-y-[calc(100%+var(--mobile-dock-offset)+1rem)]",
       )}
     >
-      <div className="relative mx-auto flex h-12 max-w-md items-stretch">
-        {/* Sliding active-tab pill — sits behind the buttons, inset within the cell. */}
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute left-0 top-0",
-            animate &&
-              "transition-[transform,opacity] duration-[280ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
-          )}
-          style={
-            indicator
-              ? {
-                  width: indicator.w,
-                  height: indicator.h,
-                  transform: `translate(${indicator.x}px, ${indicator.y}px)`,
-                  opacity: 1,
-                }
-              : { opacity: 0 }
-          }
-        >
-          <span className="absolute inset-x-2 inset-y-1 rounded-full bg-primary/25" />
-        </span>
-        {navItems.map((item, i) => {
-          const isActive = resolveActive(item.href);
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.href}
-              ref={(el) => {
-                itemRefs.current[i] = el;
-              }}
-              type="button"
-              onTouchStart={() => {
-                if (!isActive) router.prefetch(item.href);
-              }}
-              onClick={() => {
-                if (isActive) return;
-                hapticTick();
-                setOptimisticHref(item.href);
-                startTransition(() => {
-                  router.push(item.href);
-                });
-              }}
-              className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-              aria-label={item.label}
-              aria-current={isActive ? "page" : undefined}
+      {/* Sliding active-tab pill — sits behind the buttons, inset within the cell. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute left-0 top-0",
+          animate &&
+            "transition-[transform,opacity] duration-[280ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
+        )}
+        style={
+          indicator
+            ? {
+                width: indicator.w,
+                height: indicator.h,
+                transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+                opacity: 1,
+              }
+            : { opacity: 0 }
+        }
+      >
+        <span className="absolute inset-x-1.5 inset-y-[5px] rounded-full bg-primary/25" />
+      </span>
+      {navItems.map((item, i) => {
+        const isActive = resolveActive(item.href);
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.href}
+            ref={(el) => {
+              itemRefs.current[i] = el;
+            }}
+            type="button"
+            onTouchStart={() => {
+              if (!isActive) router.prefetch(item.href);
+            }}
+            onClick={() => {
+              if (isActive) return;
+              hapticTick();
+              setOptimisticHref(item.href);
+              startTransition(() => {
+                router.push(item.href);
+              });
+            }}
+            className="group relative flex flex-1 basis-0 min-w-0 min-h-11 items-center justify-center rounded-full select-none touch-manipulation transition-transform motion-fast will-change-transform active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            aria-label={item.label}
+            aria-current={isActive ? "page" : undefined}
+          >
+            <span
+              className={cn(
+                "flex h-full w-full items-center justify-center rounded-full transition-colors motion-normal",
+                isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+              )}
             >
-              <span
+              <Icon
+                key={isActive ? "on" : "off"}
                 className={cn(
-                  "flex h-full w-full items-center justify-center rounded-full transition-colors motion-normal",
-                  isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
+                  "transition-transform motion-fast",
+                  isActive ? "motion-safe:ios-tab-pop h-[22px] w-[22px]" : "h-5 w-5",
                 )}
-              >
-                <Icon
-                  key={isActive ? "on" : "off"}
-                  className={cn(
-                    "transition-transform motion-fast",
-                    isActive ? "motion-safe:ios-tab-pop h-[22px] w-[22px]" : "h-5 w-5",
-                  )}
-                />
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              />
+            </span>
+          </button>
+        );
+      })}
     </nav>
   );
 }
