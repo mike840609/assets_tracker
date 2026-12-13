@@ -19,6 +19,8 @@ interface FreshnessBadgeProps {
   timestamp: Date | string | null | undefined;
   kind: FreshnessKind;
   mobileShort?: boolean;
+  /** De-emphasize routine timestamps without muting stale warnings. */
+  subtle?: boolean;
   /**
    * Render nothing while the timestamp is fresh — the badge becomes a pure
    * warning signal. Hidden on SSR/first paint (`now` starts null) and appears
@@ -32,6 +34,7 @@ export function FreshnessBadge({
   timestamp,
   kind,
   mobileShort = false,
+  subtle = false,
   showOnlyWhenStale = false,
   className,
 }: FreshnessBadgeProps) {
@@ -91,9 +94,11 @@ export function FreshnessBadge({
   const hint = kind === "snapshot" ? t("snapshotHint") : undefined;
   const tone = isStale
     ? "border-warning/35 bg-warning/10 text-warning"
-    : kind === "snapshot"
-      ? "border-border/70 bg-muted/30"
-      : "border-primary/25 bg-primary/5 text-primary-ink";
+    : subtle
+      ? "border-transparent bg-transparent text-muted-foreground px-0 sm:px-0"
+      : kind === "snapshot"
+        ? "border-border/70 bg-muted/30"
+        : "border-primary/25 bg-primary/5 text-primary-ink";
 
   return (
     <span

@@ -63,4 +63,30 @@ describe("NetWorthCard secondary currency", () => {
     expect(html.match(/\*\*\*/g)).toHaveLength(6);
     expect(html).not.toContain("¥");
   });
+
+  it("names the base currency and keeps account counts without gross-share percentages", () => {
+    const html = renderToStaticMarkup(createElement(NetWorthCard, { summary }));
+    expect(html).toContain(">USD<");
+    expect(html.match(/accountCount/g)).toHaveLength(2);
+    expect(html).not.toContain("%");
+    expect(html).not.toContain("sinceSnapshot");
+  });
+
+  it.each([60, 100])(
+    "masks change and direction but retains the snapshot row for a baseline of %i",
+    (previousNetWorth) => {
+      privacy.enabled = true;
+      const html = renderToStaticMarkup(
+        createElement(NetWorthCard, {
+          summary,
+          previousNetWorth,
+          previousSnapshotDate: "2026-01-02T00:00:00Z",
+        }),
+      );
+      expect(html).toContain("sinceSnapshot");
+      expect(html).toContain("hero-mesh-neutral");
+      expect(html.match(/\*\*\*/g)).toHaveLength(5);
+      expect(html).not.toMatch(/[%$]|hero-mesh-(positive|negative)|title=/);
+    },
+  );
 });

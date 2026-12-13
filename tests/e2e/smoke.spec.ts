@@ -170,7 +170,10 @@ test("2. create an account, add a holding manually, and see it in the list", asy
 // Path 3 — Dashboard: net-worth card + trend chart visible
 // ---------------------------------------------------------------------------
 
-test("3. dashboard renders the net-worth card and trend chart section", async ({ page }) => {
+test("3. dashboard renders the net-worth card and trend chart section", async ({
+  page,
+  isMobile,
+}) => {
   const accountRes = await page.request.post("/api/accounts", {
     data: {
       name: `E2E Dashboard ${Date.now()}`,
@@ -197,6 +200,21 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
         .getByText(/net worth trend/i)
         .first(),
     ).toBeVisible({ timeout: 15_000 });
+
+    await expect(netWorthCard).not.toContainText("***");
+    const cards = netWorthCard.locator(":scope > [data-slot=card]");
+    const heights = () => cards.evaluateAll((nodes) => nodes.map((node) => node.clientHeight));
+    const visibleHeights = await heights();
+    expect(visibleHeights).toHaveLength(3);
+    if (isMobile) {
+      await page.locator("header").getByRole("button", { name: "Hide values" }).tap();
+    } else {
+      await page.keyboard.press("Control+;");
+    }
+    await expect(netWorthCard).toContainText("***");
+    await expect(netWorthCard.locator("[title]")).toHaveCount(0);
+    await expect(netWorthCard).not.toContainText("%");
+    expect(await heights()).toEqual(visibleHeights);
   } finally {
     const deleteRes = await page.request.delete("/api/accounts", {
       data: { ids: [accountBody.data.id] },

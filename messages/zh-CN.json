@@ -895,6 +895,7 @@
     "unresolvedRates": "无法获取 {pairs} 的汇率，受影响金额以原始数值展示。"
   },
   "trendChart": {
+    "hidden": "隐私模式已隐藏趋势",
     "title": "净资产趋势",
     "noData": "暂无数据。添加账户后，系统每天自动记录你的净资产。",
     "seriesName": "净资产",

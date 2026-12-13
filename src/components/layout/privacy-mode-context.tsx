@@ -58,11 +58,12 @@ export function PrivacyModeProvider({ children }: { children: React.ReactNode })
   return <>{children}</>;
 }
 
-export function usePrivacyMode() {
+// Sensitive views can mask their initial HTML until localStorage is available.
+export function usePrivacyMode({ maskUntilReady = false } = {}) {
   const privacyMode = useSyncExternalStore(
     subscribeToPrivacyMode,
     getPrivacyModeSnapshot,
-    getPrivacyModeServerSnapshot,
+    maskUntilReady ? () => true : getPrivacyModeServerSnapshot,
   );
 
   const togglePrivacyMode = useCallback(() => {

@@ -23,6 +23,8 @@ vi.mock("next-intl", () => ({
   }),
 }));
 
+vi.mock("@/components/layout/privacy-mode-context", { spy: true });
+const { usePrivacyMode } = await import("@/components/layout/privacy-mode-context");
 const { HistoryHeatmap } = await import("@/components/history/history-heatmap");
 
 /**
@@ -56,9 +58,22 @@ const at = (instant: string) => {
 };
 
 describe("history heatmap anchors on the Taiwan business day", () => {
+  it("keeps the calendar but masks amounts and disables cells before hydration", () => {
+    at("2026-09-03T21:35:00.000Z");
+    const html = renderHeatmap(SNAPSHOTS);
+    expect(html).toContain("Sep 4, 2026, net worth hidden, change hidden, today");
+    expect(html).not.toContain("$");
+    expect(html).toContain("inert=");
+  });
+
   it("shows the snapshot the cron just wrote as today, not as an empty future cell", () => {
     at("2026-09-03T21:35:00.000Z"); // 05:35 Taipei on 09-04, minutes after the cron
 
+    // Check the label after the client has resolved the preference to visible.
+    vi.mocked(usePrivacyMode).mockReturnValueOnce({
+      privacyMode: false,
+      togglePrivacyMode: vi.fn(),
+    });
     const html = renderHeatmap(SNAPSHOTS);
 
     expect(html).toContain("Sep 4, 2026, net worth");
