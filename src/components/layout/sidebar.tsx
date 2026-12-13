@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- ponytail: one 28px remote avatar does not need image optimization. */
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,18 +8,13 @@ import {
   CalendarDays,
   ChartCandlestick,
   PanelLeft,
-  Eye,
-  EyeOff,
   History,
   LayoutDashboard,
   Search,
-  Settings,
   Target,
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { ThemeToggle } from "./theme-toggle";
-import { usePrivacyMode } from "./privacy-mode-context";
 import { useTranslations } from "next-intl";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { hapticTick } from "@/lib/haptics";
@@ -33,9 +27,11 @@ import {
   useTransition,
 } from "react";
 import { QuickActions, type QuickAccount } from "@/components/dashboard/quick-actions";
-import { AppIcon } from "./app-icon";
-import { GitHubMark } from "./github-mark";
+import { Tooltip } from "@base-ui/react/tooltip";
 import { REPO_URL } from "@/lib/repo";
+import { GitHubMark } from "./github-mark";
+import { ProfileMenu, type Profile } from "./profile-menu";
+import { AppIcon } from "./app-icon";
 import { CLIENT_STORAGE_KEYS, readClientStorage, writeClientStorage } from "@/lib/client-storage";
 
 const SIDEBAR_STORAGE_KEY = CLIENT_STORAGE_KEYS.sidebarCollapsed;
@@ -54,16 +50,39 @@ function persistCollapsed(value: boolean) {
   document.cookie = `${SIDEBAR_COOKIE_KEY}=${raw}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
+function GitHubLink({ collapsed }: { collapsed: boolean }) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}
+        aria-label="Star on GitHub"
+        delay={300}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <GitHubMark className="size-[18px]" />
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner side={collapsed ? "right" : "top"} sideOffset={8} className="z-50">
+          <Tooltip.Popup
+            role="tooltip"
+            className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-sm"
+          >
+            <span aria-hidden>⭐</span> Star on GitHub
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
 export function Sidebar({
   accounts,
-  userImage,
-  userName,
+  profile,
   defaultCollapsed = false,
   appVersion,
 }: {
   accounts?: QuickAccount[];
-  userImage?: string | null;
-  userName?: string | null;
+  profile?: Profile;
   /** SSR seed read from the sidebar cookie, so the first paint matches the
    *  user's saved preference instead of always rendering expanded. */
   defaultCollapsed?: boolean;
@@ -74,10 +93,6 @@ export function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations();
-  const { privacyMode, togglePrivacyMode } = usePrivacyMode();
-  // Google's avatar CDN (lh3.googleusercontent.com) intermittently 429/403s the
-  // request; fall back to the version link rather than render a broken image.
-  const [avatarError, setAvatarError] = useState(false);
   const collapsed = useSyncExternalStore(
     (onStoreChange) => {
       const handleChange = () => onStoreChange();
@@ -150,7 +165,6 @@ export function Sidebar({
     { label: t("nav.projections"), href: "/projections", icon: TrendingUp },
     { label: t("nav.calendar"), href: "/calendar", icon: CalendarDays },
     { label: t("nav.history"), href: "/history", icon: History },
-    { label: t("nav.settings"), href: "/settings", icon: Settings },
   ];
 
   return (
@@ -255,7 +269,6 @@ export function Sidebar({
               title={collapsed ? item.label : undefined}
               className={cn(
                 "group relative flex shrink-0 items-center rounded-lg py-2.5 text-sm font-medium transition-all motion-fast",
-                item.href === "/settings" && "mt-auto",
                 collapsed ? "justify-center px-2" : "gap-3 px-3",
                 isActive
                   ? "text-primary shadow-sm"
@@ -279,63 +292,26 @@ export function Sidebar({
           );
         })}
       </nav>
-      <div className="p-4 border-t border-border/50 bg-background/30 backdrop-blur-md">
-        <div className={cn("flex items-center", collapsed ? "justify-center" : "justify-between")}>
-          {!collapsed &&
-            (userImage && !avatarError ? (
-              <img
-                src={userImage}
-                width={28}
-                height={28}
-                alt={userName ?? "User avatar"}
-                // Google's image CDN returns 429/403 when a referrer is sent
-                // (the app's Referrer-Policy leaks the origin otherwise), which
-                // is what breaks the avatar. Strip the referrer on this request.
-                referrerPolicy="no-referrer"
-                onError={() => setAvatarError(true)}
-                className="h-7 w-7 rounded-full"
-              />
-            ) : (
-              <Link
-                href="/changelog"
-                title={t("nav.changelog")}
-                // Low-traffic page in the always-visible footer: don't speculatively
-                // prefetch its RSC payload for every user with the sidebar open.
-                prefetch={false}
-                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                v{appVersion}
-              </Link>
-            ))}
-          <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
-            <button
-              onClick={togglePrivacyMode}
-              title={t(privacyMode ? "common.showValues" : "common.hideValues")}
-              aria-label={t(privacyMode ? "common.showValues" : "common.hideValues")}
-              className={cn(
-                "inline-flex items-center rounded-md p-1.5 text-sm transition-all motion-fast",
-                privacyMode
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {privacyMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-            <ThemeToggle variant={collapsed ? "cycle" : "compact"} />
-            {!collapsed && (
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={t("nav.sourceCode")}
-                aria-label={t("nav.sourceCode")}
-                className="inline-flex items-center justify-center rounded-md p-1.5 text-sm text-muted-foreground hover:text-foreground transition-all motion-fast"
-              >
-                <GitHubMark className="h-4 w-4" />
-              </a>
-            )}
-          </div>
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1 border-t border-border/50 p-2",
+          collapsed && "flex-col",
+        )}
+      >
+        {collapsed && <GitHubLink collapsed />}
+        <div className={collapsed ? "w-full" : "min-w-0 flex-1"}>
+          {profile ? (
+            <ProfileMenu profile={profile} collapsed={collapsed} appVersion={appVersion} />
+          ) : (
+            <div className="h-12" />
+          )}
         </div>
+        {!collapsed && (
+          <>
+            <span aria-hidden className="h-5 w-px bg-border" />
+            <GitHubLink collapsed={false} />
+          </>
+        )}
       </div>
     </aside>
   );

@@ -71,3 +71,70 @@ test("mobile dashboard moves quick actions into search and ignores desktop short
   await expand.tap();
   await expect(collapse).toBeVisible();
 });
+
+test("desktop profile menu keeps privacy and settings accessible at both widths", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "chromium");
+  await page.goto("/");
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  const profile = page.getByRole("button", { name: "Profile menu" });
+  await expect(profile).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("aside a[href='/settings']")).toHaveCount(0);
+  const github = page.getByRole("link", { name: "Star on GitHub" });
+  await expect(github).toBeVisible();
+  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+  expect((await github.boundingBox())!.x).toBeGreaterThan((await profile.boundingBox())!.x);
+  await github.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
+  await profile.click();
+  const menu = page.getByRole("menu");
+  const item = (name: RegExp) => page.getByRole("menuitem", { name });
+  const separators = menu.getByRole("separator");
+  await expect(separators).toHaveCount(3);
+  await expect(menu.locator('[role="separator"] + [role="menuitem"]').nth(1)).toHaveText(
+    "Settings",
+  );
+  await expect(item(/Changelog/)).toHaveAttribute("href", "/changelog");
+  await expect(menu.getByText("Star on GitHub")).toHaveCount(0);
+  await expect(item(/Sign Out/)).toBeVisible();
+  await item(/Hide values/).click();
+  await profile.click();
+  await expect(menu).not.toContainText("@");
+  await expect(item(/Show values/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await page.keyboard.press("Control+;");
+  await profile.click();
+  await expect(item(/Hide values/)).toBeVisible();
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(3);
+  for (const name of ["Light", "System", "Dark"]) {
+    const option = menu.getByRole("menuitemradio", { name });
+    await option.click();
+    await expect(option).toHaveAttribute("aria-checked", "true");
+    await expect(menu).toHaveCount(1);
+  }
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.locator("aside").first()).toHaveCSS("width", "72px");
+  await expect(github).toBeVisible();
+  expect((await github.boundingBox())!.y).toBeLessThan((await profile.boundingBox())!.y);
+  await profile.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(github).toBeFocused();
+  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
+  await profile.click();
+  await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await item(/Keyboard shortcuts/).click();
+  await expect(page.getByRole("combobox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await profile.click();
+  await item(/Settings/).click();
+  await expect(page).toHaveURL(/\/settings$/, { timeout: 20000 });
+});

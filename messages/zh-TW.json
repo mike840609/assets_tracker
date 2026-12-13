@@ -5,6 +5,9 @@
     "subtitleMobile": "淨資產"
   },
   "nav": {
+    "profileMenu": "個人選單",
+    "keyboardShortcuts": "鍵盤快捷鍵",
+    "profileChangelog": "更新紀錄",
     "expandSidebar": "展開側邊欄",
     "collapseSidebar": "收合側邊欄",
     "dashboard": "儀表板",
