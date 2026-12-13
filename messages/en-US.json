@@ -188,7 +188,9 @@
     "title": "Settings",
     "appPhilosophy": "About astt",
     "appDescription": "astt is designed to help you visualize your high-level wealth journey. By tracking asset growth through periodic snapshots, you can focus on the big picture instead of daily trading noise.",
-    "preferencesTitle": "Preferences",
+    "appearanceTitle": "Appearance & display",
+    "applyImmediately": "Applies immediately",
+    "preferencesTitle": "Currency & language",
     "synchronizationTitle": "Synchronization",
     "syncPricesTitle": "Asset Prices",
     "syncPricesDesc": "Fetch the latest market prices from Yahoo Finance and CoinGecko.",
@@ -216,7 +218,7 @@
     "save": "Save",
     "saveChanges": "Save changes",
     "saving": "Saving...",
-    "preferencesSaved": "Currency and language are saved. Display density and color apply immediately.",
+    "preferencesSaved": "Currency and language saved.",
     "preferencesUnsaved": "Save to apply currency or language changes.",
     "refreshPrices": "Refresh All Prices",
     "refreshing": "Refreshing...",
@@ -246,7 +248,7 @@
     "privacy": {
       "title": "Privacy & Security",
       "summaryTitle": "Your account stays private",
-      "summaryDescription": "Keep sensitive values private when you are in public, export a backup when you need one, and sign out from this device.",
+      "summaryDescription": "Hide amounts when checking your accounts in public.",
       "privateByDefault": "Private by default",
       "privacyMode": "Privacy mode",
       "privacyModeDescription": "Hide balances and account values across the app.",
@@ -863,6 +865,8 @@
     "cellToday": "{label}, today"
   },
   "netWorthCard": {
+    "assets": "Assets",
+    "liabilities": "Liabilities",
     "netWorth": "Net Worth",
     "totalAssets": "Total Assets",
     "totalLiabilities": "Total Liabilities",
@@ -1215,7 +1219,7 @@
     "overdraftConfirm": "Withdraw anyway"
   },
   "dataManagement": {
-    "title": "Restore from backup",
+    "title": "Backup & restore",
     "demoTitle": "Backups are unavailable in the Demo",
     "demoDescription": "Demo data is temporary. Sign in to import, export, or restore your own data.",
     "demoAction": "Sign in to manage data",

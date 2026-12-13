@@ -153,18 +153,117 @@ function CurrencyPicker({
   );
 }
 
+export function AppearanceSettings() {
+  const t = useTranslations();
+  const { density, isReady: isDensityReady, setDensity } = useDensity();
+  const { colorSchema, isReady: isColorSchemaReady, setColorSchema } = useColorSchema();
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydrationReady,
+    getHydratedSnapshot,
+    getServerHydratedSnapshot,
+  );
+
+  return (
+    <section className="space-y-3" aria-labelledby="appearance-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id="appearance-title" className="text-lg font-semibold">
+          {t("settings.appearanceTitle")}
+        </h3>
+        <span className="text-sm text-muted-foreground">{t("settings.applyImmediately")}</span>
+      </div>
+      <Card className="overflow-hidden p-0">
+        <CardContent className="p-0">
+          {/* Theme Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">{t("settings.theme")}</p>
+              <p className="text-sm text-muted-foreground">{t("settings.themeDescription")}</p>
+            </div>
+            <ThemeToggle variant="full" />
+          </div>
+
+          {/* Color Schema Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">{t("settings.colorSchema")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.colorSchemaDescription")}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+              {COLOR_SCHEMAS.map((schema) => {
+                const isActive = isHydrated && isColorSchemaReady && colorSchema === schema.id;
+
+                return (
+                  <button
+                    key={schema.id}
+                    type="button"
+                    onClick={() => setColorSchema(schema.id)}
+                    title={t(`settings.colorSchemas.${schema.id}`)}
+                    aria-label={t(`settings.colorSchemas.${schema.id}`)}
+                    aria-pressed={isActive}
+                    className={`relative w-11 h-11 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                      isActive
+                        ? "ring-2 ring-offset-2 ring-primary dark:ring-foreground scale-110"
+                        : "opacity-70 hover:opacity-100 hover:scale-105"
+                    }`}
+                    style={{
+                      background: `linear-gradient(135deg, ${schema.light} 50%, ${schema.dark} 50%)`,
+                    }}
+                  >
+                    {isActive && (
+                      <Check className="absolute inset-0 m-auto w-3.5 h-3.5 text-white drop-shadow" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Density Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4">
+            <div className="space-y-1">
+              <p className="text-sm font-medium">{t("settings.density")}</p>
+              <p className="text-sm text-muted-foreground">{t("settings.densityDescription")}</p>
+            </div>
+            <div className="flex w-full items-center gap-1 rounded-lg border p-1 bg-muted/30 sm:w-fit">
+              {(["comfortable", "compact"] as Density[]).map((d) => {
+                const isActive = isHydrated && isDensityReady && density === d;
+
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDensity(d)}
+                    className={`flex flex-1 min-h-[44px] items-center justify-center rounded-md px-3 py-1.5 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-none md:min-h-0 ${
+                      isActive
+                        ? "bg-background border border-border shadow-sm text-foreground font-semibold"
+                        : "border border-transparent text-muted-foreground font-medium hover:text-foreground"
+                    }`}
+                    aria-pressed={isActive}
+                  >
+                    {d === "comfortable"
+                      ? t("settings.densityComfortable")
+                      : t("settings.densityCompact")}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
 export function SettingsForm({
   currentCurrency,
   currentSecondaryCurrency,
   currentLocale,
-  lastPriceUpdate,
-  lastExchangeRateUpdate,
 }: {
   currentCurrency: string;
   currentSecondaryCurrency?: string | null;
   currentLocale: string;
-  lastPriceUpdate?: string | null;
-  lastExchangeRateUpdate?: string | null;
 }) {
   const router = useRouter();
   const t = useTranslations();
@@ -177,32 +276,11 @@ export function SettingsForm({
   const [currency, setCurrency] = useState(currentCurrency);
   const [secondaryCurrency, setSecondaryCurrency] = useState(currentSecondaryCurrency ?? null);
   const [locale, setLocale] = useState<Locale>(resolvedActiveLocale);
-  const { density, isReady: isDensityReady, setDensity } = useDensity();
-  const { colorSchema, isReady: isColorSchemaReady, setColorSchema } = useColorSchema();
-  const isHydrated = useSyncExternalStore(
-    subscribeToHydrationReady,
-    getHydratedSnapshot,
-    getServerHydratedSnapshot,
-  );
   const [saving, setSaving] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const { coolingDown, secondsLeft } = useRefreshCooldown();
-  const [clientPriceRefreshAt, setClientPriceRefreshAt] = useState<string | null>(null);
-  const [clientRatesRefreshAt, setClientRatesRefreshAt] = useState<string | null>(null);
-
   const preferencesChanged =
     currency !== currentCurrency ||
     secondaryCurrency !== (currentSecondaryCurrency ?? null) ||
     locale !== resolvedActiveLocale;
-  const effectiveLastPriceUpdate =
-    clientPriceRefreshAt && (!lastPriceUpdate || clientPriceRefreshAt > lastPriceUpdate)
-      ? clientPriceRefreshAt
-      : lastPriceUpdate;
-  const effectiveLastRatesUpdate =
-    clientRatesRefreshAt &&
-    (!lastExchangeRateUpdate || clientRatesRefreshAt > lastExchangeRateUpdate)
-      ? clientRatesRefreshAt
-      : lastExchangeRateUpdate;
 
   async function savePreferences() {
     if (!preferencesChanged) return;
@@ -234,6 +312,124 @@ export function SettingsForm({
       setSaving(false);
     }
   }
+
+  return (
+    <section className="space-y-3" aria-labelledby="preferences-title">
+      <h3 id="preferences-title" className="text-lg font-semibold">
+        {t("settings.preferencesTitle")}
+      </h3>
+      <Card className="overflow-hidden p-0">
+        <CardContent className="p-0">
+          {/* Currency Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm font-medium">{t("settings.baseCurrency")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.baseCurrencyDescription")}
+              </p>
+            </div>
+            <CurrencyPicker
+              value={currency}
+              locale={locale}
+              onChange={(value) => {
+                setCurrency(value);
+                if (secondaryCurrency === value) setSecondaryCurrency(null);
+              }}
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm font-medium">{t("settings.secondaryCurrency")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.secondaryCurrencyDescription")}
+              </p>
+            </div>
+            <div className="w-full min-w-0 sm:w-[200px] sm:shrink-0">
+              <CurrencyPicker
+                value={secondaryCurrency ?? ""}
+                locale={locale}
+                exclude={currency}
+                allowNone
+                onChange={setSecondaryCurrency}
+                onNoneChange={() => setSecondaryCurrency(null)}
+              />
+            </div>
+          </div>
+
+          {/* Language Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <label htmlFor="language-select" className="text-sm font-medium">
+                {t("settings.language")}
+              </label>
+              <p className="text-sm text-muted-foreground">{t("settings.languageDescription")}</p>
+            </div>
+            <div className="flex w-full items-center gap-2 sm:w-[200px] sm:shrink-0">
+              <Select value={locale} onValueChange={(v) => setLocale(v as Locale)}>
+                <SelectTrigger id="language-select" className="h-11 md:h-8 w-full sm:w-[200px]">
+                  <SelectValue>{t(`languages.${locale}`)}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {SUPPORTED_LOCALES.map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {t(`languages.${l}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p role="status" className="text-sm text-muted-foreground">
+              {preferencesChanged
+                ? t("settings.preferencesUnsaved")
+                : t("settings.preferencesSaved")}
+            </p>
+            <Button
+              type="button"
+              onClick={savePreferences}
+              disabled={saving || !preferencesChanged}
+              className="h-11 md:h-8 w-full sm:w-auto sm:min-w-[150px]"
+            >
+              {saving ? (
+                <RefreshCw className="mr-2 size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Save className="mr-2 size-4" aria-hidden="true" />
+              )}
+              {saving ? t("settings.saving") : t("settings.saveChanges")}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+export function MarketDataSettings({
+  lastPriceUpdate,
+  lastExchangeRateUpdate,
+}: {
+  lastPriceUpdate?: string | null;
+  lastExchangeRateUpdate?: string | null;
+}) {
+  const router = useRouter();
+  const t = useTranslations();
+  const [refreshing, setRefreshing] = useState(false);
+  const { coolingDown, secondsLeft } = useRefreshCooldown();
+  const [clientPriceRefreshAt, setClientPriceRefreshAt] = useState<string | null>(null);
+  const [clientRatesRefreshAt, setClientRatesRefreshAt] = useState<string | null>(null);
+
+  const effectiveLastPriceUpdate =
+    clientPriceRefreshAt && (!lastPriceUpdate || clientPriceRefreshAt > lastPriceUpdate)
+      ? clientPriceRefreshAt
+      : lastPriceUpdate;
+  const effectiveLastRatesUpdate =
+    clientRatesRefreshAt &&
+    (!lastExchangeRateUpdate || clientRatesRefreshAt > lastExchangeRateUpdate)
+      ? clientRatesRefreshAt
+      : lastExchangeRateUpdate;
 
   async function refreshMarketData() {
     setRefreshing(true);
@@ -276,225 +472,50 @@ export function SettingsForm({
   }
 
   return (
-    <div className="space-y-8 w-full lg:space-y-0 lg:contents">
-      {/* PREFERENCES SECTION */}
-      <section className="space-y-3 lg:col-start-1 lg:row-start-1">
-        <h3 className="text-lg font-semibold text-foreground">{t("settings.preferencesTitle")}</h3>
-        <Card className="overflow-hidden p-0">
-          <CardContent className="p-0">
-            {/* Currency Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-medium">{t("settings.baseCurrency")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.baseCurrencyDescription")}
-                </p>
-              </div>
-              <CurrencyPicker
-                value={currency}
-                locale={locale}
-                onChange={(value) => {
-                  setCurrency(value);
-                  if (secondaryCurrency === value) setSecondaryCurrency(null);
-                }}
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-sm font-medium">{t("settings.secondaryCurrency")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.secondaryCurrencyDescription")}
-                </p>
-              </div>
-              <div className="w-full min-w-0 sm:w-[200px] sm:shrink-0">
-                <CurrencyPicker
-                  value={secondaryCurrency ?? ""}
-                  locale={locale}
-                  exclude={currency}
-                  allowNone
-                  onChange={setSecondaryCurrency}
-                  onNoneChange={() => setSecondaryCurrency(null)}
-                />
-              </div>
-            </div>
-
-            {/* Language Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
-              <div className="min-w-0 flex-1 space-y-1">
-                <label htmlFor="language-select" className="text-sm font-medium">
-                  {t("settings.language")}
-                </label>
-                <p className="text-sm text-muted-foreground">{t("settings.languageDescription")}</p>
-              </div>
-              <div className="flex w-full items-center gap-2 sm:w-[200px] sm:shrink-0">
-                <Select value={locale} onValueChange={(v) => setLocale(v as Locale)}>
-                  <SelectTrigger id="language-select" className="h-11 md:h-8 w-full sm:w-[200px]">
-                    <SelectValue>{t(`languages.${locale}`)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SUPPORTED_LOCALES.map((l) => (
-                      <SelectItem key={l} value={l}>
-                        {t(`languages.${l}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Density Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold text-foreground">
+        {t("settings.synchronizationTitle")}
+      </h3>
+      <Card className="overflow-hidden p-0">
+        <CardContent className="p-0">
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
               <div className="space-y-1">
-                <p className="text-sm font-medium">{t("settings.density")}</p>
-                <p className="text-sm text-muted-foreground">{t("settings.densityDescription")}</p>
+                <p className="text-sm font-medium">{t("settings.syncMarketDataTitle")}</p>
+                <p className="text-sm text-muted-foreground">{t("settings.syncMarketDataDesc")}</p>
               </div>
-              <div className="flex w-full items-center gap-1 rounded-lg border p-1 bg-muted/30 sm:w-fit">
-                {(["comfortable", "compact"] as Density[]).map((d) => {
-                  const isActive = isHydrated && isDensityReady && density === d;
-
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setDensity(d)}
-                      className={`flex flex-1 min-h-[44px] items-center justify-center rounded-md px-3 py-1.5 text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-none md:min-h-0 ${
-                        isActive
-                          ? "bg-background border border-border shadow-sm text-foreground font-semibold"
-                          : "border border-transparent text-muted-foreground font-medium hover:text-foreground"
-                      }`}
-                      aria-pressed={isActive}
-                    >
-                      {d === "comfortable"
-                        ? t("settings.densityComfortable")
-                        : t("settings.densityCompact")}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Theme Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
-              <div className="space-y-1">
-                <p className="text-sm font-medium">{t("settings.theme")}</p>
-                <p className="text-sm text-muted-foreground">{t("settings.themeDescription")}</p>
-              </div>
-              <ThemeToggle variant="full" />
-            </div>
-
-            {/* Color Schema Row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b gap-4">
-              <div className="space-y-1">
-                <p className="text-sm font-medium">{t("settings.colorSchema")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("settings.colorSchemaDescription")}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-                {COLOR_SCHEMAS.map((schema) => {
-                  const isActive = isHydrated && isColorSchemaReady && colorSchema === schema.id;
-
-                  return (
-                    <button
-                      key={schema.id}
-                      type="button"
-                      onClick={() => setColorSchema(schema.id)}
-                      title={t(`settings.colorSchemas.${schema.id}`)}
-                      aria-label={t(`settings.colorSchemas.${schema.id}`)}
-                      aria-pressed={isActive}
-                      className={`relative w-11 h-11 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                        isActive
-                          ? "ring-2 ring-offset-2 ring-primary dark:ring-foreground scale-110"
-                          : "opacity-70 hover:opacity-100 hover:scale-105"
-                      }`}
-                      style={{
-                        background: `linear-gradient(135deg, ${schema.light} 50%, ${schema.dark} 50%)`,
-                      }}
-                    >
-                      {isActive && (
-                        <Check className="absolute inset-0 m-auto w-3.5 h-3.5 text-white drop-shadow" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3 bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                {preferencesChanged
-                  ? t("settings.preferencesUnsaved")
-                  : t("settings.preferencesSaved")}
-              </p>
-              <Button
-                type="button"
-                onClick={savePreferences}
-                disabled={saving || !preferencesChanged}
-                className="h-11 md:h-8 w-full sm:w-auto sm:min-w-[150px]"
-              >
-                {saving ? (
-                  <RefreshCw className="mr-2 size-4 animate-spin" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {effectiveLastPriceUpdate ? (
+                  <FreshnessBadge kind="price" timestamp={effectiveLastPriceUpdate} />
                 ) : (
-                  <Save className="mr-2 size-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="size-3" aria-hidden="true" />
+                    {t("settings.noPriceUpdate")}
+                  </span>
                 )}
-                {saving ? t("settings.saving") : t("settings.saveChanges")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* SYNCHRONIZATION SECTION */}
-      <section className="space-y-3 lg:col-start-1 lg:row-start-2">
-        <h3 className="text-lg font-semibold text-foreground">
-          {t("settings.synchronizationTitle")}
-        </h3>
-        <Card className="overflow-hidden p-0">
-          <CardContent className="p-0">
-            <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-2">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">{t("settings.syncMarketDataTitle")}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {t("settings.syncMarketDataDesc")}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  {effectiveLastPriceUpdate ? (
-                    <FreshnessBadge kind="price" timestamp={effectiveLastPriceUpdate} />
-                  ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="size-3" aria-hidden="true" />
-                      {t("settings.noPriceUpdate")}
-                    </span>
-                  )}
-                  {effectiveLastRatesUpdate ? (
-                    <FreshnessBadge kind="rates" timestamp={effectiveLastRatesUpdate} />
-                  ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="size-3" aria-hidden="true" />
-                      {t("settings.noRateUpdate")}
-                    </span>
-                  )}
-                </div>
+                {effectiveLastRatesUpdate ? (
+                  <FreshnessBadge kind="rates" timestamp={effectiveLastRatesUpdate} />
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="size-3" aria-hidden="true" />
+                    {t("settings.noRateUpdate")}
+                  </span>
+                )}
               </div>
-              <Button
-                variant="outline"
-                onClick={refreshMarketData}
-                disabled={refreshing || coolingDown}
-                title={
-                  coolingDown ? t("toast.refreshCooldown", { seconds: secondsLeft }) : undefined
-                }
-                className="h-11 md:h-8 w-full sm:w-auto min-w-[150px]"
-              >
-                <RefreshCw className={`mr-2 size-4 ${refreshing ? "animate-spin" : ""}`} />
-                {refreshing ? t("settings.refreshing") : t("settings.btnRefreshMarketData")}
-              </Button>
             </div>
-          </CardContent>
-        </Card>
-      </section>
-    </div>
+            <Button
+              variant="outline"
+              onClick={refreshMarketData}
+              disabled={refreshing || coolingDown}
+              title={coolingDown ? t("toast.refreshCooldown", { seconds: secondsLeft }) : undefined}
+              className="h-11 md:h-8 w-full sm:w-auto min-w-[150px]"
+            >
+              <RefreshCw className={`mr-2 size-4 ${refreshing ? "animate-spin" : ""}`} />
+              {refreshing ? t("settings.refreshing") : t("settings.btnRefreshMarketData")}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   );
 }

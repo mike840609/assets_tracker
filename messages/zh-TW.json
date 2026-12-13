@@ -188,7 +188,9 @@
     "title": "設定",
     "appPhilosophy": "關於 astt",
     "appDescription": "astt 幫助您視覺化整體的財富增長旅程。透過定期快照追蹤資產成長，讓您專注於大局，而非每日的交易波動。",
-    "preferencesTitle": "偏好設定",
+    "appearanceTitle": "外觀與顯示",
+    "applyImmediately": "立即套用",
+    "preferencesTitle": "貨幣與語言",
     "synchronizationTitle": "同步與更新",
     "syncPricesTitle": "資產價格",
     "syncPricesDesc": "從 Yahoo Finance 與 CoinGecko 取得最新市場價格。",
@@ -216,7 +218,7 @@
     "save": "儲存",
     "saveChanges": "儲存變更",
     "saving": "儲存中...",
-    "preferencesSaved": "貨幣與語言已儲存。顯示密度與色彩會立即套用。",
+    "preferencesSaved": "貨幣與語言已儲存。",
     "preferencesUnsaved": "請儲存以套用貨幣或語言變更。",
     "refreshPrices": "更新所有價格",
     "refreshing": "更新中...",
@@ -246,7 +248,7 @@
     "privacy": {
       "title": "隱私與安全",
       "summaryTitle": "您的帳戶保持私密",
-      "summaryDescription": "在公共場合隱藏敏感金額，需要時匯出備份，並可從此裝置登出。",
+      "summaryDescription": "在公共場合查看帳戶時，可以隱藏敏感金額。",
       "privateByDefault": "預設私密",
       "privacyMode": "隱私模式",
       "privacyModeDescription": "在整個應用程式中隱藏餘額與帳戶金額。",
@@ -863,6 +865,8 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "assets": "總資產",
+    "liabilities": "總負債",
     "netWorth": "淨資產",
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",
@@ -1215,7 +1219,7 @@
     "overdraftConfirm": "仍要提款"
   },
   "dataManagement": {
-    "title": "從備份還原",
+    "title": "備份與還原",
     "demoTitle": "Demo 無法使用備份功能",
     "demoDescription": "Demo 資料為暫存資料。請登入以匯入、匯出或還原您自己的資料。",
     "demoAction": "登入以管理資料",
