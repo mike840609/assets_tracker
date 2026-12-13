@@ -33,6 +33,14 @@ test("analysis renders populated desktop charts without layout overflow", async 
     await expect(page.getByRole("heading", { name: /^Composition/ })).toBeVisible();
     await expect(page.getByText("Performance Attribution")).toBeVisible();
 
+    // The sticky range bar's jump links scroll to their section.
+    await page
+      .getByRole("navigation", { name: "Jump to section" })
+      .getByRole("link", { name: "Composition" })
+      .click();
+    await expect(page).toHaveURL(/#analysis-composition$/);
+    await expect(page.getByRole("heading", { name: /^Composition/ })).toBeInViewport();
+
     const allRangeResponse = page.waitForResponse(
       (response) =>
         response.url().includes("/api/analysis/series?range=All") && response.status() === 200,

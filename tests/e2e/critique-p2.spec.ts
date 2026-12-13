@@ -22,9 +22,10 @@ test.describe("critique P2: headings, touch targets, density", () => {
     }
   });
 
-  test("mobile dashboard range and unit toggles are at least 44px", async ({ page }, testInfo) => {
+  test("mobile segmented controls are at least 44px", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only sizing");
-    await page.goto("/", { waitUntil: "networkidle" });
+    // The Analysis range bar renders with or without data; it is the shared SegmentedControl.
+    await page.goto("/analysis", { waitUntil: "networkidle" });
     const segments = page.locator('main [role="group"] > button');
     await expect(segments.first()).toBeVisible();
     for (const side of await minSide(segments)) expect(side).toBeGreaterThanOrEqual(44);
@@ -32,25 +33,34 @@ test.describe("critique P2: headings, touch targets, density", () => {
 
   test("mobile accounts list leads, composition follows, row actions are 44px", async ({
     page,
+    request,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only layout");
-    await page.goto("/accounts", { waitUntil: "networkidle" });
-    const actions = page.getByRole("button", { name: /^Actions for / });
-    await expect(actions.first()).toBeVisible();
-    for (const side of await minSide(actions)) expect(side).toBeGreaterThanOrEqual(44);
+    // CI starts empty; one priced asset account renders both the list and the composition.
+    const response = await request.post("/api/accounts", {
+      data: {
+        name: `E2E list order ${Date.now()}`,
+        type: "ASSET",
+        category: "BANK",
+        currency: "USD",
+        cashBalance: 1000,
+      },
+    });
+    expect(response.status()).toBe(201);
+    const { id } = (await response.json()).data;
+    try {
+      await page.goto("/accounts", { waitUntil: "networkidle" });
+      const actions = page.getByRole("button", { name: /^Actions for / });
+      await expect(actions.first()).toBeVisible();
+      for (const side of await minSide(actions)) expect(side).toBeGreaterThanOrEqual(44);
 
-    const composition = page.getByText("Portfolio Composition", { exact: true });
-    const firstAction = (await actions.first().boundingBox())!;
-    const compositionBox = (await composition.boundingBox())!;
-    expect(firstAction.y).toBeLessThan(compositionBox.y);
-  });
-
-  test("analysis section nav jumps to Composition", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "chromium", "Section nav is hidden below sm");
-    await page.goto("/analysis", { waitUntil: "networkidle" });
-    const nav = page.getByRole("navigation", { name: "Jump to section" });
-    await nav.getByRole("link", { name: "Composition" }).click();
-    await expect(page).toHaveURL(/#analysis-composition$/);
-    await expect(page.getByRole("heading", { name: /^Composition/ })).toBeInViewport();
+      const composition = page.getByText("Portfolio Composition", { exact: true });
+      await expect(composition).toBeVisible();
+      const firstAction = (await actions.first().boundingBox())!;
+      const compositionBox = (await composition.boundingBox())!;
+      expect(firstAction.y).toBeLessThan(compositionBox.y);
+    } finally {
+      await request.delete(`/api/accounts/${id}`, { maxRetries: 2 });
+    }
   });
 });
