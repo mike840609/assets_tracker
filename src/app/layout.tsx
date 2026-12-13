@@ -98,6 +98,7 @@ async function LocaleProviders({ children }: { children: React.ReactNode }) {
       messages={pickMessages(messages, [
         "app",
         "nav",
+        "quickActions",
         "commandPalette",
         "common",
         "errors",

@@ -17,17 +17,22 @@ import { DemoResponseBoundary } from "@/components/demo/demo-response-boundary";
 import { getAuthContext } from "@/lib/auth-session";
 import { APP_VERSION } from "@/lib/changelog";
 
-function SidebarWithSession({
+import { getQuickAccounts } from "@/components/dashboard/quick-accounts";
+
+async function SidebarWithSession({
+  userId,
   defaultCollapsed,
   userImage,
   userName,
 }: {
+  userId: string;
   defaultCollapsed: boolean;
   userImage: string | null;
   userName: string | null;
 }) {
   return (
     <Sidebar
+      accounts={await getQuickAccounts(userId)}
       userImage={userImage}
       userName={userName}
       defaultCollapsed={defaultCollapsed}
@@ -82,6 +87,7 @@ async function AuthenticatedMainLayout({
                 }
               >
                 <SidebarWithSession
+                  userId={context.principal.userId}
                   defaultCollapsed={defaultCollapsed}
                   userImage={context.session.user.image ?? null}
                   userName={context.session.user.name ?? null}
@@ -90,7 +96,10 @@ async function AuthenticatedMainLayout({
               <PullToRefreshIndicator />
               <MobileMainShell>
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
-                  <MobileHeader disableAutoHide={demoExpiry !== null} />
+                  <MobileHeader
+                    accounts={getQuickAccounts(context.principal.userId)}
+                    disableAutoHide={demoExpiry !== null}
+                  />
                   {demoExpiry ? <DemoModeBanner expiresAt={demoExpiry} /> : null}
                 </div>
                 <div className="mx-auto w-full max-w-7xl 2xl:max-w-[88rem] p-4 md:p-6">
