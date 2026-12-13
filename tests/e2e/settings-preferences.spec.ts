@@ -50,3 +50,45 @@ test("privacy masks the Settings profile and backup actions are grouped", async 
   await expect(backup.getByRole("button", { name: "Export backup" })).toBeVisible();
   await expect(backup.locator('input[type="file"]')).toHaveCount(1);
 });
+
+test("settings stack independently on desktop and retain their single-column order on mobile", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/settings");
+  const sections = page
+    .locator("main section")
+    .filter({ has: page.getByRole("heading", { level: 3 }) });
+  await expect(sections).toHaveCount(7);
+  await page.evaluate(() => document.fonts.ready);
+  const boxes = await sections.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { left, right, top, bottom } = node.getBoundingClientRect();
+      return { title: node.querySelector("h3")?.textContent, left, right, top, bottom };
+    }),
+  );
+  const expectStack = (items: typeof boxes, titles: string[], gap: number) => {
+    const stack = [...items].sort((a, b) => a.top - b.top);
+    expect(stack.map((item) => item.title)).toEqual(titles);
+    for (let i = 1; i < stack.length; i++) {
+      expect(stack[i].left).toBe(stack[0].left);
+      expect(stack[i].top - stack[i - 1].bottom).toBeCloseTo(gap);
+    }
+  };
+  const left = ["Appearance & display", "Privacy & Security", "About"];
+  const right = [
+    "Currency & language",
+    "Synchronization",
+    "Backup & restore",
+    "Add to Home Screen",
+  ];
+  if (isMobile) {
+    expectStack(boxes, [left[0], right[0], left[1], right[1], right[2], left[2], right[3]], 32);
+  } else {
+    const first = boxes.filter((box) => box.left === boxes[0].left);
+    const second = boxes.filter((box) => box.left !== boxes[0].left);
+    expectStack(first, left, 24);
+    expectStack(second, right, 24);
+    expect(second[0].left - first[0].right).toBeCloseTo(32);
+  }
+});

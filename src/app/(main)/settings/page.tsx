@@ -1,3 +1,4 @@
+import { SettingsColumns } from "./settings-columns";
 import { DocumentTitle } from "@/components/layout/document-title";
 import {
   SettingsForm,
@@ -55,7 +56,7 @@ async function SettingsContent() {
 
   return (
     <NextIntlClientProvider messages={pickMessages(allMessages, CLIENT_NAMESPACES)}>
-      <div className="space-y-8 max-w-2xl lg:max-w-6xl pb-16 animate-in fade-in duration-200">
+      <div className="space-y-8 max-w-2xl lg:max-w-6xl lg:px-1 pb-16 animate-in fade-in duration-200">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <LargeTitleHeading>{t("title")}</LargeTitleHeading>
@@ -75,31 +76,35 @@ async function SettingsContent() {
           />
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
-          <AppearanceSettings />
-          <SettingsForm
-            currentCurrency={settings.baseCurrency}
-            currentSecondaryCurrency={settings.secondaryCurrency}
-            currentLocale={settings.locale}
-          />
-          <PrivacySecurity />
-          <div className="space-y-8 lg:space-y-10">
+        <SettingsColumns
+          appearance={<AppearanceSettings />}
+          preferences={
+            <SettingsForm
+              currentCurrency={settings.baseCurrency}
+              currentSecondaryCurrency={settings.secondaryCurrency}
+              currentLocale={settings.locale}
+            />
+          }
+          privacy={<PrivacySecurity />}
+          sync={
             <MarketDataSettings
               lastPriceUpdate={latestPrice?.updatedAt?.toISOString() ?? null}
               lastExchangeRateUpdate={latestExchangeRate?.updatedAt?.toISOString() ?? null}
             />
-            <DataManagement isDemo={isDemo} />
-          </div>
-          <VersionCard />
-          <InstallAppCard />
-          <SessionActions
-            isDemo={isDemo}
-            signOutAction={async () => {
-              "use server";
-              await signOut({ redirectTo: "/login" });
-            }}
-          />
-        </div>
+          }
+          backup={<DataManagement isDemo={isDemo} />}
+          about={<VersionCard />}
+          install={<InstallAppCard />}
+          session={
+            <SessionActions
+              isDemo={isDemo}
+              signOutAction={async () => {
+                "use server";
+                await signOut({ redirectTo: "/login" });
+              }}
+            />
+          }
+        />
       </div>
     </NextIntlClientProvider>
   );
