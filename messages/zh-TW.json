@@ -862,6 +862,11 @@
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
+    "assets": "資產",
+    "liabilities": "負債",
+    "debtRatio": "負債率",
+    "debtFormula": "負債率 = 總負債 ÷ 總資產",
+    "shareFormula": "上方比例條以總資產與總負債的合計為分母，顯示兩者各自的占比。",
     "netWorth": "淨資產",
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",

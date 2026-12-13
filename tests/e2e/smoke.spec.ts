@@ -192,7 +192,7 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     const netWorthCard = page.getByTestId("net-worth-card");
     await expect(netWorthCard).toBeVisible({ timeout: 15_000 });
     await expect(netWorthCard.getByText(/net worth/i).first()).toBeVisible();
-    await expect(netWorthCard.getByText(/total assets/i).first()).toBeVisible();
+    await expect(netWorthCard.getByText("Total Assets", { exact: true })).toBeVisible();
 
     await expect(
       page
@@ -206,15 +206,23 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     const heights = () => cards.evaluateAll((nodes) => nodes.map((node) => node.clientHeight));
     const visibleHeights = await heights();
     expect(visibleHeights).toHaveLength(3);
+    const composition = netWorthCard.locator("details");
     if (isMobile) {
+      const toggle = composition.locator("summary");
+      await expect(toggle).toBeVisible();
+      await toggle.tap();
+      await expect(composition.getByText("Debt-to-asset ratio", { exact: true })).toBeVisible();
+      await toggle.tap();
       await page.locator("header").getByRole("button", { name: "Hide values" }).tap();
     } else {
+      await expect(composition).toBeHidden();
       await page.keyboard.press("Control+;");
     }
     await expect(netWorthCard).toContainText("***");
     await expect(netWorthCard.locator("[title]")).toHaveCount(0);
     await expect(netWorthCard).not.toContainText("%");
     expect(await heights()).toEqual(visibleHeights);
+    await expect(composition.locator("[style*=width]")).toHaveCount(0);
   } finally {
     const deleteRes = await page.request.delete("/api/accounts", {
       data: { ids: [accountBody.data.id] },

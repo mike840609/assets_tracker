@@ -862,6 +862,11 @@
     "cellToday": "{label}, today"
   },
   "netWorthCard": {
+    "assets": "Assets",
+    "liabilities": "Liabilities",
+    "debtRatio": "Debt-to-asset ratio",
+    "debtFormula": "Debt ratio = total liabilities ÷ total assets",
+    "shareFormula": "The bar shows each share of the combined total of assets and liabilities.",
     "netWorth": "Net Worth",
     "totalAssets": "Total Assets",
     "totalLiabilities": "Total Liabilities",

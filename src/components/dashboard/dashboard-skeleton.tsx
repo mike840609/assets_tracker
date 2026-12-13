@@ -21,7 +21,7 @@ export function NetWorthSkeleton() {
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
       {/* Primary: Net Worth — spans half the row, mirroring NetWorthCard's
           col-span-2 in a 4-col grid. */}
-      <Card className="col-span-2 rounded-2xl">
+      <Card className="col-span-2 max-md:py-0 rounded-2xl">
         <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
           <div className="flex items-center gap-2.5 mb-1.5">
             <Skeleton className="h-8 w-8 rounded-full shrink-0" />
@@ -30,6 +30,10 @@ export function NetWorthSkeleton() {
           <Skeleton className="h-8 sm:h-9 lg:h-10 w-40 max-w-full mt-1" />
           <Skeleton className="h-6 w-28 rounded-full mt-3" />
           <Skeleton className="h-4 w-20 mt-1.5" />
+          <div className="mt-2 flex h-11 flex-col justify-center gap-2 md:hidden">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-1.5 w-full rounded-full" />
+          </div>
         </CardContent>
       </Card>
       {/* Secondary: Assets + Liabilities */}

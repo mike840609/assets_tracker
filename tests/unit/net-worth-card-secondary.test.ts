@@ -14,6 +14,7 @@ vi.mock("@/components/layout/density-context", () => ({
   useDensity: () => ({ density: "comfortable" }),
 }));
 
+import { MobileComposition } from "@/components/dashboard/mobile-composition";
 import { NetWorthCard } from "@/components/dashboard/net-worth-card";
 
 const summary = {
@@ -64,11 +65,12 @@ describe("NetWorthCard secondary currency", () => {
     expect(html).not.toContain("¥");
   });
 
-  it("names the base currency and keeps account counts without gross-share percentages", () => {
+  it("keeps percentages in the mobile disclosure and account counts on the secondary cards", () => {
     const html = renderToStaticMarkup(createElement(NetWorthCard, { summary }));
     expect(html).toContain(">USD<");
     expect(html.match(/accountCount/g)).toHaveLength(2);
-    expect(html).not.toContain("%");
+    expect(html).toContain("83.3%");
+    expect(html.replace(/<details[\s\S]*?<\/details>/g, "")).not.toContain("%");
     expect(html).not.toContain("sinceSnapshot");
   });
 
@@ -89,4 +91,53 @@ describe("NetWorthCard secondary currency", () => {
       expect(html).not.toMatch(/[%$]|hero-mesh-(positive|negative)|title=/);
     },
   );
+});
+
+describe("mobile asset and liability composition", () => {
+  function render(assets: number, liabilities: number, privacy = false) {
+    return renderToStaticMarkup(createElement(MobileComposition, { assets, liabilities, privacy }));
+  }
+
+  it("distinguishes the two shares from the debt-to-asset ratio", () => {
+    const html = render(65191, 1081);
+    expect(html).toContain("98.4%");
+    expect(html).toContain("1.6%");
+    expect(html).toContain("1.66%");
+  });
+
+  it("allows a debt ratio above 100%", () => {
+    const html = render(100, 150);
+    expect(html).toContain("40%");
+    expect(html).toContain("60%");
+    expect(html).toContain("150%");
+  });
+
+  it("shows the composition without dividing by zero when there are only liabilities", () => {
+    const html = render(0, 50);
+    expect(html).toContain("100%");
+    expect(html).toContain("—");
+    expect(html).not.toMatch(/NaN|∞|Infinity/);
+  });
+
+  it.each([
+    [0, 0],
+    [-10, 20],
+    [30, -5],
+  ])("skips invalid shares for %i and %i", (assets, liabilities) => {
+    expect(render(assets, liabilities)).not.toMatch(/%|width:|NaN|∞|Infinity/);
+  });
+
+  it("does not round small balances away", () => {
+    const html = render(100000, 1);
+    expect(html).toContain("&lt;0.1%");
+    expect(html).toContain("&gt;99.9%");
+    expect(html).toContain("&lt;0.01%");
+  });
+
+  it("leaves no value or bar width in private markup even when expanded", () => {
+    const html = render(100, 20, true);
+    expect(html).not.toMatch(/%|width:/);
+    expect(html).toBe(render(20, 100, true));
+    expect(html).toBe(render(0, 0, true));
+  });
 });
