@@ -125,7 +125,7 @@
     "createNew": "New account or holding (Accounts page only)",
     "addItem": "Add holding (Accounts page only)",
     "signOut": "Sign Out",
-    "searchHint": "Search..."
+    "searchHint": "Search"
   },
   "common": {
     "showValues": "Show values",

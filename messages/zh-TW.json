@@ -125,7 +125,7 @@
     "createNew": "新增帳戶或持倉（僅限帳戶頁面）",
     "addItem": "新增持倉（僅限帳戶頁面）",
     "signOut": "登出",
-    "searchHint": "搜尋..."
+    "searchHint": "搜尋"
   },
   "common": {
     "showValues": "顯示金額",

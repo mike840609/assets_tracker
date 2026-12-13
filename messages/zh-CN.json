@@ -125,7 +125,7 @@
     "createNew": "新增账户或持仓（仅账户页面）",
     "addItem": "新增持仓（仅账户页面）",
     "signOut": "退出登录",
-    "searchHint": "搜索..."
+    "searchHint": "搜索"
   },
   "common": {
     "showValues": "显示金额",

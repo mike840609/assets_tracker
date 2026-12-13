@@ -262,10 +262,10 @@ Fields should feel native and low-friction for financial entry.
 
 Navigation changes shape by device but keeps the same vocabulary of icons and active tint.
 
-- **Desktop Sidebar:** 256px expanded or 72px collapsed, sidebar background at 80% opacity with backdrop blur, active items use primary text plus a primary tint block and thin border.
+- **Desktop Sidebar:** 256px expanded or 72px collapsed, sidebar background at 80% opacity with backdrop blur. Mark the current page with a neutral tint (5% foreground in light mode, 9% in dark mode), a primary-colored icon, and medium-weight sidebar text. Keep the active row free of borders and shadows.
 - **Mobile Header:** Safe-area aware, large-title synchronized, with logo fading away as the page title collapses.
 - **Mobile Tab Bar:** Floating full-pill dock modeled on Facebook's iOS tab bar: 49px tall, 12px side gutters, max-width 28rem, opaque surface. It sits `--mobile-dock-offset` above the screen bottom — sinking 12px into the home-indicator safe area (22px on a notched iPhone) and keeping 12px where there is none. Icon-only, five items only. Active item uses a primary icon and a primary tint pill inset 6px/5px within its full-height tap cell; inactive icons stay muted until hover/tap. Without visible labels, each tab's name ships as its `aria-label`.
-- **Command Entry:** Search affordance uses muted background, thin border, and monospace keyboard hints.
+- **Command Entry:** The desktop sidebar uses a flat search row with a platform-specific monospace keyboard hint.
 
 ### Dialogs / Sheets
 

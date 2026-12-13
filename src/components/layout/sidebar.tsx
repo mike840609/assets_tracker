@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ChartCandlestick,
   PanelLeft,
+  ChevronRight,
   History,
   LayoutDashboard,
   Search,
@@ -27,9 +28,7 @@ import {
   useTransition,
 } from "react";
 import { QuickActions, type QuickAccount } from "@/components/dashboard/quick-actions";
-import { Tooltip } from "@base-ui/react/tooltip";
-import { REPO_URL } from "@/lib/repo";
-import { GitHubMark } from "./github-mark";
+import { SidebarTooltip } from "./sidebar-tooltip";
 import { ProfileMenu, type Profile } from "./profile-menu";
 import { AppIcon } from "./app-icon";
 import { CLIENT_STORAGE_KEYS, readClientStorage, writeClientStorage } from "@/lib/client-storage";
@@ -38,7 +37,8 @@ const SIDEBAR_STORAGE_KEY = CLIENT_STORAGE_KEYS.sidebarCollapsed;
 const SIDEBAR_COOKIE_KEY = "asset-tracker:sidebar-collapsed";
 const SIDEBAR_VALUES = ["1", "0"] as const;
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // one year
-const SIDEBAR_SHORTCUT_HINT = "Ctrl+B / ⌘B";
+const subscribePlatform = () => () => {};
+const getMacPlatform = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 // Mirror the collapsed flag into a cookie so the server can render the correct
 // width on the next load (localStorage is client-only, which is what caused the
@@ -48,31 +48,6 @@ function persistCollapsed(value: boolean) {
   const raw = value ? "1" : "0";
   writeClientStorage(window.localStorage, SIDEBAR_STORAGE_KEY, raw);
   document.cookie = `${SIDEBAR_COOKIE_KEY}=${raw}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
-}
-
-function GitHubLink({ collapsed }: { collapsed: boolean }) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger
-        render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}
-        aria-label="Star on GitHub"
-        delay={300}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <GitHubMark className="size-[18px]" />
-      </Tooltip.Trigger>
-      <Tooltip.Portal>
-        <Tooltip.Positioner side={collapsed ? "right" : "top"} sideOffset={8} className="z-50">
-          <Tooltip.Popup
-            role="tooltip"
-            className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-sm"
-          >
-            <span aria-hidden>⭐</span> Star on GitHub
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
-  );
 }
 
 export function Sidebar({
@@ -155,15 +130,18 @@ export function Sidebar({
     };
   }, [toggleCollapsed]);
 
+  const isMac = useSyncExternalStore(subscribePlatform, getMacPlatform, () => false);
+  const searchShortcut = isMac ? "⌘K" : "Ctrl+K";
+  const toggleShortcut = isMac ? "⌘B" : "Ctrl+B";
   const toggleLabel = t(collapsed ? "nav.expandSidebar" : "nav.collapseSidebar");
   const navItems = [
     { label: t("nav.dashboard"), href: "/", icon: LayoutDashboard },
     { label: t("nav.accounts"), href: "/accounts", icon: Wallet },
     { label: t("nav.goals"), href: "/goals", icon: Target },
-    { label: t("nav.stocks"), href: "/stocks", icon: ChartCandlestick },
+    { label: t("nav.stocks"), href: "/stocks", icon: ChartCandlestick, divider: true },
     { label: t("nav.analysis"), href: "/analysis", icon: BarChart3 },
     { label: t("nav.projections"), href: "/projections", icon: TrendingUp },
-    { label: t("nav.calendar"), href: "/calendar", icon: CalendarDays },
+    { label: t("nav.calendar"), href: "/calendar", icon: CalendarDays, divider: true },
     { label: t("nav.history"), href: "/history", icon: History },
   ];
 
@@ -181,7 +159,7 @@ export function Sidebar({
     >
       <div
         className={cn(
-          "flex h-20 shrink-0 items-center border-b border-border/50",
+          "flex h-20 [@media(max-height:669px)]:h-16 shrink-0 items-center border-b border-border/50",
           collapsed ? "justify-center" : "gap-3 px-4",
         )}
       >
@@ -199,61 +177,71 @@ export function Sidebar({
             </div>
           </>
         )}
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          aria-expanded={!collapsed}
-          aria-label={toggleLabel}
-          aria-keyshortcuts="Control+B Meta+B"
-          title={toggleLabel + " (" + SIDEBAR_SHORTCUT_HINT + ")"}
-          className="group relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {collapsed && (
-            <AppIcon
-              gradientId="sidebar-icon-g"
-              className="absolute size-8 transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
-            />
-          )}
-          <PanelLeft
-            aria-hidden
-            className={cn(
-              "size-5",
-              collapsed &&
-                "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none",
+        <SidebarTooltip label={toggleLabel + " (" + toggleShortcut + ")"}>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-label={toggleLabel}
+            aria-keyshortcuts="Control+B Meta+B"
+            className="group relative inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {collapsed && (
+              <AppIcon
+                gradientId="sidebar-icon-g"
+                className="absolute size-8 transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
+              />
             )}
-          />
-        </button>
+            {collapsed && (
+              <ChevronRight
+                aria-hidden
+                className="absolute -right-3 size-3.5 group-hover:opacity-0 group-focus-visible:opacity-0"
+              />
+            )}
+            <PanelLeft
+              aria-hidden
+              className={cn(
+                "size-5",
+                collapsed &&
+                  "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none",
+              )}
+            />
+          </button>
+        </SidebarTooltip>
       </div>
-      <div className={cn("space-y-2 pt-3", collapsed ? "px-2" : "px-3")}>
+      <div className={cn("space-y-1 pt-2", collapsed ? "px-2" : "px-3")}>
         {accounts ? (
           <QuickActions accounts={accounts} sidebarCollapsed={collapsed} />
         ) : (
           <div className="h-10" />
         )}
-        <button
-          onClick={() => window.dispatchEvent(new CustomEvent("command-palette:open"))}
-          title={`${t("commandPalette.searchHint")} (⌘K)`}
-          aria-label={t("commandPalette.openPalette")}
-          aria-keyshortcuts="Control+K Meta+K"
-          className={cn(
-            "w-full flex items-center gap-2 rounded-lg border border-border/50 bg-muted/30 text-muted-foreground text-sm transition-colors hover:bg-muted/60 hover:text-foreground hover:border-border",
-            collapsed ? "justify-center p-2" : "px-3 py-2",
-          )}
+        <SidebarTooltip
+          label={
+            collapsed ? t("commandPalette.openPalette") + " (" + searchShortcut + ")" : undefined
+          }
         >
-          <Search className="h-4 w-4 shrink-0" />
-          {!collapsed && (
-            <>
-              <span className="flex-1 text-left">{t("commandPalette.searchHint")}</span>
-              <kbd className="text-xs bg-background/60 border border-border/50 rounded px-1.5 py-0.5 font-mono leading-none">
-                ⌘K
-              </kbd>
-            </>
-          )}
-        </button>
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent("command-palette:open"))}
+            aria-label={t("commandPalette.openPalette")}
+            aria-keyshortcuts="Control+K Meta+K"
+            className={cn(
+              "flex h-10 w-full items-center rounded-md text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              collapsed ? "justify-center" : "gap-3 px-3",
+            )}
+          >
+            <Search className="size-5 shrink-0 p-px" strokeWidth={1.8} />
+            {!collapsed && (
+              <>
+                <span className="flex-1 text-left">{t("commandPalette.searchHint")}</span>
+                <kbd className="font-mono text-xs">{searchShortcut}</kbd>
+              </>
+            )}
+          </button>
+        </SidebarTooltip>
       </div>
       <nav
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-2 mt-2 pb-2 overflow-y-auto overflow-x-hidden",
+          "flex min-h-0 flex-1 flex-col gap-1 mt-4 pb-2 [@media(max-height:669px)]:gap-0 [@media(max-height:669px)]:mt-2 overflow-y-auto overflow-x-hidden",
           collapsed ? "px-2" : "px-3",
         )}
       >
@@ -261,56 +249,39 @@ export function Sidebar({
           const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const Icon = item.icon;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onMouseEnter={() => router.prefetch(item.href)}
-              onFocus={() => router.prefetch(item.href)}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                "group relative flex shrink-0 items-center rounded-lg py-2.5 text-sm font-medium transition-all motion-fast",
-                collapsed ? "justify-center px-2" : "gap-3 px-3",
-                isActive
-                  ? "text-primary shadow-sm"
-                  : "text-sidebar-foreground/70 hover:text-foreground",
-              )}
-            >
-              {isActive && (
-                <div className="absolute inset-0 rounded-lg bg-primary/10 border border-primary/20 transition-all motion-fast" />
-              )}
-              {!isActive && (
-                <div className="absolute inset-0 rounded-lg bg-sidebar-accent/50 opacity-0 group-hover:opacity-100 transition-opacity motion-fast -z-10" />
-              )}
-              <Icon
+            <SidebarTooltip key={item.href} label={collapsed ? item.label : undefined}>
+              <Link
+                aria-current={isActive ? "page" : undefined}
+                aria-label={collapsed ? item.label : undefined}
+                href={item.href}
+                onMouseEnter={() => router.prefetch(item.href)}
+                onFocus={() => router.prefetch(item.href)}
                 className={cn(
-                  "z-10 shrink-0 h-5 w-5 transition-transform motion-fast",
-                  isActive ? "scale-110" : "group-hover:scale-110",
+                  "relative flex h-10 shrink-0 items-center rounded-md text-sm transition-colors motion-fast",
+                  item.divider &&
+                    "mt-4 before:absolute before:inset-x-3 before:-top-2.5 before:h-px before:bg-border/60 [@media(max-height:669px)]:mt-2 [@media(max-height:669px)]:before:-top-1",
+                  collapsed ? "justify-center px-2" : "gap-3 px-3",
+                  isActive
+                    ? "bg-foreground/5 dark:bg-foreground/9 text-sidebar-foreground font-medium"
+                    : "text-sidebar-foreground/75 hover:bg-foreground/3 dark:hover:bg-foreground/5 hover:text-foreground",
                 )}
-              />
-              {!collapsed && <span className="z-10">{item.label}</span>}
-            </Link>
+              >
+                <Icon
+                  aria-hidden
+                  className={cn("size-5 shrink-0 p-px", isActive && "text-primary")}
+                  strokeWidth={isActive ? 2 : 1.8}
+                />
+                {!collapsed && <span>{item.label}</span>}
+              </Link>
+            </SidebarTooltip>
           );
         })}
       </nav>
-      <div
-        className={cn(
-          "flex shrink-0 items-center gap-1 border-t border-border/50 p-2",
-          collapsed && "flex-col",
-        )}
-      >
-        {collapsed && <GitHubLink collapsed />}
-        <div className={collapsed ? "w-full" : "min-w-0 flex-1"}>
-          {profile ? (
-            <ProfileMenu profile={profile} collapsed={collapsed} appVersion={appVersion} />
-          ) : (
-            <div className="h-12" />
-          )}
-        </div>
-        {!collapsed && (
-          <>
-            <span aria-hidden className="h-5 w-px bg-border" />
-            <GitHubLink collapsed={false} />
-          </>
+      <div className="shrink-0 border-t border-border/50 p-2">
+        {profile ? (
+          <ProfileMenu profile={profile} collapsed={collapsed} appVersion={appVersion} />
+        ) : (
+          <div className="h-12" />
         )}
       </div>
     </aside>

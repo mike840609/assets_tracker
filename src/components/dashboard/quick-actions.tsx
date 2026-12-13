@@ -2,7 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Plus, Wallet, ArrowLeftRight, ChartCandlestick, Pencil, Landmark } from "lucide-react";
+import { SidebarTooltip } from "@/components/layout/sidebar-tooltip";
+import { cn } from "@/lib/utils";
+import {
+  ChevronRight,
+  Plus,
+  Wallet,
+  ArrowLeftRight,
+  ChartCandlestick,
+  Pencil,
+  Landmark,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -73,17 +83,26 @@ export function QuickActions({
   });
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("title")}
-        title={sidebarCollapsed ? t("title") : undefined}
-        className={
-          "flex w-full h-10 items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-sm font-medium " +
-          (sidebarCollapsed ? "justify-center" : "gap-3 px-3")
-        }
-      >
-        <Plus aria-hidden className="size-5 shrink-0" />
-        {!sidebarCollapsed && t("title")}
-      </DropdownMenuTrigger>
+      <SidebarTooltip label={sidebarCollapsed ? t("title") : undefined}>
+        <DropdownMenuTrigger
+          aria-label={t("title")}
+          className={cn(
+            "flex h-10 w-full items-center rounded-md text-sm font-medium text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-sidebar-accent",
+            sidebarCollapsed ? "justify-center" : "gap-3 px-3",
+          )}
+        >
+          <Plus
+            aria-hidden
+            className="size-5 shrink-0 rounded-full bg-primary/10 p-0.5 text-primary"
+          />
+          {!sidebarCollapsed && (
+            <>
+              {t("title")}
+              <ChevronRight aria-hidden className="ml-auto size-4 text-muted-foreground" />
+            </>
+          )}
+        </DropdownMenuTrigger>
+      </SidebarTooltip>
       <DropdownMenuContent side="right" align="start" className="min-w-44">
         {actionItems}
         {!!accounts.length && <DropdownMenuSeparator />}
