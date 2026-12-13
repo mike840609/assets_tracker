@@ -84,7 +84,12 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   await profile.click();
   const menu = page.getByRole("menu");
   const item = (name: RegExp) => page.getByRole("menuitem", { name });
-  await expect(item(/What's New/)).toHaveAttribute("href", "/changelog");
+  const separators = menu.getByRole("separator");
+  await expect(separators).toHaveCount(3);
+  await expect(menu.locator('[role="separator"] + [role="menuitem"]').nth(1)).toHaveText(
+    "Settings",
+  );
+  await expect(item(/Changelog/)).toHaveAttribute("href", "/changelog");
   await expect(item(/Sign Out/)).toBeVisible();
   await item(/Hide values/).click();
   await profile.click();
@@ -111,7 +116,7 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
     "aria-checked",
     "true",
   );
-  await item(/Shortcuts/).click();
+  await item(/Keyboard shortcuts/).click();
   await expect(page.getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");
   await profile.click();

@@ -110,7 +110,7 @@ export function ProfileMenu({
             </p>
           )}
         </div>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem onClick={togglePrivacyMode}>
           {privacyMode ? <EyeOff /> : <Eye />}
           {t(privacyMode ? "common.showValues" : "common.hideValues")}
@@ -122,7 +122,7 @@ export function ProfileMenu({
           aria-label={t("common.theme.label")}
           value={theme}
           onValueChange={setTheme}
-          className="my-1 grid grid-cols-3 gap-1 rounded-lg bg-muted/70 p-1"
+          className="mt-1 grid grid-cols-3 gap-1 rounded-lg bg-muted/70 p-1"
         >
           {themes.map(([value, Icon]) => (
             <DropdownMenuRadioItem
@@ -136,24 +136,24 @@ export function ProfileMenu({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem render={<Link href="/settings" />}>
           <Settings />
           {t("nav.settings")}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => window.dispatchEvent(new CustomEvent("command-palette:open"))}
         >
           <Keyboard />
-          {t("commandPalette.groupShortcuts")}
+          {t("nav.keyboardShortcuts")}
           <DropdownMenuShortcut>?</DropdownMenuShortcut>
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/changelog" prefetch={false} />}>
           <History />
-          {t("nav.changelog")}
+          {t("nav.profileChangelog")}
           <DropdownMenuShortcut>v{appVersion}</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem
           onClick={() => (isDemo ? exitPublicDemoAction() : signOut({ callbackUrl: "/login" }))}
         >

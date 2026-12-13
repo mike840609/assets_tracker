@@ -6,6 +6,8 @@
   },
   "nav": {
     "profileMenu": "Profile menu",
+    "keyboardShortcuts": "Keyboard shortcuts",
+    "profileChangelog": "Changelog",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "dashboard": "Dashboard",
