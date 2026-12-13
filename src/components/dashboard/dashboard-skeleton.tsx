@@ -19,9 +19,31 @@ function ChartCardSkeleton() {
 export function NetWorthSkeleton() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+      <Card className="col-span-2 gap-0 rounded-2xl p-4 sm:p-6 md:hidden">
+        <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+          <div>
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="mt-2.5 h-8 w-32 max-w-full" />
+            <Skeleton className="mt-3 h-6 w-28 max-w-full rounded-full" />
+            <Skeleton className="mt-1.5 h-4 w-20" />
+          </div>
+          <div className="grid grid-rows-2 divide-y border-l pl-3">
+            {[0, 1].map((i) => (
+              <div key={i} className="flex flex-col items-end justify-center gap-1">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-5 w-20 max-w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-2 flex h-11 flex-col justify-center gap-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-1.5 w-full rounded-full" />
+        </div>
+      </Card>
       {/* Primary: Net Worth — spans half the row, mirroring NetWorthCard's
           col-span-2 in a 4-col grid. */}
-      <Card className="col-span-2 max-md:py-0 rounded-2xl">
+      <Card className="hidden md:flex col-span-2 rounded-2xl">
         <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
           <div className="flex items-center gap-2.5 mb-1.5">
             <Skeleton className="h-8 w-8 rounded-full shrink-0" />
@@ -30,15 +52,11 @@ export function NetWorthSkeleton() {
           <Skeleton className="h-8 sm:h-9 lg:h-10 w-40 max-w-full mt-1" />
           <Skeleton className="h-6 w-28 rounded-full mt-3" />
           <Skeleton className="h-4 w-20 mt-1.5" />
-          <div className="mt-2 flex h-11 flex-col justify-center gap-2 md:hidden">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-1.5 w-full rounded-full" />
-          </div>
         </CardContent>
       </Card>
       {/* Secondary: Assets + Liabilities */}
       {[0, 1].map((i) => (
-        <Card key={i} className="col-span-1 rounded-2xl">
+        <Card key={i} className="hidden md:flex col-span-1 rounded-2xl">
           <CardContent className="h-full p-4 sm:p-6 flex flex-col justify-center">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
               <Skeleton className="h-3.5 w-3.5 sm:h-4 sm:w-4 rounded-sm shrink-0" />

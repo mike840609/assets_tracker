@@ -21,16 +21,20 @@ const HIDDEN = "***";
  */
 function FitCurrency({
   amount,
+  displayAmount = amount,
+  prefix = "",
   currency,
   privacy,
   className,
 }: {
   amount: number;
+  displayAmount?: number;
+  prefix?: string;
   currency: string;
   privacy: boolean;
   className?: string;
 }) {
-  const full = formatCurrency(amount, currency);
+  const full = prefix + formatCurrency(amount, currency);
   const containerRef = useRef<HTMLParagraphElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
@@ -49,7 +53,7 @@ function FitCurrency({
 
   return (
     <p ref={containerRef} className={className} title={privacy ? undefined : full}>
-      {privacy ? HIDDEN : fits ? full : formatCurrency(amount, currency, true)}
+      {privacy ? HIDDEN : prefix + formatCurrency(displayAmount, currency, !fits)}
       {!privacy && (
         <span
           ref={measureRef}
@@ -108,28 +112,37 @@ export function NetWorthCard({
   const hasChange = delta !== null && pct !== null;
   const assetCount = summary.accounts.filter((a) => a.type === "ASSET").length;
   const liabilityCount = summary.accounts.filter((a) => a.type === "LIABILITY").length;
-  const secondaryValue = (amount: number) =>
-    privacyMode
-      ? HIDDEN
-      : secondaryRate === undefined
-        ? `— ${secondaryCurrency}`
-        : formatCurrency(amount * secondaryRate, secondaryCurrency!);
+  const secondaryValue = (amount: number, className = "") => {
+    if (!secondaryCurrency) return null;
+    const styles = `relative truncate text-xs text-muted-foreground tabular-nums ${className}`;
+    return secondaryRate === undefined ? (
+      <p className={styles}>{privacyMode ? HIDDEN : `— ${secondaryCurrency}`}</p>
+    ) : (
+      <FitCurrency
+        amount={amount * secondaryRate}
+        currency={secondaryCurrency}
+        privacy={privacyMode}
+        className={styles}
+      />
+    );
+  };
+  const padding = isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6";
 
   return (
     <div
       data-testid="net-worth-card"
-      className={`grid grid-cols-2 lg:grid-cols-4 ${isCompact ? "gap-2 sm:gap-3" : "gap-3 sm:gap-6"} animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both`}
+      className={`grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-3 max-md:relative max-md:overflow-hidden max-md:rounded-2xl max-md:border max-md:border-border/50 max-md:bg-card max-md:shadow-sm md:grid-cols-2 md:p-0 lg:grid-cols-4 ${padding} ${isCompact ? "md:gap-3" : "md:gap-6"} animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both`}
     >
       {/* Primary Hero Metric: Net Worth — spans half the row on desktop so it
           leads the hierarchy by footprint, not just styling */}
-      <Card className="col-span-2 max-md:py-0 glass card-gradient rounded-2xl overflow-hidden shadow-sm relative min-w-0">
+      <Card className="max-md:contents max-md:after:hidden md:col-span-2 glass card-gradient rounded-2xl overflow-hidden shadow-sm relative min-w-0">
         <div className={privacyMode ? "hero-mesh-neutral" : meshClass} />
         <div className="net-worth-card-accent hidden md:block absolute inset-x-0 bottom-0 h-1 opacity-100 transition-opacity" />
         <CardContent
-          className={`${isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6"} h-full flex flex-col justify-center min-w-0 relative z-10`}
+          className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0 relative z-10`}
         >
-          <div className="flex items-center gap-2.5 mb-1.5 whitespace-nowrap overflow-hidden">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+          <div className="flex items-center gap-2.5 max-md:gap-1.5 mb-1.5 whitespace-nowrap overflow-hidden">
+            <div className="h-8 w-8 max-md:hidden rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
               <Layers className="h-4 w-4" />
             </div>
             <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
@@ -139,18 +152,14 @@ export function NetWorthCard({
               {baseCurrency}
             </span>
           </div>
-          <p
-            className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mt-1 whitespace-nowrap tabular-nums truncate"
-            style={{ letterSpacing: "-0.02em" }}
-            title={privacyMode ? undefined : formatCurrency(netWorth, baseCurrency)}
-          >
-            {privacyMode ? HIDDEN : formatCurrency(animatedNetWorth, baseCurrency)}
-          </p>
-          {secondaryCurrency && (
-            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-              {secondaryValue(netWorth)}
-            </p>
-          )}
+          <FitCurrency
+            amount={netWorth}
+            displayAmount={animatedNetWorth}
+            currency={baseCurrency}
+            privacy={privacyMode}
+            className="relative text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"
+          />
+          {secondaryValue(netWorth, "mt-1")}
           {hasChange && privacyMode && (
             <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
               <span className="rounded-full bg-muted px-2.5 py-1">{HIDDEN}</span>
@@ -159,19 +168,22 @@ export function NetWorthCard({
           )}
           {hasChange && !privacyMode && (
             <div className="mt-3">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-md:gap-1">
                 <div
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 max-md:px-1.5 max-md:gap-1 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
                 >
                   {isPositive ? (
-                    <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                    <TrendingUp className="h-3.5 w-3.5 max-[360px]:hidden shrink-0" />
                   ) : (
-                    <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                    <TrendingDown className="h-3.5 w-3.5 max-[360px]:hidden shrink-0" />
                   )}
-                  <span className="truncate">
-                    {deltaSign}
-                    {formatCurrency(delta, baseCurrency)}
-                  </span>
+                  <FitCurrency
+                    amount={delta}
+                    currency={baseCurrency}
+                    prefix={deltaSign}
+                    privacy={privacyMode}
+                    className="relative truncate"
+                  />
                 </div>
                 <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
                   {deltaSign}
@@ -185,73 +197,61 @@ export function NetWorthCard({
               {t("sinceSnapshot", { date: snapshotLabel })}
             </p>
           )}
-          <MobileComposition
-            assets={totalAssets}
-            liabilities={totalLiabilities}
-            privacy={privacyMode}
-          />
         </CardContent>
       </Card>
 
-      {/* Secondary Metrics: Assets — quiet wash so the hero leads */}
-      <Card className="col-span-1 rounded-2xl bg-muted/30 min-w-0">
-        <CardContent
-          className={`${isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6"} h-full flex flex-col justify-center min-w-0`}
-        >
-          <div className="flex items-center gap-1.5 sm:gap-2 mb-1 whitespace-nowrap overflow-hidden">
-            <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--gain-ink)] shrink-0" />
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
-              {t("totalAssets")}
-            </p>
-          </div>
-          <FitCurrency
-            amount={totalAssets}
-            currency={baseCurrency}
-            privacy={privacyMode}
-            className="relative text-lg sm:text-2xl font-semibold text-[var(--gain-ink)] mt-1 whitespace-nowrap tabular-nums truncate"
-          />
-          {secondaryCurrency && (
-            <p className="truncate text-xs text-muted-foreground tabular-nums">
-              {secondaryValue(totalAssets)}
-            </p>
-          )}
-          {!isCompact && (
-            <p className="mt-2 truncate text-[11px] text-muted-foreground">
-              {t("accountCount", { count: assetCount })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Secondary Metrics: Liabilities — quiet wash so the hero leads */}
-      <Card className="col-span-1 rounded-2xl bg-muted/30 min-w-0">
-        <CardContent
-          className={`${isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6"} h-full flex flex-col justify-center min-w-0`}
-        >
-          <div className="flex items-center gap-1.5 sm:gap-2 mb-1 whitespace-nowrap overflow-hidden">
-            <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--loss-ink)] shrink-0" />
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
-              {t("totalLiabilities")}
-            </p>
-          </div>
-          <FitCurrency
-            amount={totalLiabilities}
-            currency={baseCurrency}
-            privacy={privacyMode}
-            className="relative text-lg sm:text-2xl font-semibold text-[var(--loss-ink)] mt-1 whitespace-nowrap tabular-nums truncate"
-          />
-          {secondaryCurrency && (
-            <p className="truncate text-xs text-muted-foreground tabular-nums">
-              {secondaryValue(totalLiabilities)}
-            </p>
-          )}
-          {!isCompact && (
-            <p className="mt-2 truncate text-[11px] text-muted-foreground">
-              {t("accountCount", { count: liabilityCount })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      {/* On mobile the totals share a divided right column. At md they
+          participate directly in the original three-card grid. */}
+      <div className="relative grid min-w-0 grid-rows-2 border-l border-foreground/15 pl-3 text-right md:contents md:text-left">
+        {[
+          {
+            label: t("totalAssets"),
+            amount: totalAssets,
+            count: assetCount,
+            Icon: Wallet,
+            color: "text-[var(--gain-ink)]",
+            mobileLayout: "max-md:pb-2",
+          },
+          {
+            label: t("totalLiabilities"),
+            amount: totalLiabilities,
+            count: liabilityCount,
+            Icon: TrendingDown,
+            color: "text-[var(--loss-ink)]",
+            mobileLayout: "max-md:border-t max-md:border-foreground/15 max-md:pt-2",
+          },
+        ].map(({ label, amount, count, Icon, color, mobileLayout }) => (
+          <Card key={label} className="min-w-0 rounded-2xl bg-muted/30 max-md:contents">
+            <CardContent
+              className={`${padding} max-md:p-0 ${mobileLayout} h-full flex flex-col justify-center min-w-0`}
+            >
+              <div className="flex items-center max-md:justify-end gap-2 md:mb-1 whitespace-nowrap overflow-hidden">
+                <Icon className={`hidden md:block h-4 w-4 shrink-0 ${color}`} />
+                <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
+                  {label}
+                </p>
+              </div>
+              <FitCurrency
+                amount={amount}
+                currency={baseCurrency}
+                privacy={privacyMode}
+                className={`relative text-base md:text-2xl font-semibold ${color} md:mt-1 whitespace-nowrap tabular-nums truncate`}
+              />
+              {secondaryValue(amount)}
+              {!isCompact && (
+                <p className="hidden md:block mt-2 truncate text-[11px] text-muted-foreground">
+                  {t("accountCount", { count })}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      <MobileComposition
+        assets={totalAssets}
+        liabilities={totalLiabilities}
+        privacy={privacyMode}
+      />
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function MobileComposition({ assets, liabilities, privacy }: Props) {
         : debtRatio.toLocaleString(locale, { style: "percent", maximumFractionDigits: 2 });
 
   return (
-    <details className="group mt-2 text-xs tabular-nums md:hidden">
+    <details className="group relative col-span-2 mt-2 text-xs tabular-nums md:hidden">
       <summary className="flex min-h-11 cursor-pointer list-none flex-col justify-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         <span className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 font-medium">
           <span className="text-[var(--gain-ink)]">

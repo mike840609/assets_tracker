@@ -202,12 +202,19 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     ).toBeVisible({ timeout: 15_000 });
 
     await expect(netWorthCard).not.toContainText("***");
-    const cards = netWorthCard.locator(":scope > [data-slot=card]");
+    const cards = netWorthCard.locator("[data-slot=card-content]");
     const heights = () => cards.evaluateAll((nodes) => nodes.map((node) => node.clientHeight));
     const visibleHeights = await heights();
     expect(visibleHeights).toHaveLength(3);
+    const [net, assets, debts] = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
     const composition = netWorthCard.locator("details");
     if (isMobile) {
+      expect(assets.left).toBeGreaterThan(net.right);
+      expect(debts.left).toBe(assets.left);
+      expect(debts.top).toBeCloseTo(assets.bottom);
+      await expect(cards.nth(2)).toHaveCSS("border-top-width", "1px");
       const toggle = composition.locator("summary");
       await expect(toggle).toBeVisible();
       await toggle.tap();
@@ -215,6 +222,8 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
       await toggle.tap();
       await page.locator("header").getByRole("button", { name: "Hide values" }).tap();
     } else {
+      expect(debts.left).toBeGreaterThan(assets.right);
+      await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
       await expect(composition).toBeHidden();
       await page.keyboard.press("Control+;");
     }
