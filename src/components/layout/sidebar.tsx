@@ -392,20 +392,21 @@ export function MobileNav() {
     }
   }, [indicator, animate]);
 
-  // 49px = 44px touch target + 2 × 1.5px padding + 2 × 1px border, the iOS
-  // tab-bar height.
+  // Proportions measured from Facebook's iOS tab bar: 49px tall (2 × 1px border +
+  // 47px tap row), 12px side gutters, 22px above the screen bottom on a notched
+  // iPhone (--mobile-dock-offset), and a 37px active pill inset within its cell.
   return (
     <nav
       className={cn(
-        "md:hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 w-[calc(100%-2rem)] max-w-sm flex items-stretch gap-1 p-[1.5px] rounded-full border border-border/60 bg-background/95 dark:bg-card/95 shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.15),0_4px_12px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-6px_28px_-4px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] transition-transform motion-normal will-change-transform",
-        hidden && "translate-y-[calc(100%+1.75rem+env(safe-area-inset-bottom))]",
+        "md:hidden fixed left-1/2 -translate-x-1/2 bottom-[var(--mobile-dock-offset)] z-50 h-[49px] w-[calc(100%-1.5rem)] max-w-md flex items-stretch px-1 rounded-full border border-border/60 bg-background dark:bg-card shadow-[0_-4px_24px_-4px_rgba(0,0,0,0.15),0_4px_12px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-6px_28px_-4px_rgba(0,0,0,0.5),0_4px_12px_-4px_rgba(0,0,0,0.3)] transition-transform motion-normal will-change-transform",
+        hidden && "translate-y-[calc(100%+var(--mobile-dock-offset)+1rem)]",
       )}
     >
-      {/* Sliding active-tab pill — sits behind the buttons. */}
+      {/* Sliding active-tab pill — sits behind the buttons, inset within the cell. */}
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute left-0 top-0 rounded-full bg-primary/25",
+          "pointer-events-none absolute left-0 top-0",
           animate &&
             "transition-[transform,opacity] duration-[280ms] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
         )}
@@ -419,7 +420,9 @@ export function MobileNav() {
               }
             : { opacity: 0 }
         }
-      />
+      >
+        <span className="absolute inset-x-1.5 inset-y-[5px] rounded-full bg-primary/25" />
+      </span>
       {navItems.map((item, i) => {
         const isActive = resolveActive(item.href);
         const Icon = item.icon;

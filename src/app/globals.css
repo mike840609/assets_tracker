@@ -67,6 +67,9 @@
 }
 
 :root {
+  /* Mobile dock's gap to the screen bottom. It sinks 12px into the home-indicator
+     safe area (34px → 22px, Facebook's measured gap) and keeps 12px without one. */
+  --mobile-dock-offset: max(0.75rem, calc(env(safe-area-inset-bottom) - 0.75rem));
   --background: oklch(0.99 0.003 260);
   --foreground: oklch(0.15 0.02 260);
   --card: oklch(1 0 0);
