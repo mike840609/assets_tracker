@@ -80,17 +80,17 @@ afterEach(() => {
 });
 
 describe("desktop navigation shortcuts", () => {
-  it("navigates plain 7 to Calendar", () => {
+  it("navigates plain 7 to History", () => {
     press(createKeyEvent("7"));
 
-    expect(harness.push).toHaveBeenCalledWith("/calendar");
+    expect(harness.push).toHaveBeenCalledWith("/history");
   });
 
-  it("navigates plain g c to Calendar", () => {
+  it("navigates plain g h to History", () => {
     press(createKeyEvent("g"));
-    press(createKeyEvent("c"));
+    press(createKeyEvent("h"));
 
-    expect(harness.push).toHaveBeenCalledWith("/calendar");
+    expect(harness.push).toHaveBeenCalledWith("/history");
   });
 
   it.each(["metaKey", "ctrlKey"] as const)("preserves native %s+9 behavior", (modifier) => {

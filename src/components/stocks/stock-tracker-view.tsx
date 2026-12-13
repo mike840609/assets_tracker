@@ -1,5 +1,6 @@
 "use client";
 
+import { UpcomingEvents } from "./upcoming-events";
 import { startTransition, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -914,6 +915,15 @@ export function StockTrackerView({ stocks }: { stocks: SerializedTrackedStock[] 
           </div>
         )}
       </div>
+
+      {!manageMode && (
+        <UpcomingEvents
+          key={stocks
+            .map((stock) => stock.symbol)
+            .sort()
+            .join(",")}
+        />
+      )}
 
       {stocks.length === 0 ? (
         <StocksOnboarding

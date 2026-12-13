@@ -220,19 +220,6 @@ test("public Demo journey", async ({ browser, page }, testInfo) => {
       },
     }),
   );
-  const calendar = await responseData<{ id: string }>(
-    await page.request.post("/api/calendar-entries", {
-      data: {
-        title: `E2E Demo Calendar ${suffix}`,
-        eventDate: "2026-08-01",
-        startTimeMinutes: null,
-        timeZone: null,
-        category: "REMINDER",
-        description: null,
-        sourceUrl: null,
-      },
-    }),
-  );
 
   await page.reload();
   const persistedAccounts = await responseData<Account[]>(await page.request.get("/api/accounts"));
@@ -253,13 +240,6 @@ test("public Demo journey", async ({ browser, page }, testInfo) => {
     (await responseData<Array<{ id: string }>>(await page.request.get("/api/stocks"))).some(
       ({ id }) => id === stock.id,
     ),
-  ).toBe(true);
-  expect(
-    (
-      await responseData<Array<{ id: string }>>(
-        await page.request.get("/api/calendar-entries?from=2026-08-01&to=2026-08-01"),
-      )
-    ).some(({ id }) => id === calendar.id),
   ).toBe(true);
 
   const secondContext = await browser.newContext({

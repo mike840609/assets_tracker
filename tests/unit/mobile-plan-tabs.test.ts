@@ -38,7 +38,7 @@ describe("mobile Plan tabs", () => {
     ["watchlist", "watchlist"],
     ["goals", "goals"],
     ["projections", "projections"],
-    ["calendar", "calendar"],
+    ["calendar", "watchlist"],
     [undefined, "watchlist"],
     ["not-a-tab", "watchlist"],
   ] as const)("parses %s as %s", (value, expected) => {
@@ -46,7 +46,7 @@ describe("mobile Plan tabs", () => {
   });
 
   it.each([
-    [true, "calendar", "", "calendar"],
+    [true, "calendar", "", "watchlist"],
     [true, "goals", "#projections", "goals"],
     [true, "not-a-tab", "#calendar", "watchlist"],
     [true, undefined, "#projections", "projections"],
@@ -61,11 +61,11 @@ describe("mobile Plan tabs", () => {
 
   it.each([
     ["watchlist", "ArrowRight", "goals"],
-    ["calendar", "ArrowRight", "watchlist"],
-    ["watchlist", "ArrowLeft", "calendar"],
+    ["projections", "ArrowRight", "watchlist"],
+    ["watchlist", "ArrowLeft", "projections"],
     ["goals", "ArrowLeft", "watchlist"],
     ["projections", "Home", "watchlist"],
-    ["goals", "End", "calendar"],
+    ["goals", "End", "projections"],
   ] as const)("handles %s + %s by focusing and activating %s", (current, key, expected) => {
     expect(pressNavigationKey(current, key)).toEqual({
       handled: true,
@@ -105,15 +105,10 @@ describe("mobile Plan tabs", () => {
         tabId: "mobile-plan-tab-projections",
         panelId: "mobile-plan-panel-projections",
       },
-      {
-        tab: "calendar",
-        tabId: "mobile-plan-tab-calendar",
-        panelId: "mobile-plan-panel-calendar",
-      },
     ]);
   });
 
-  it.each(["watchlist", "projections", "calendar"] as const)(
+  it.each(["watchlist", "projections"] as const)(
     "renders only the active mobile panel: %s",
     (activeTab) => {
       const rendered: MobilePlanTab[] = [];
@@ -125,10 +120,6 @@ describe("mobile Plan tabs", () => {
         projections: () => {
           rendered.push("projections");
           return "projections";
-        },
-        calendar: () => {
-          rendered.push("calendar");
-          return "calendar";
         },
       });
 
@@ -148,10 +139,6 @@ describe("mobile Plan tabs", () => {
         rendered.push("projections");
         return "projections";
       },
-      calendar: () => {
-        rendered.push("calendar");
-        return "calendar";
-      },
     });
 
     expect(rendered).toEqual([]);
@@ -168,10 +155,6 @@ describe("mobile Plan tabs", () => {
       projections: () => {
         rendered.push("projections");
         return "projections";
-      },
-      calendar: () => {
-        rendered.push("calendar");
-        return "calendar";
       },
     });
 
@@ -231,18 +214,16 @@ describe("mobile Plan tabs", () => {
     expect(source).toContain("whitespace-nowrap");
     expect(source).toContain("scrollIntoView");
     expect(source).not.toContain("flex-1 truncate whitespace-nowrap");
-    expect([
-      english.nav.stocks,
-      english.nav.goals,
-      english.nav.projections,
-      english.nav.calendar,
-    ]).toEqual(["Watchlist", "Goals", "Projections", "Calendar"]);
+    expect([english.nav.stocks, english.nav.goals, english.nav.projections]).toEqual([
+      "Watchlist",
+      "Goals",
+      "Projections",
+    ]);
     expect([
       traditionalChinese.nav.stocks,
       traditionalChinese.nav.goals,
       traditionalChinese.nav.projections,
-      traditionalChinese.nav.calendar,
-    ]).toEqual(["自選股", "目標", "財務預測", "行事曆"]);
+    ]).toEqual(["自選股", "目標", "財務預測"]);
   });
 });
 
@@ -250,12 +231,12 @@ describe("reconcilePendingTab", () => {
   const click = addPendingClick;
 
   it("drops the pending tab once the URL shows it", () => {
-    const pending = click(null, "calendar");
-    expect(reconcilePendingTab(pending, "watchlist", "calendar")).toBeNull();
+    const pending = click(null, "goals");
+    expect(reconcilePendingTab(pending, "watchlist", "goals")).toBeNull();
   });
 
   it("keeps the pending tab while nothing has landed", () => {
-    const pending = click(null, "calendar");
+    const pending = click(null, "goals");
     expect(reconcilePendingTab(pending, "watchlist", "watchlist")).toBe(pending);
   });
 
@@ -268,7 +249,7 @@ describe("reconcilePendingTab", () => {
   });
 
   it("drops the pending tab on a navigation it did not request (Back/Forward, links)", () => {
-    const pending = click(null, "calendar");
+    const pending = click(null, "goals");
     expect(reconcilePendingTab(pending, "watchlist", "projections")).toBeNull();
   });
 
@@ -282,8 +263,8 @@ describe("reconcilePendingTab", () => {
     let pending = click(click(null, "goals"), "projections");
     pending = reconcilePendingTab(pending, "watchlist", "goals");
     // Before projections lands, a link moves the URL elsewhere: drop the click.
-    expect(reconcilePendingTab(pending, "goals", "calendar")).toBeNull();
+    expect(reconcilePendingTab(pending, "goals", "watchlist")).toBeNull();
     // And the landed goals click can't be "consumed" a second time.
-    expect(reconcilePendingTab(pending, "calendar", "goals")).toBeNull();
+    expect(reconcilePendingTab(pending, "watchlist", "goals")).toBeNull();
   });
 });

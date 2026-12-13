@@ -6,25 +6,17 @@ import { computeGoalsWithProgress } from "@/lib/services/goal-service";
 import { fetchUserAccountsWithHoldings } from "@/lib/services/net-worth-service";
 import { getProjectionData } from "@/lib/services/projection-service";
 import { getCachedTrackedStocks } from "@/lib/services/stock-watch-service";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { headers } from "next/headers";
 import { pickMessages } from "@/lib/i18n-utils";
 import { LargeTitleHeading } from "@/components/layout/large-title-heading";
 import { GoalsView } from "@/components/goals/goals-view";
-import { taiwanCalendarDay } from "@/lib/app-day";
-import {
-  formatDateOnly,
-  getVisibleCalendarRange,
-  normalizeCalendarUrlState,
-  parseDateOnly,
-} from "@/lib/calendar-date";
-import { getCalendarEntriesInRange } from "@/lib/services/calendar-entry-service";
 import { isMobileUserAgent } from "@/lib/mobile-hub-route";
 import { parseMobilePlanTab, type MobilePlanTab } from "@/components/goals/mobile-plan-tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { GoalWithProgress, SerializedAccount, SerializedCalendarEntry } from "@/lib/types";
+import type { GoalWithProgress, SerializedAccount } from "@/lib/types";
 import type { ProjectionData } from "@/lib/services/projection-service";
 import type { SerializedTrackedStock } from "@/lib/services/stock-watch-service";
 
@@ -38,11 +30,10 @@ const CLIENT_NAMESPACES = [
   "freshness",
   "toast",
   "categories",
-  "calendar",
 ];
 
 type GoalsPageProps = {
-  searchParams: Promise<{ month?: string; date?: string; tab?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 };
 
 function PanelSkeleton() {
@@ -64,16 +55,11 @@ type GoalsViewEagerProps = {
   goalsWithProgress?: GoalWithProgress[];
   baseCurrency: string;
   accounts?: SerializedAccount[];
-  calendarMonth: string;
-  calendarSelectedDate: string;
-  calendarToday: string;
-  locale: string;
 };
 
 type GoalsPanelData = {
   projectionData?: ProjectionData;
   stocks?: SerializedTrackedStock[];
-  calendarEntries?: SerializedCalendarEntry[];
 };
 
 function getGoalsPanelData({
@@ -81,13 +67,11 @@ function getGoalsPanelData({
   isMobile,
   activeTab,
   baseCurrency,
-  calendarMonth,
 }: {
   userId: string;
   isMobile: boolean;
   activeTab: MobilePlanTab;
   baseCurrency: string;
-  calendarMonth: string;
 }): Promise<GoalsPanelData> {
   if (isMobile && activeTab === "goals") return Promise.resolve({});
   if (isMobile && activeTab === "watchlist") {
@@ -97,27 +81,12 @@ function getGoalsPanelData({
     return getProjectionData(userId, baseCurrency).then((projectionData) => ({ projectionData }));
   }
 
-  const { from, to } = getVisibleCalendarRange(calendarMonth);
-  const fromDate = parseDateOnly(from);
-  const toDate = parseDateOnly(to);
-  if (!fromDate || !toDate) {
-    throw new Error(`Invalid visible calendar range: ${from}..${to}`);
-  }
-
-  if (isMobile) {
-    return getCalendarEntriesInRange(userId, fromDate, toDate).then((calendarEntries) => ({
-      calendarEntries,
-    }));
-  }
-
   return Promise.all([
     getProjectionData(userId, baseCurrency),
     getCachedTrackedStocks(userId),
-    getCalendarEntriesInRange(userId, fromDate, toDate),
-  ]).then(([projectionData, stocks, calendarEntries]) => ({
+  ]).then(([projectionData, stocks]) => ({
     projectionData,
     stocks,
-    calendarEntries,
   }));
 }
 
@@ -138,20 +107,15 @@ async function GoalsDeferredData({
       requestedTab={requestedTab}
       projectionData={panelData.projectionData}
       stocks={panelData.stocks}
-      calendarEntries={panelData.calendarEntries}
     />
   );
 }
 
-export async function GoalsContent({ searchParams }: GoalsPageProps) {
+export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   const session = await getSession();
   if (!session?.user?.id) return null;
   const userId = session.user.id;
-  const [{ tab, ...calendarSearchParams }, requestHeaders] = await Promise.all([
-    searchParams,
-    headers(),
-  ]);
-  const { month, date } = normalizeCalendarUrlState(calendarSearchParams);
+  const [{ tab }, requestHeaders] = await Promise.all([searchParams, headers()]);
   const isMobile = isMobileUserAgent(requestHeaders.get("user-agent"));
   const requestedTab = isMobile && tab !== undefined ? parseMobilePlanTab(tab) : undefined;
   const activeTab = requestedTab ?? (isMobile ? "watchlist" : "goals");
@@ -173,23 +137,21 @@ export async function GoalsContent({ searchParams }: GoalsPageProps) {
       isMobile,
       activeTab,
       baseCurrency: settings.baseCurrency,
-      calendarMonth: month,
     }),
   );
-  const [t, navT, messages, locale, settings, goalsData] = await Promise.all([
+  const [t, navT, messages, settings, goalsData] = await Promise.all([
     getTranslations("goals"),
     getTranslations("nav"),
     getMessages(),
-    getLocale(),
     settingsP,
     goalsDataP,
   ]);
 
   const accounts = goalsData?.rawAccounts.map(({ holdings: _h, ...rest }) => rest);
-  const calendarToday = formatDateOnly(taiwanCalendarDay(new Date()));
 
   return (
     <NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES)}>
+      <DocumentTitle navKey="goals" />
       <div className="space-y-4 md:space-y-8 animate-in fade-in duration-200">
         <LargeTitleHeading>
           <span className="md:hidden">{navT("plan")}</span>
@@ -202,24 +164,11 @@ export async function GoalsContent({ searchParams }: GoalsPageProps) {
               goalsWithProgress: goalsData?.goalsWithProgress,
               baseCurrency: settings.baseCurrency,
               accounts,
-              calendarMonth: month,
-              calendarSelectedDate: date,
-              calendarToday,
-              locale,
             }}
             panelDataP={panelDataP}
           />
         </Suspense>
       </div>
     </NextIntlClientProvider>
-  );
-}
-
-export default function GoalsPage({ searchParams }: GoalsPageProps) {
-  return (
-    <>
-      <DocumentTitle navKey="goals" />
-      <GoalsContent searchParams={searchParams} />
-    </>
   );
 }

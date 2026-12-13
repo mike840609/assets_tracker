@@ -6,7 +6,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getMobileHubClientRedirectUrl } from "@/lib/mobile-hub-route";
 
 /**
- * Standalone /stocks, /projections, and /calendar are desktop surfaces (sidebar entries).
+ * Standalone /stocks and /projections are desktop surfaces (sidebar entries).
  * On mobile those views live inside the "Plan" hub at /goals, so any mobile arrival at
  * a standalone route (in-app link, command palette, bookmark) is bounced into the hub
  * to keep one consistent mobile home.

@@ -1,3 +1,4 @@
+import { UpcomingEvents } from "@/components/stocks/upcoming-events";
 import { Suspense, cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -416,6 +417,7 @@ export async function DashboardContent({ userId, title }: { userId: string; titl
       <>
         {heading}
         <DashboardOnboarding />
+        <UpcomingEvents dashboard />
       </>
     );
   }
@@ -457,6 +459,8 @@ export async function DashboardContent({ userId, title }: { userId: string; titl
           </Suspense>
         </div>
       </div>
+
+      <UpcomingEvents dashboard />
 
       {/* Tier 3 — "what it's made of": a content-sized 8/4 overview row followed
           by a full-width concentration summary. Source order stays allocation →
