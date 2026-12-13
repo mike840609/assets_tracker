@@ -8,7 +8,6 @@ import {
   CalendarDays,
   ChartCandlestick,
   PanelLeft,
-  ChevronRight,
   History,
   LayoutDashboard,
   Search,
@@ -190,12 +189,6 @@ export function Sidebar({
               <AppIcon
                 gradientId="sidebar-icon-g"
                 className="absolute size-8 transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none"
-              />
-            )}
-            {collapsed && (
-              <ChevronRight
-                aria-hidden
-                className="absolute -right-3 size-3.5 group-hover:opacity-0 group-focus-visible:opacity-0"
               />
             )}
             <PanelLeft
