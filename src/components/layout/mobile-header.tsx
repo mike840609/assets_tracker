@@ -1,6 +1,9 @@
 "use client";
 
-import { ChevronLeft, Eye, EyeOff, Settings } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff, Search, Settings } from "lucide-react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import type { SearchAccount } from "@/components/dashboard/quick-accounts";
 import { ThemeToggle } from "./theme-toggle";
 import { usePrivacyMode } from "./privacy-mode-context";
 import { useTranslations } from "next-intl";
@@ -11,6 +14,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { hapticTick } from "@/lib/haptics";
 import { AppIcon } from "./app-icon";
+
+const MobileCommandPalette = dynamic(() => import("./mobile-command-palette"), { ssr: false });
 
 function getPageTitle(pathname: string, nav: (k: string) => string): string {
   if (pathname === "/") return nav("dashboard");
@@ -24,7 +29,14 @@ function getPageTitle(pathname: string, nav: (k: string) => string): string {
   return "";
 }
 
-export function MobileHeader({ disableAutoHide = false }: { disableAutoHide?: boolean }) {
+export function MobileHeader({
+  accounts,
+  disableAutoHide = false,
+}: {
+  accounts: Promise<SearchAccount[]>;
+  disableAutoHide?: boolean;
+}) {
+  const [searchOpen, setSearchOpen] = useState(false);
   const t = useTranslations();
   const { privacyMode, togglePrivacyMode } = usePrivacyMode();
   const hidden = useHideOnScroll();
@@ -88,11 +100,12 @@ export function MobileHeader({ disableAutoHide = false }: { disableAutoHide?: bo
         </div>
       </div>
 
-      {/* Centre: small page title — slides in when the large title collapses */}
+      {/* Left: small page title — slides in when the large title collapses */}
       <span
         aria-hidden={isVisible}
         className={cn(
-          "absolute left-1/2 -translate-x-1/2 text-[15px] font-semibold text-foreground",
+          "absolute right-[13rem] truncate text-[15px] font-semibold text-foreground",
+          showBackButton ? "left-14" : "left-4",
           "transition-all motion-normal pointer-events-none select-none",
           isVisible ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0",
         )}
@@ -101,7 +114,19 @@ export function MobileHeader({ disableAutoHide = false }: { disableAutoHide?: bo
       </span>
 
       {/* Right: controls — always visible */}
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={t("quickActions.search")}
+          onClick={() => setSearchOpen(true)}
+          className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Search aria-hidden className="size-4" />
+        </button>
+        {searchOpen && (
+          <MobileCommandPalette accounts={accounts} onClose={() => setSearchOpen(false)} />
+        )}
         <button
           onClick={togglePrivacyMode}
           title={t(privacyMode ? "common.showValues" : "common.hideValues")}

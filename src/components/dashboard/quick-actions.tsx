@@ -25,23 +25,22 @@ export function eligibleAccounts(accounts: QuickAccount[], action: "buy" | "bala
     : accounts;
 }
 
+export const accountActions = [
+  { action: "buy", Icon: ChartCandlestick },
+  { action: "cash", Icon: ArrowLeftRight },
+  { action: "balance", Icon: Pencil },
+] as const;
+
 export function QuickActions({
   accounts,
   sidebarCollapsed,
 }: {
   accounts: QuickAccount[];
-  sidebarCollapsed?: boolean;
+  sidebarCollapsed: boolean;
 }) {
-  const sidebar = sidebarCollapsed !== undefined;
   const t = useTranslations("quickActions");
   const router = useRouter();
-  const actionItems = (
-    [
-      { action: "buy", Icon: ChartCandlestick },
-      { action: "cash", Icon: ArrowLeftRight },
-      { action: "balance", Icon: Pencil },
-    ] as const
-  ).map(({ action, Icon }) => {
+  const actionItems = accountActions.map(({ action, Icon }) => {
     const choices = eligibleAccounts(accounts, action);
     const go = (account: QuickAccount) =>
       router.push("/accounts/" + encodeURIComponent(account.id) + "?quick=" + action);
@@ -78,20 +77,14 @@ export function QuickActions({
         aria-label={t("title")}
         title={sidebarCollapsed ? t("title") : undefined}
         className={
-          sidebar
-            ? "flex w-full h-10 items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-sm font-medium " +
-              (sidebarCollapsed ? "justify-center" : "gap-3 px-3")
-            : "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          "flex w-full h-10 items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/15 transition-colors text-sm font-medium " +
+          (sidebarCollapsed ? "justify-center" : "gap-3 px-3")
         }
       >
-        <Plus aria-hidden className={sidebar ? "size-5 shrink-0" : "size-4"} />
+        <Plus aria-hidden className="size-5 shrink-0" />
         {!sidebarCollapsed && t("title")}
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side={sidebar ? "right" : "bottom"}
-        align={sidebar ? "start" : "end"}
-        className="min-w-44"
-      >
+      <DropdownMenuContent side="right" align="start" className="min-w-44">
         {actionItems}
         {!!accounts.length && <DropdownMenuSeparator />}
         <DropdownMenuItem

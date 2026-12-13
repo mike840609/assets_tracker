@@ -307,6 +307,9 @@
     "refreshCooldown": "請稍候 {seconds} 秒後再重新整理"
   },
   "quickActions": {
+    "search": "搜尋帳戶、持倉或操作…",
+    "actions": "快速操作",
+    "choose": "選擇帳戶",
     "title": "快速新增",
     "buy": "新增買入交易",
     "cash": "存款／提款",

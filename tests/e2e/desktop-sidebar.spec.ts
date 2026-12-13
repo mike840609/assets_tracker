@@ -45,12 +45,21 @@ test("desktop sidebar persists and quick add works repeatedly on the current pag
   }
 });
 
-test("mobile dashboard keeps a single quick add button and ignores desktop shortcuts", async ({
+test("mobile dashboard moves quick actions into search and ignores desktop shortcuts", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "Mobile Chrome");
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Quick add" })).toBeVisible({ timeout: 20000 });
+  const search = page.getByRole("button", { name: /Search accounts, holdings or actions/ });
+  await expect(search).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("button", { name: "Quick add" })).toHaveCount(0);
+  await search.tap();
+  const input = page.getByRole("combobox");
+  await expect(input).toBeVisible({ timeout: 15000 });
+  await input.fill("Add account");
+  await expect(page.getByRole("option", { name: "Add account", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(input).toBeHidden();
   await page.keyboard.press("Control+b");
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();

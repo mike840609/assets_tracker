@@ -307,6 +307,9 @@
     "refreshCooldown": "Please wait {seconds}s before refreshing"
   },
   "quickActions": {
+    "search": "Search accounts, holdings or actions…",
+    "actions": "Quick actions",
+    "choose": "Choose account",
     "title": "Quick add",
     "buy": "Record purchase",
     "cash": "Deposit / withdraw",

@@ -96,7 +96,10 @@ async function AuthenticatedMainLayout({
               <PullToRefreshIndicator />
               <MobileMainShell>
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
-                  <MobileHeader disableAutoHide={demoExpiry !== null} />
+                  <MobileHeader
+                    accounts={getQuickAccounts(context.principal.userId)}
+                    disableAutoHide={demoExpiry !== null}
+                  />
                   {demoExpiry ? <DemoModeBanner expiresAt={demoExpiry} /> : null}
                 </div>
                 <div className="mx-auto w-full max-w-7xl 2xl:max-w-[88rem] p-4 md:p-6">

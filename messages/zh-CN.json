@@ -307,6 +307,9 @@
     "refreshCooldown": "请等待 {seconds} 秒后再刷新"
   },
   "quickActions": {
+    "search": "搜索账户、持仓或操作…",
+    "actions": "快捷操作",
+    "choose": "选择账户",
     "title": "快速新增",
     "buy": "新增买入交易",
     "cash": "存款／取款",
