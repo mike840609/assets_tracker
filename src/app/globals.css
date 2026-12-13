@@ -396,6 +396,16 @@
   }
 }
 
+@media (width < 48rem) {
+  .net-worth-summary {
+    background-color: color-mix(in srgb, var(--primary) 2%, var(--card));
+  }
+
+  .dark .net-worth-summary {
+    background-color: color-mix(in srgb, var(--primary) 4%, var(--card));
+  }
+}
+
 .hero-mesh-neutral,
 .hero-mesh-positive,
 .hero-mesh-negative {

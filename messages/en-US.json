@@ -865,6 +865,8 @@
     "cellToday": "{label}, today"
   },
   "netWorthCard": {
+    "assets": "Assets",
+    "liabilities": "Liabilities",
     "netWorth": "Net Worth",
     "totalAssets": "Total Assets",
     "totalLiabilities": "Total Liabilities",

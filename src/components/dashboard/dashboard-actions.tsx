@@ -78,13 +78,13 @@ export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: Dashboar
       : lastPriceUpdate;
 
   return (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 justify-between">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 md:flex-auto md:justify-between">
       <div
-        className="flex flex-nowrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground overflow-hidden min-w-0"
+        className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground min-w-0"
         aria-live="polite"
       >
         {effectiveLastUpdate && (
-          <FreshnessBadge kind="price" timestamp={effectiveLastUpdate} mobileShort />
+          <FreshnessBadge kind="price" timestamp={effectiveLastUpdate} mobileShort subtle />
         )}
         {lastSnapshotDate && (
           // Only surfaces when the daily cron has missed 2+ days — a real gap,
