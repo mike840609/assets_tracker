@@ -89,13 +89,6 @@ const SHOTS = [
     orientation: "landscape",
   },
   {
-    key: "desktopCalendar",
-    src: "/landing/desktop-calendar.png",
-    width: 1430,
-    height: 916,
-    orientation: "landscape",
-  },
-  {
     key: "desktopHistory",
     src: "/landing/desktop-history.png",
     width: 1430,

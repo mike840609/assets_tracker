@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 // axe-core is a direct devDependency; inject the browser build and run WCAG 2 A/AA.
 const AXE_PATH = path.join(process.cwd(), "node_modules/axe-core/axe.min.js");
-const PAGES = ["/", "/accounts", "/goals", "/history", "/projections", "/calendar", "/settings"];
+const PAGES = ["/", "/accounts", "/goals", "/history", "/projections", "/stocks", "/settings"];
 
 for (const route of PAGES) {
   test(`no WCAG A/AA violations on ${route}`, async ({ page }, testInfo) => {

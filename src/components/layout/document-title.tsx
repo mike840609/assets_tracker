@@ -8,7 +8,6 @@ type NavKey =
   | "analysis"
   | "history"
   | "projections"
-  | "calendar"
   | "settings"
   | "changelog";
 

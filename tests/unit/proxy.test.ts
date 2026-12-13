@@ -147,10 +147,6 @@ describe("mobile desktop-only route redirects", () => {
   it.each([
     ["/stocks", "https://astt.app/goals"],
     ["/projections", "https://astt.app/goals?tab=projections"],
-    [
-      "/calendar?month=2026-08&date=2026-08-12",
-      "https://astt.app/goals?month=2026-08&date=2026-08-12&tab=calendar",
-    ],
   ])("redirects authenticated mobile %s into the Plan hub", (pathname, expectedLocation) => {
     const response = executeAuthenticatedRequest(pathname, false, iphoneUserAgent);
 

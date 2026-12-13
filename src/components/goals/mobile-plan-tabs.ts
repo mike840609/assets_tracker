@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const MOBILE_PLAN_TABS = ["watchlist", "goals", "projections", "calendar"] as const;
+export const MOBILE_PLAN_TABS = ["watchlist", "goals", "projections"] as const;
 
 export type MobilePlanTab = (typeof MOBILE_PLAN_TABS)[number];
 export type MobileOnlyPlanTab = Exclude<MobilePlanTab, "goals">;

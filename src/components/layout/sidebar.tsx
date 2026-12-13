@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   BarChart3,
-  CalendarDays,
   ChartCandlestick,
   PanelLeft,
   History,
@@ -140,8 +139,7 @@ export function Sidebar({
     { label: t("nav.stocks"), href: "/stocks", icon: ChartCandlestick, divider: true },
     { label: t("nav.analysis"), href: "/analysis", icon: BarChart3 },
     { label: t("nav.projections"), href: "/projections", icon: TrendingUp },
-    { label: t("nav.calendar"), href: "/calendar", icon: CalendarDays, divider: true },
-    { label: t("nav.history"), href: "/history", icon: History },
+    { label: t("nav.history"), href: "/history", icon: History, divider: true },
   ];
 
   return (

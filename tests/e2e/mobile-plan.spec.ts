@@ -18,12 +18,7 @@ test.describe("mobile Plan hub", () => {
     await expect(page.getByRole("heading", { name: "Plan" })).toBeVisible();
 
     const tablist = page.getByRole("tablist");
-    await expect(tablist.getByRole("tab")).toHaveText([
-      "Watchlist",
-      "Goals",
-      "Projections",
-      "Calendar",
-    ]);
+    await expect(tablist.getByRole("tab")).toHaveText(["Watchlist", "Goals", "Projections"]);
     await expect(tablist.getByRole("tab", { name: "Watchlist" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -73,7 +68,6 @@ test.describe("mobile Plan hub", () => {
 
     await expect(panelContent("goals")).toHaveCount(0);
     await expect(panelContent("projections")).toHaveCount(0);
-    await expect(panelContent("calendar")).toHaveCount(0);
 
     await page.getByRole("tab", { name: "Goals" }).click();
     await expect(panelContent("goals")).toHaveCount(1);
@@ -87,27 +81,6 @@ test.describe("mobile Plan hub", () => {
         /Projection Assumptions|Projections are waiting on history|Give the projection engine a portfolio/,
       ),
     ).toBeVisible();
-    await expect(panelContent("calendar")).toHaveCount(0);
-  });
-
-  test("Calendar is the fourth Plan tab and calendar deep links preserve state", async ({
-    page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only calendar flow");
-
-    await page.goto("/goals?month=2026-08&date=2026-08-12#calendar");
-    const tablist = page.getByRole("tablist");
-    const calendarTab = tablist.getByRole("tab", { name: "Calendar" });
-    await expect(calendarTab).toHaveAttribute("aria-selected", "true");
-    await expect(page).toHaveURL(/\/goals\?month=2026-08&date=2026-08-12&tab=calendar$/);
-    await expect(page.getByRole("grid")).toBeVisible();
-
-    await page.getByRole("button", { name: "Next month" }).click();
-    await expect(page).toHaveURL(/\/goals\?month=2026-09&date=2026-09-12&tab=calendar$/);
-
-    await page.goto("/calendar?month=2026-08&date=2026-08-12");
-    await expect(page).toHaveURL(/\/goals\?month=2026-08&date=2026-08-12&tab=calendar$/);
-    await expect(calendarTab).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -144,13 +117,13 @@ test.describe("desktop plan split", () => {
     test.skip(testInfo.project.name !== "chromium", "Needs a desktop user agent");
     await page.setViewportSize({ width: 744, height: 1024 });
 
-    await page.goto("/goals?tab=calendar");
+    await page.goto("/goals?tab=projections");
     const tablist = page.getByRole("tablist");
-    await expect(tablist.getByRole("tab", { name: "Calendar" })).toHaveAttribute(
+    await expect(tablist.getByRole("tab", { name: "Projections" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    await expect(page.getByRole("button", { name: "Add entry" }).first()).toBeVisible();
+    await expect(page.locator("#mobile-plan-panel-projections")).toBeVisible();
 
     await tablist.getByRole("tab", { name: "Goals" }).click();
     await expect(page).toHaveURL(/\/goals\?tab=goals$/);

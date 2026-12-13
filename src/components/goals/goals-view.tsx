@@ -17,7 +17,7 @@ import { useIsMobile, useIsViewportReady } from "@/hooks/use-is-mobile";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowUpDown, CheckCircle2, GripVertical, Plus, Save, Target, X } from "lucide-react";
-import type { GoalWithProgress, SerializedAccount, SerializedCalendarEntry } from "@/lib/types";
+import type { GoalWithProgress, SerializedAccount } from "@/lib/types";
 import type { ProjectionData } from "@/lib/services/projection-service";
 import type { SerializedTrackedStock } from "@/lib/services/stock-watch-service";
 import { GoalCard } from "./goal-card";
@@ -46,10 +46,6 @@ const ProjectionView = dynamic(
   () => import("@/components/projections/projection-view").then((module) => module.ProjectionView),
   { ssr: false },
 );
-const CalendarView = dynamic(
-  () => import("@/components/calendar/calendar-view").then((module) => module.CalendarView),
-  { ssr: false },
-);
 
 interface GoalsViewProps {
   requestedTab?: MobilePlanTab;
@@ -58,11 +54,6 @@ interface GoalsViewProps {
   accounts?: SerializedAccount[];
   projectionData?: ProjectionData;
   stocks?: SerializedTrackedStock[];
-  calendarEntries?: SerializedCalendarEntry[];
-  calendarMonth: string;
-  calendarSelectedDate: string;
-  calendarToday: string;
-  locale: string;
 }
 
 function ReorderGoalItem({ data }: { data: GoalWithProgress }) {
@@ -140,11 +131,6 @@ export function GoalsView({
   accounts,
   projectionData,
   stocks,
-  calendarEntries,
-  calendarMonth,
-  calendarSelectedDate,
-  calendarToday,
-  locale,
 }: GoalsViewProps) {
   const t = useTranslations("goals");
   const tNav = useTranslations("nav");
@@ -192,7 +178,7 @@ export function GoalsView({
       setSavingOrder(false);
     }
   }
-  // Deep links for goals, projections, and Calendar open their matching sub-view.
+  // Deep links for goals and projections open their matching sub-view.
   // The query is the canonical server selector; hashes remain supported for
   // existing links and are removed after the first client render.
   const hash = useSyncExternalStore(
@@ -225,9 +211,7 @@ export function GoalsView({
       ? stocks !== undefined
       : tab === "projections"
         ? projectionData !== undefined
-        : tab === "calendar"
-          ? calendarEntries !== undefined
-          : goalsWithProgress !== undefined && accounts !== undefined;
+        : goalsWithProgress !== undefined && accounts !== undefined;
   const hasLoadedActivePanel = hasPanelData(activeTab);
   const desiredLoaded = hasPanelData(desiredTab);
 
@@ -242,19 +226,6 @@ export function GoalsView({
     projections: () =>
       hasLoadedActivePanel && projectionData ? (
         <ProjectionView projectionData={projectionData} baseCurrency={baseCurrency} />
-      ) : (
-        <MobilePlanLoading />
-      ),
-    calendar: () =>
-      hasLoadedActivePanel && calendarEntries ? (
-        <CalendarView
-          initialEntries={calendarEntries}
-          month={calendarMonth}
-          selectedDate={calendarSelectedDate}
-          today={calendarToday}
-          locale={locale}
-          showHeader={false}
-        />
       ) : (
         <MobilePlanLoading />
       ),
@@ -447,17 +418,6 @@ export function GoalsView({
         className="md:hidden"
       >
         {activeTab === "projections" ? activeMobilePanelContent : null}
-      </div>
-
-      {/* Calendar tab — mobile only */}
-      <div
-        id={getMobilePlanPanelId("calendar")}
-        role="tabpanel"
-        aria-labelledby={getMobilePlanTabId("calendar")}
-        hidden={activeTab !== "calendar"}
-        className="pb-20 md:hidden"
-      >
-        {activeTab === "calendar" ? activeMobilePanelContent : null}
       </div>
     </div>
   );

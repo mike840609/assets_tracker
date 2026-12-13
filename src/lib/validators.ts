@@ -10,7 +10,7 @@ import {
   GOAL_SCOPES,
 } from "./enums";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
-import { getCalendarRangeLength, parseDateOnly } from "@/lib/calendar-date";
+import { parseDateOnly } from "@/lib/calendar-date";
 import { CALENDAR_ENTRY_CATEGORIES } from "@/lib/types";
 import { CURRENCIES } from "@/lib/currencies";
 
@@ -448,9 +448,8 @@ function enforceCalendarTimePair(
 
 export const calendarEntryInputSchema = calendarEntryFields.superRefine(enforceCalendarTimePair);
 export const createCalendarEntrySchema = calendarEntryInputSchema;
-export const updateCalendarEntrySchema = calendarEntryFields.partial();
 
-export const createCalendarEarningsWatchSchema = z.object({
+const createCalendarEarningsWatchSchema = z.object({
   symbol: z
     .string()
     .trim()
@@ -704,17 +703,3 @@ export const dataImportSchema = z.object({
     .max(MAX_IMPORT_CALENDAR_ENTRIES)
     .optional(),
 });
-
-export const calendarEntriesRangeSchema = z
-  .object({
-    from: z.string().refine((value) => parseDateOnly(value) !== null, "Invalid from date"),
-    to: z.string().refine((value) => parseDateOnly(value) !== null, "Invalid to date"),
-  })
-  .superRefine(({ from, to }, ctx) => {
-    const length = getCalendarRangeLength(from, to);
-    if (length < 1) {
-      ctx.addIssue({ code: "custom", path: ["to"], message: "to must be on or after from" });
-    } else if (length > 42) {
-      ctx.addIssue({ code: "custom", path: ["to"], message: "Range cannot exceed 42 days" });
-    }
-  });

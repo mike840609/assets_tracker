@@ -16,7 +16,6 @@ import {
   deleteAccountsSchema,
   snapshotsQuerySchema,
   updateSettingsSchema,
-  calendarEntriesRangeSchema,
   createCalendarEntrySchema,
 } from "@/lib/validators";
 
@@ -1077,18 +1076,6 @@ describe("calendar entry schemas", () => {
     expect(good.title).toBe("CPI");
     expect(good.description).toBeNull();
     expect(good.sourceUrl).toBe("https://example.gov/report");
-  });
-
-  it("accepts 42 inclusive dates and rejects reversed or 43-day ranges", () => {
-    expect(
-      calendarEntriesRangeSchema.safeParse({ from: "2026-07-01", to: "2026-08-11" }).success,
-    ).toBe(true);
-    expect(
-      calendarEntriesRangeSchema.safeParse({ from: "2026-08-11", to: "2026-07-01" }).success,
-    ).toBe(false);
-    expect(
-      calendarEntriesRangeSchema.safeParse({ from: "2026-07-01", to: "2026-08-12" }).success,
-    ).toBe(false);
   });
 });
 

@@ -291,7 +291,7 @@ describe("landing page UI contract", () => {
         /src: "(\/landing\/[a-z0-9-]+\.(?:jpg|png))",\s*\n\s*width: (\d+),\s*\n\s*height: (\d+),/g,
       ),
     ];
-    expect(entries.length).toBeGreaterThanOrEqual(14);
+    expect(entries).toHaveLength(13);
 
     for (const [, src, width, height] of entries) {
       const file = path.join(root, "public", src);
@@ -312,7 +312,6 @@ describe("landing page UI contract", () => {
       "desktopDashboard",
       "desktopAccounts",
       "desktopAnalysis",
-      "desktopCalendar",
       "desktopHistory",
       "desktopSettings",
       "mobileMaxDrawdown",
@@ -327,7 +326,13 @@ describe("landing page UI contract", () => {
       expect(landingSource).toContain(`key: "${key}"`);
     }
 
-    for (const key of ["desktopGoals", "desktopPortfolio", "mobileProjections", "mobileCompact"]) {
+    for (const key of [
+      "desktopCalendar",
+      "desktopGoals",
+      "desktopPortfolio",
+      "mobileProjections",
+      "mobileCompact",
+    ]) {
       expect(landingSource).not.toContain(`key: "${key}"`);
     }
 

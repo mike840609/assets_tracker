@@ -1,0 +1,133 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Card, CardTitle } from "@/components/ui/card";
+import type { PortfolioEvent } from "@/lib/services/portfolio-events";
+import styles from "./upcoming-events.module.css";
+
+const PREVIEW_DAYS = 3;
+const PREVIEW_PER_DAY = 3;
+
+export function UpcomingEvents({ dashboard = false }: { dashboard?: boolean }) {
+  const t = useTranslations("stocks.events");
+  const locale = useLocale();
+  const [events, setEvents] = useState<PortfolioEvent[]>([]);
+  const [expanded, setExpanded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/api/portfolio-events", { signal: controller.signal });
+        if (!response.ok) throw new Error("Event feed unavailable");
+        const { data } = (await response.json()) as { data: PortfolioEvent[] };
+        if (!controller.signal.aborted) setEvents(data);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [attempt]);
+
+  if (failed && !dashboard) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        {t("unavailable")}{" "}
+        <button
+          type="button"
+          className="min-h-11 underline underline-offset-4"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          {t("retry")}
+        </button>
+      </p>
+    );
+  }
+  if (!events.length) return null;
+
+  // The feed is already ordered by Taiwan day. Keep events on the same date together.
+  const days = new Map<string, PortfolioEvent[]>();
+  for (const event of events) {
+    const day = days.get(event.date);
+    if (day) day.push(event);
+    else days.set(event.date, [event]);
+  }
+
+  const dates = Array.from(days);
+  const canExpand =
+    dates.length > PREVIEW_DAYS || dates.some(([, items]) => items.length > PREVIEW_PER_DAY);
+  const visible = expanded ? dates : dates.slice(0, PREVIEW_DAYS);
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return (
+    <Card size="sm" className="px-4">
+      <div className="flex items-center gap-3">
+        <CardTitle>{t("title")}</CardTitle>
+        <span className="text-xs text-muted-foreground">{t("period")}</span>
+        {canExpand && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            className="group -my-2 ms-auto flex min-h-11 items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:min-h-9"
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? t("collapse") : t("showAll", { count: events.length })}
+            <ChevronDown aria-hidden className="size-3.5 group-aria-expanded:rotate-180" />
+          </button>
+        )}
+      </div>
+      <div className={styles.timeline}>
+        <ol
+          aria-label={t("title")}
+          className={visible.length > 1 && visible.length <= 4 ? styles.across : undefined}
+        >
+          {visible.map(([date, items], index) => (
+            <li key={date} className={styles.day}>
+              <time
+                dateTime={date}
+                className={index === 0 ? "font-medium text-primary" : "text-muted-foreground"}
+              >
+                {dateFormat.format(new Date(date))}
+              </time>
+              <span aria-hidden className={styles.marker} />
+              <ul className="space-y-1.5">
+                {(expanded ? items : items.slice(0, PREVIEW_PER_DAY)).map((event) => (
+                  <li
+                    key={event.symbol + event.kind}
+                    className={`${styles.event} flex flex-wrap items-baseline gap-x-2`}
+                  >
+                    <span className="break-all font-mono font-medium">{event.symbol}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {event.kind === "dividend"
+                        ? t("dividend")
+                        : [
+                            t("earnings"),
+                            event.session === "UNKNOWN"
+                              ? null
+                              : t(event.session === "BMO" ? "beforeOpen" : "afterClose"),
+                            event.isEstimate ? t("estimate") : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Card>
+  );
+}

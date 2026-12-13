@@ -43,14 +43,7 @@ const expectedPolicies: Record<string, Record<string, DemoPolicy>> = {
   "src/app/api/accounts/reorder/route.ts": { PATCH: "allow" },
   "src/app/api/accounts/route.ts": { DELETE: "allow", GET: "allow", POST: "allow" },
   "src/app/api/analysis/series/route.ts": { GET: "allow" },
-  "src/app/api/calendar-earnings-watch/route.ts": {
-    DELETE: "allow",
-    GET: "allow",
-    POST: "allow",
-  },
-  "src/app/api/calendar-entries/[id]/route.ts": { DELETE: "allow", PATCH: "allow" },
-  "src/app/api/calendar-entries/route.ts": { GET: "allow", POST: "allow" },
-  "src/app/api/calendar-earnings/route.ts": { GET: "allow" },
+  "src/app/api/portfolio-events/route.ts": { GET: "allow" },
   "src/app/api/goals/[id]/route.ts": { DELETE: "allow", PATCH: "allow" },
   "src/app/api/goals/reorder/route.ts": { PATCH: "allow" },
   "src/app/api/goals/route.ts": { GET: "allow", POST: "allow" },
@@ -196,7 +189,6 @@ describe("public Demo route policy", () => {
     );
 
     expect(actual).toEqual({
-      "src/app/api/calendar-earnings-watch/route.ts": { POST: "refresh-credit" },
       "src/app/api/stocks/quote/route.ts": { GET: "refresh-credit" },
       "src/app/api/stocks/route.ts": { POST: "refresh-credit" },
     });
@@ -204,11 +196,6 @@ describe("public Demo route policy", () => {
 
   it.each([
     ["src/lib/services/account-service.ts", "countActiveAccountsInner", ["accounts:${userId}"]],
-    [
-      "src/lib/services/calendar-entry-service.ts",
-      "getCalendarEntriesInRangeCached",
-      ["calendar-entries:${userId}"],
-    ],
     [
       "src/lib/services/exchange-rate-service.ts",
       "getUnresolvedRatePairs",

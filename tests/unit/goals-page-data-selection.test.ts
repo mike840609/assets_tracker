@@ -7,10 +7,8 @@ const h = vi.hoisted(() => ({
   fetchUserAccountsWithHoldings: vi.fn(),
   getProjectionData: vi.fn(),
   getCachedTrackedStocks: vi.fn(),
-  getCalendarEntriesInRange: vi.fn(),
   getTranslations: vi.fn(),
   getMessages: vi.fn(),
-  getLocale: vi.fn(),
   headers: vi.fn(),
 }));
 
@@ -28,14 +26,11 @@ vi.mock("@/lib/services/projection-service", () => ({ getProjectionData: h.getPr
 vi.mock("@/lib/services/stock-watch-service", () => ({
   getCachedTrackedStocks: h.getCachedTrackedStocks,
 }));
-vi.mock("@/lib/services/calendar-entry-service", () => ({
-  getCalendarEntriesInRange: h.getCalendarEntriesInRange,
-}));
+
 vi.mock("next/headers", () => ({ headers: h.headers }));
 vi.mock("next-intl/server", () => ({
   getTranslations: h.getTranslations,
   getMessages: h.getMessages,
-  getLocale: h.getLocale,
 }));
 vi.mock("next-intl", () => ({
   NextIntlClientProvider: ({ children }: { children: unknown }) => children,
@@ -46,7 +41,7 @@ vi.mock("@/components/layout/large-title-heading", () => ({
 }));
 vi.mock("@/components/goals/goals-view", () => ({ GoalsView: () => null }));
 
-import { GoalsContent } from "@/app/(main)/goals/page";
+import GoalsPage from "@/app/(main)/goals/page";
 
 const mobileUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile";
 
@@ -62,16 +57,14 @@ function setDefaultMocks() {
     hasData: false,
   });
   h.getCachedTrackedStocks.mockResolvedValue([]);
-  h.getCalendarEntriesInRange.mockResolvedValue([]);
   h.getTranslations.mockResolvedValue(() => "translated");
   h.getMessages.mockResolvedValue({});
-  h.getLocale.mockResolvedValue("en-US");
   h.headers.mockResolvedValue(new Headers({ "user-agent": mobileUserAgent }));
 }
 
 async function load(tab?: string, userAgent = mobileUserAgent) {
   h.headers.mockResolvedValue(new Headers({ "user-agent": userAgent }));
-  return GoalsContent({
+  return GoalsPage({
     searchParams: Promise.resolve(tab === undefined ? {} : { tab }),
   });
 }
@@ -86,7 +79,6 @@ describe("Goals mobile panel data selection", () => {
     ["watchlist", "getCachedTrackedStocks"],
     ["goals", "computeGoalsWithProgress"],
     ["projections", "getProjectionData"],
-    ["calendar", "getCalendarEntriesInRange"],
   ] as const)("reads only the %s panel services on mobile", async (tab, activeReader) => {
     await load(tab);
 
@@ -97,7 +89,6 @@ describe("Goals mobile panel data selection", () => {
       "computeGoalsWithProgress",
       "fetchUserAccountsWithHoldings",
       "getProjectionData",
-      "getCalendarEntriesInRange",
     ] as const) {
       const expectedCalls =
         reader === activeReader || (tab === "goals" && reader === "fetchUserAccountsWithHoldings")
@@ -110,22 +101,20 @@ describe("Goals mobile panel data selection", () => {
   it("keeps #706's deferred non-default readers on desktop", async () => {
     await load("projections", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
 
-    await vi.waitFor(() => expect(h.getCalendarEntriesInRange).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(h.getProjectionData).toHaveBeenCalledOnce());
 
     expect(h.computeGoalsWithProgress).toHaveBeenCalledOnce();
     expect(h.fetchUserAccountsWithHoldings).toHaveBeenCalledOnce();
-    expect(h.getProjectionData).toHaveBeenCalledOnce();
     expect(h.getCachedTrackedStocks).toHaveBeenCalledOnce();
   });
 
   it("ignores an invalid tab query when selecting desktop Goals data", async () => {
     await load("not-a-tab", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
 
-    await vi.waitFor(() => expect(h.getCalendarEntriesInRange).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(h.getProjectionData).toHaveBeenCalledOnce());
 
     expect(h.computeGoalsWithProgress).toHaveBeenCalledOnce();
     expect(h.fetchUserAccountsWithHoldings).toHaveBeenCalledOnce();
-    expect(h.getProjectionData).toHaveBeenCalledOnce();
     expect(h.getCachedTrackedStocks).toHaveBeenCalledOnce();
   });
 

@@ -1,7 +1,6 @@
 const MOBILE_HUB_HASHES: Record<string, `#${string}`> = {
   "/stocks": "#watchlist",
   "/projections": "#projections",
-  "/calendar": "#calendar",
 };
 
 const MOBILE_USER_AGENT = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i;
