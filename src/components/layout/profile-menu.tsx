@@ -15,7 +15,6 @@ import {
   Moon,
   Settings,
   Sun,
-  SunMoon,
   UserRound,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
@@ -29,9 +28,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { usePrivacyMode } from "./privacy-mode-context";
@@ -122,22 +118,24 @@ export function ProfileMenu({
             {typeof navigator !== "undefined" && /Mac/.test(navigator.platform) ? "⌘;" : "Ctrl+;"}
           </DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <SunMoon />
-            {t("common.theme.label")}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="min-w-36">
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              {themes.map(([value, Icon]) => (
-                <DropdownMenuRadioItem key={value} value={value} className="min-h-9">
-                  <Icon />
-                  {t("common.theme." + value)}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+        <DropdownMenuRadioGroup
+          aria-label={t("common.theme.label")}
+          value={theme}
+          onValueChange={setTheme}
+          className="my-1 grid grid-cols-3 gap-1 rounded-lg bg-muted/70 p-1"
+        >
+          {themes.map(([value, Icon]) => (
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              closeOnClick={false}
+              className="min-h-10 justify-center gap-1 px-1 text-xs text-muted-foreground aria-checked:bg-background aria-checked:font-medium aria-checked:text-primary aria-checked:shadow-sm focus-visible:ring-2 focus-visible:ring-ring [&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden"
+            >
+              <Icon aria-hidden />
+              {t("common.theme." + value)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
         <DropdownMenuItem render={<Link href="/settings" />}>
           <Settings />
           {t("nav.settings")}

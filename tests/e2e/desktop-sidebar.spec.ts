@@ -95,13 +95,22 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   await page.keyboard.press("Control+;");
   await profile.click();
   await expect(item(/Hide values/)).toBeVisible();
-  await item(/Theme/).hover();
-  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(3);
+  for (const name of ["Light", "System", "Dark"]) {
+    const option = menu.getByRole("menuitemradio", { name });
+    await option.click();
+    await expect(option).toHaveAttribute("aria-checked", "true");
+    await expect(menu).toHaveCount(1);
+  }
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.locator("aside").first()).toHaveCSS("width", "72px");
   await profile.click();
+  await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await item(/Shortcuts/).click();
   await expect(page.getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");
