@@ -81,6 +81,14 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   const profile = page.getByRole("button", { name: "Profile menu" });
   await expect(profile).toBeVisible({ timeout: 20000 });
   await expect(page.locator("aside a[href='/settings']")).toHaveCount(0);
+  const github = page.getByRole("link", { name: "Star on GitHub" });
+  await expect(github).toBeVisible();
+  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+  expect((await github.boundingBox())!.x).toBeGreaterThan((await profile.boundingBox())!.x);
+  await github.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
   await profile.click();
   const menu = page.getByRole("menu");
   const item = (name: RegExp) => page.getByRole("menuitem", { name });
@@ -90,11 +98,7 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
     "Settings",
   );
   await expect(item(/Changelog/)).toHaveAttribute("href", "/changelog");
-  const github = menu.locator('a[href="/changelog"] + a');
-  await expect(github).toHaveAccessibleName("Star on GitHub");
-  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
-  await expect(github).toHaveAttribute("target", "_blank");
-  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(menu.getByText("Star on GitHub")).toHaveCount(0);
   await expect(item(/Sign Out/)).toBeVisible();
   await item(/Hide values/).click();
   await profile.click();
@@ -116,12 +120,17 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.locator("aside").first()).toHaveCSS("width", "72px");
+  await expect(github).toBeVisible();
+  expect((await github.boundingBox())!.y).toBeLessThan((await profile.boundingBox())!.y);
+  await profile.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(github).toBeFocused();
+  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
   await profile.click();
   await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
     "aria-checked",
     "true",
   );
-  await expect(github).toBeVisible();
   await item(/Keyboard shortcuts/).click();
   await expect(page.getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");

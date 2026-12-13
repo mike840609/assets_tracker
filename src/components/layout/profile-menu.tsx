@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 import {
-  ArrowUpRight,
   ChevronUp,
   Eye,
   EyeOff,
@@ -20,8 +19,6 @@ import {
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { exitPublicDemoAction } from "@/app/demo/actions";
-import { REPO_URL } from "@/lib/repo";
-import { GitHubMark } from "./github-mark";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -74,8 +71,8 @@ export function ProfileMenu({
         aria-label={t("nav.profileMenu")}
         title={collapsed ? t("nav.profileMenu") : undefined}
         className={cn(
-          "group flex h-12 w-full items-center gap-3 rounded-lg text-sm font-medium transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
-          collapsed ? "justify-center" : "px-3",
+          "group flex h-12 w-full items-center gap-2 rounded-lg text-sm font-medium transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
+          collapsed ? "justify-center" : "px-2",
         )}
       >
         <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-primary">
@@ -155,11 +152,6 @@ export function ProfileMenu({
           <History />
           {t("nav.profileChangelog")}
           <DropdownMenuShortcut>v{appVersion}</DropdownMenuShortcut>
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}>
-          <GitHubMark />
-          Star on GitHub
-          <ArrowUpRight aria-hidden className="ml-auto text-muted-foreground" />
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem

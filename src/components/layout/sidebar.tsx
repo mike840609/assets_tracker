@@ -27,6 +27,9 @@ import {
   useTransition,
 } from "react";
 import { QuickActions, type QuickAccount } from "@/components/dashboard/quick-actions";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { REPO_URL } from "@/lib/repo";
+import { GitHubMark } from "./github-mark";
 import { ProfileMenu, type Profile } from "./profile-menu";
 import { AppIcon } from "./app-icon";
 import { CLIENT_STORAGE_KEYS, readClientStorage, writeClientStorage } from "@/lib/client-storage";
@@ -45,6 +48,31 @@ function persistCollapsed(value: boolean) {
   const raw = value ? "1" : "0";
   writeClientStorage(window.localStorage, SIDEBAR_STORAGE_KEY, raw);
   document.cookie = `${SIDEBAR_COOKIE_KEY}=${raw}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=lax`;
+}
+
+function GitHubLink({ collapsed }: { collapsed: boolean }) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}
+        aria-label="Star on GitHub"
+        delay={300}
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <GitHubMark className="size-[18px]" />
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner side={collapsed ? "right" : "top"} sideOffset={8} className="z-50">
+          <Tooltip.Popup
+            role="tooltip"
+            className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background shadow-sm"
+          >
+            <span aria-hidden>⭐</span> Star on GitHub
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
 }
 
 export function Sidebar({
@@ -264,11 +292,25 @@ export function Sidebar({
           );
         })}
       </nav>
-      <div className="shrink-0 border-t border-border/50 p-2">
-        {profile ? (
-          <ProfileMenu profile={profile} collapsed={collapsed} appVersion={appVersion} />
-        ) : (
-          <div className="h-12" />
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1 border-t border-border/50 p-2",
+          collapsed && "flex-col",
+        )}
+      >
+        {collapsed && <GitHubLink collapsed />}
+        <div className={collapsed ? "w-full" : "min-w-0 flex-1"}>
+          {profile ? (
+            <ProfileMenu profile={profile} collapsed={collapsed} appVersion={appVersion} />
+          ) : (
+            <div className="h-12" />
+          )}
+        </div>
+        {!collapsed && (
+          <>
+            <span aria-hidden className="h-5 w-px bg-border" />
+            <GitHubLink collapsed={false} />
+          </>
         )}
       </div>
     </aside>
