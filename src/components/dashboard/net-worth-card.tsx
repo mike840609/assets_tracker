@@ -102,12 +102,9 @@ export function NetWorthCard({
       )
     : null;
   const meshClass =
-    privacyMode || delta === null
-      ? "hero-mesh-neutral"
-      : isPositive
-        ? "hero-mesh-positive"
-        : "hero-mesh-negative";
+    delta === null ? "hero-mesh-neutral" : isPositive ? "hero-mesh-positive" : "hero-mesh-negative";
 
+  const hasChange = delta !== null && pct !== null;
   const assetCount = summary.accounts.filter((a) => a.type === "ASSET").length;
   const liabilityCount = summary.accounts.filter((a) => a.type === "LIABILITY").length;
   const secondaryValue = (amount: number) =>
@@ -125,7 +122,7 @@ export function NetWorthCard({
       {/* Primary Hero Metric: Net Worth — spans half the row on desktop so it
           leads the hierarchy by footprint, not just styling */}
       <Card className="col-span-2 glass card-gradient rounded-2xl overflow-hidden shadow-sm relative min-w-0">
-        <div className={meshClass} />
+        <div className={privacyMode ? "hero-mesh-neutral" : meshClass} />
         <div className="net-worth-card-accent absolute inset-x-0 bottom-0 h-1 opacity-100 transition-opacity" />
         <CardContent
           className={`${isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6"} h-full flex flex-col justify-center min-w-0 relative z-10`}
@@ -153,42 +150,39 @@ export function NetWorthCard({
               {secondaryValue(netWorth)}
             </p>
           )}
-          {delta !== null && pct !== null && (
+          {hasChange && privacyMode && (
+            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="rounded-full bg-muted px-2.5 py-1">{HIDDEN}</span>
+              <span>{HIDDEN}</span>
+            </div>
+          )}
+          {hasChange && !privacyMode && (
             <div className="mt-3">
               <div className="flex items-center gap-2">
-                {privacyMode ? (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span className="rounded-full bg-muted px-2.5 py-1">{HIDDEN}</span>
-                    <span>{HIDDEN}</span>
-                  </div>
-                ) : (
-                  <>
-                    <div
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
-                    >
-                      {isPositive ? (
-                        <TrendingUp className="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <TrendingDown className="h-3.5 w-3.5 shrink-0" />
-                      )}
-                      <span className="truncate">
-                        {deltaSign}
-                        {formatCurrency(delta, baseCurrency)}
-                      </span>
-                    </div>
-                    <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
-                      {deltaSign}
-                      {pct.toFixed(2)}%
-                    </span>
-                  </>
-                )}
+                <div
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
+                >
+                  {isPositive ? (
+                    <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {deltaSign}
+                    {formatCurrency(delta, baseCurrency)}
+                  </span>
+                </div>
+                <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
+                  {deltaSign}
+                  {pct.toFixed(2)}%
+                </span>
               </div>
-              {snapshotLabel && (
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
-                  {t("sinceSnapshot", { date: snapshotLabel })}
-                </p>
-              )}
             </div>
+          )}
+          {hasChange && snapshotLabel && (
+            <p className="mt-1.5 text-[11px] text-muted-foreground">
+              {t("sinceSnapshot", { date: snapshotLabel })}
+            </p>
           )}
         </CardContent>
       </Card>
