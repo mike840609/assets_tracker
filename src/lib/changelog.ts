@@ -38,6 +38,81 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "1.8.0",
+    date: "2026-12-13",
+    summary: {
+      "en-US":
+        "Mobile refresh and navigation improvements, more accurate portfolio analysis, and precision fixes.",
+      "zh-CN": "改善移动端刷新与导航，提升投资组合分析准确性，并修复精度问题。",
+      "zh-TW": "改善手機端重新整理與導覽，提高投資組合分析準確度，並修正精度問題。",
+    },
+    changes: [
+      {
+        type: "added",
+        text: {
+          "en-US":
+            "Pull down from the top of the dashboard or history to refresh in the installed app.",
+          "zh-CN": "在已安装的应用中，可从仪表板或历史页面顶部下拉刷新。",
+          "zh-TW": "在已安裝的應用程式中，可從儀表板或歷史頁面頂端下拉重新整理。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Refined the mobile navigation dock with clearer icons and a more visible active tab. Offline retry returns to the original URL.",
+          "zh-CN": "优化移动导航栏，图标更清晰，当前标签页更醒目。离线重试会返回原网址。",
+          "zh-TW": "改善手機導覽列，圖示更清楚，目前分頁更醒目。離線重試會回到原網址。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Improved light-theme contrast, keyboard focus in dialogs, translated error messages, and page titles.",
+          "zh-CN": "改善浅色主题对比度、对话框键盘焦点、错误提示翻译及页面标题。",
+          "zh-TW": "改善淺色主題對比、對話框鍵盤焦點、錯誤訊息翻譯與頁面標題。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Portfolio analysis no longer counts newly added account balances as market gains or includes liabilities in asset category trends.",
+          "zh-CN": "投资组合分析不再把新账户余额当作市场收益，也不再把负债计入资产类别趋势。",
+          "zh-TW": "投資組合分析不再把新帳戶餘額算成市場收益，也不再把負債納入資產類別趨勢。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Preserved eight decimal places in holding quantities and unit prices, and the third decimal in option strike labels.",
+          "zh-CN": "持仓数量与单价保留八位小数，期权行权价标签保留第三位小数。",
+          "zh-TW": "持倉數量與單價保留八位小數，選擇權履約價標籤保留第三位小數。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Corrected Nano (XNO) pricing and reduced database connections by sharing one pool per process.",
+          "zh-CN": "修正 Nano（XNO）报价，并让每个进程共用一个连接池，减少数据库连接。",
+          "zh-TW": "修正 Nano（XNO）報價，並讓每個程序共用一個連線池，減少資料庫連線。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Fixed sign-in errors, added throttling for repeated failures, and corrected several account and transaction-history edge cases.",
+          "zh-CN": "修复登录错误，为重复失败加上限流，并处理账户及交易历史的多个边界问题。",
+          "zh-TW": "修正登入錯誤，限制重複失敗的登入嘗試，並處理帳戶與交易歷史的多個邊界情況。",
+        },
+      },
+    ],
+  },
+  {
     version: "1.7.2",
     date: "2026-11-12",
     summary: {

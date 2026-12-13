@@ -153,8 +153,12 @@ export function formatOptionShort(p: ParsedOption): string {
   return `${p.underlying} ${formatStrike(p.strike)}${cp} ${m}/${d}/${yy}`;
 }
 
-function formatStrike(strike: number): string {
-  return Number.isInteger(strike) ? String(strike) : strike.toFixed(2).replace(/\.?0+$/, "");
+// OCC strikes are encoded in thousandths, and adjusted contracts (after a split
+// or merger) carry a third decimal, e.g. 16.667. Rounding to 2 places would show
+// a strike the contract doesn't have.
+export function formatStrike(strike: number): string {
+  // toFixed always emits a decimal point, so the trim never eats integer zeros.
+  return strike.toFixed(3).replace(/\.?0+$/, "");
 }
 
 /**
