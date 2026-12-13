@@ -72,6 +72,13 @@ describe("normalizeMinorCurrencyQuote — minor-unit (pence/cents) normalization
     expect(normalizeMinorCurrencyQuote(1500, "ZAX")).toEqual({ price: 15, currency: "ZAR" });
   });
 
+  it("converts a Tel Aviv ILA (agorot) quote to major ILS", () => {
+    // Yahoo quotes .TA symbols in agorot tagged "ILA": 5000 agorot = ₪50.00
+    expect(normalizeMinorCurrencyQuote(5000, "ILA")).toEqual({ price: 50, currency: "ILS" });
+    // "ILS" is already the major unit and must not be divided again
+    expect(normalizeMinorCurrencyQuote(50, "ILS")).toEqual({ price: 50, currency: "ILS" });
+  });
+
   it("passes a major GBP quote through untouched (guards the GBp/GBP collision)", () => {
     // "GBP" (all-caps, major) must NOT be divided by 100
     expect(normalizeMinorCurrencyQuote(70, "GBP")).toEqual({ price: 70, currency: "GBP" });
@@ -254,6 +261,27 @@ describe("fetchYahooQuotes — persists normalized minor-unit quotes to PriceCac
     expect(params).toContain("GBP"); // GBp normalized to major ISO code
     expect(params).not.toContain("GBp");
     expect(params).not.toContain("7000");
+  });
+
+  it("stores a Tel Aviv ILA quote of 5000 as 50 ILS in the upsert params", async () => {
+    const staleDate = new Date(Date.now() - PRICE_REFRESH_TTL_MS - 5_000);
+    vi.mocked(prisma.priceCache.findMany)
+      .mockResolvedValueOnce([{ symbol: "TEVA.TA", updatedAt: staleDate }] as never)
+      .mockResolvedValueOnce([] as never);
+    vi.mocked(prisma.$queryRawUnsafe).mockResolvedValueOnce([{ symbol: "TEVA.TA" }]);
+    vi.mocked(getYahooClient).mockResolvedValue({
+      quote: vi
+        .fn()
+        .mockResolvedValue([{ symbol: "TEVA.TA", regularMarketPrice: 5000, currency: "ILA" }]),
+    } as never);
+    vi.mocked(prisma.$executeRawUnsafe).mockResolvedValue(1 as never);
+
+    await refreshPricesForStockSymbols(["TEVA.TA"]);
+
+    const upsertCall = vi
+      .mocked(prisma.$executeRawUnsafe)
+      .mock.calls.find(([sql]) => typeof sql === "string" && /INSERT INTO "PriceCache"/i.test(sql));
+    expect(upsertCall!.slice(1)).toEqual(["TEVA.TA", "50", "ILS"]);
   });
 });
 
