@@ -1,5 +1,9 @@
 "use client";
 
+import { SidebarTooltip } from "@/components/layout/sidebar-tooltip";
+
+import { REPO_URL } from "@/lib/repo";
+import { GitHubMark } from "./github-mark";
 import { ProfileAvatar, profileName, type AvatarProfile } from "./profile-avatar";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -55,22 +59,23 @@ export function ProfileMenu({
   const displayName = isDemo ? t("demo.banner.title") : profileName(name) || t("nav.profileMenu");
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("nav.profileMenu")}
-        title={collapsed ? t("nav.profileMenu") : undefined}
-        className={cn(
-          "group flex h-12 w-full items-center gap-2 rounded-lg text-sm font-medium transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
-          collapsed ? "justify-center" : "px-2",
-        )}
-      >
-        <ProfileAvatar profile={profile} />
-        {!collapsed && (
-          <>
-            <span className="flex-1 truncate text-left">{displayName}</span>
-            <ChevronUp className="size-4 text-muted-foreground group-data-popup-open:rotate-180" />
-          </>
-        )}
-      </DropdownMenuTrigger>
+      <SidebarTooltip label={collapsed ? t("nav.profileMenu") : undefined}>
+        <DropdownMenuTrigger
+          aria-label={t("nav.profileMenu")}
+          className={cn(
+            "group flex h-12 w-full items-center gap-2 rounded-lg text-sm font-medium transition-colors hover:bg-sidebar-accent data-popup-open:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
+            collapsed ? "justify-center" : "px-2",
+          )}
+        >
+          <ProfileAvatar profile={profile} />
+          {!collapsed && (
+            <>
+              <span className="flex-1 truncate text-left">{displayName}</span>
+              <ChevronUp className="size-4 text-muted-foreground group-data-popup-open:rotate-180" />
+            </>
+          )}
+        </DropdownMenuTrigger>
+      </SidebarTooltip>
       <DropdownMenuContent
         side={collapsed ? "right" : "top"}
         align={collapsed ? "end" : "start"}
@@ -127,6 +132,10 @@ export function ProfileMenu({
           <History />
           {t("nav.profileChangelog")}
           <DropdownMenuShortcut>v{appVersion}</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<a href={REPO_URL} target="_blank" rel="noopener noreferrer" />}>
+          <GitHubMark />
+          {t("nav.sourceCode")}
         </DropdownMenuItem>
         <DropdownMenuSeparator className="my-1.5" />
         <DropdownMenuItem

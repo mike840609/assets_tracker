@@ -9,6 +9,8 @@ test("desktop sidebar persists and quick add works repeatedly on the current pag
     .locator("aside")
     .filter({ has: page.getByRole("button", { name: "Quick add" }) });
   const toggle = sidebar.getByRole("button", { name: /^(Collapse|Expand) sidebar$/ });
+  const currentPage = sidebar.locator('nav [aria-current="page"]');
+  await expect(currentPage).toHaveAttribute("href", "/accounts");
   await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 20000 });
   expect((await toggle.boundingBox())!.y).toBeLessThan(80);
   await toggle.click();
@@ -16,6 +18,7 @@ test("desktop sidebar persists and quick add works repeatedly on the current pag
   await page.reload();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(sidebar).toHaveCSS("width", "72px");
+  await expect(currentPage).toHaveAccessibleName("Accounts");
   const logo = toggle.locator("svg").first();
   const panel = toggle.locator("svg").last();
   await expect(logo).toHaveCSS("opacity", "1");
@@ -81,14 +84,6 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   const profile = page.getByRole("button", { name: "Profile menu" });
   await expect(profile).toBeVisible({ timeout: 20000 });
   await expect(page.locator("aside a[href='/settings']")).toHaveCount(0);
-  const github = page.getByRole("link", { name: "Star on GitHub" });
-  await expect(github).toBeVisible();
-  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
-  await expect(github).toHaveAttribute("target", "_blank");
-  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
-  expect((await github.boundingBox())!.x).toBeGreaterThan((await profile.boundingBox())!.x);
-  await github.hover();
-  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
   await profile.click();
   const menu = page.getByRole("menu");
   const item = (name: RegExp) => page.getByRole("menuitem", { name });
@@ -98,7 +93,11 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
     "Settings",
   );
   await expect(item(/Changelog/)).toHaveAttribute("href", "/changelog");
-  await expect(menu.getByText("Star on GitHub")).toHaveCount(0);
+  const github = item(/View source on GitHub/);
+  await expect(github).toBeVisible();
+  await expect(github).toHaveAttribute("href", "https://github.com/mike840609/assets_tracker");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
   await expect(item(/Sign Out/)).toBeVisible();
   await item(/Hide values/).click();
   await profile.click();
@@ -120,13 +119,15 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.locator("aside").first()).toHaveCSS("width", "72px");
-  await expect(github).toBeVisible();
-  expect((await github.boundingBox())!.y).toBeLessThan((await profile.boundingBox())!.y);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const history = page.locator("aside nav a[href='/history']");
+  await expect(history).toBeInViewport({ ratio: 1 });
   await profile.focus();
   await page.keyboard.press("Shift+Tab");
-  await expect(github).toBeFocused();
-  await expect(page.getByRole("tooltip")).toContainText("Star on GitHub");
+  await expect(history).toBeFocused();
+  await expect(page.getByRole("tooltip")).toContainText("History");
   await profile.click();
+  await expect(github).toBeVisible();
   await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toHaveAttribute(
     "aria-checked",
     "true",
