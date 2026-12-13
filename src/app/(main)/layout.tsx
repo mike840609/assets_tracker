@@ -17,17 +17,22 @@ import { DemoResponseBoundary } from "@/components/demo/demo-response-boundary";
 import { getAuthContext } from "@/lib/auth-session";
 import { APP_VERSION } from "@/lib/changelog";
 
-function SidebarWithSession({
+import { getQuickAccounts } from "@/components/dashboard/quick-accounts";
+
+async function SidebarWithSession({
+  userId,
   defaultCollapsed,
   userImage,
   userName,
 }: {
+  userId: string;
   defaultCollapsed: boolean;
   userImage: string | null;
   userName: string | null;
 }) {
   return (
     <Sidebar
+      accounts={await getQuickAccounts(userId)}
       userImage={userImage}
       userName={userName}
       defaultCollapsed={defaultCollapsed}
@@ -82,6 +87,7 @@ async function AuthenticatedMainLayout({
                 }
               >
                 <SidebarWithSession
+                  userId={context.principal.userId}
                   defaultCollapsed={defaultCollapsed}
                   userImage={context.session.user.image ?? null}
                   userName={context.session.user.name ?? null}

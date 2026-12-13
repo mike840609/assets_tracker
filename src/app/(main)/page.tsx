@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { QuickActions } from "@/components/dashboard/quick-actions";
-import { fetchUserAccountsWithHoldings } from "@/lib/services/net-worth-service";
+import { getQuickAccounts } from "@/components/dashboard/quick-accounts";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { getSession } from "@/lib/auth-session";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
@@ -30,17 +30,10 @@ const CLIENT_NAMESPACES = [
 ];
 
 async function DashboardShortcuts({ userId }: { userId: string }) {
-  const accounts = await fetchUserAccountsWithHoldings(userId);
   return (
-    <QuickActions
-      accounts={accounts.map(({ id, name, currency, category, type }) => ({
-        id,
-        name,
-        currency,
-        category,
-        type,
-      }))}
-    />
+    <div className="md:hidden">
+      <QuickActions accounts={await getQuickAccounts(userId)} />
+    </div>
   );
 }
 

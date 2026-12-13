@@ -5,6 +5,7 @@ import type { SerializedAccountWithHoldings } from "@/lib/types";
 import type { AccountPriceMap } from "@/lib/services/account-service";
 
 vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 

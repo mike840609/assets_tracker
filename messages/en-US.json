@@ -5,6 +5,8 @@
     "subtitleMobile": "Net Worth"
   },
   "nav": {
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
     "dashboard": "Dashboard",
     "accounts": "Accounts",
     "goals": "Goals",
