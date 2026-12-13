@@ -50,7 +50,7 @@ export function GoalsMilestoneCard({
           </div>
           <Link
             href="/goals?tab=goals"
-            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="-my-3 flex min-h-11 shrink-0 items-center gap-1 text-xs text-muted-foreground md:my-0 md:min-h-0 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {t("viewAll", { count: totalGoals })}
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function GoalsMilestoneCard({
             on the dashboard. Desktop reaches Projections via the sidebar. */}
         <Link
           href="/goals?tab=projections"
-          className="md:hidden mt-3 flex items-center justify-between gap-2 rounded-sm border-t border-border/40 pt-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="md:hidden mt-3 flex min-h-11 items-center justify-between gap-2 rounded-sm border-t border-border/40 pt-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <span className="flex items-center gap-1.5">
             <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />

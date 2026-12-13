@@ -192,7 +192,7 @@ export function Sidebar({
               className="size-8 shrink-0 drop-shadow-lg dark:drop-shadow-[0_4px_12px_rgba(52,211,153,0.25)]"
             />
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl font-bold tracking-tight text-foreground">{t("app.name")}</h1>
+              <p className="text-xl font-bold tracking-tight text-foreground">{t("app.name")}</p>
               <p className="truncate text-xs text-muted-foreground mt-0.5 font-medium">
                 {t("app.subtitle")}
               </p>

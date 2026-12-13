@@ -64,7 +64,7 @@ function CostBasisTooltip({
       <ChartTooltipRow
         label={t("seriesCostBasis")}
         value={privacyMode ? "***" : formatCurrency(summary.costBasis, baseCurrency)}
-        indicatorColor="var(--chart-3)"
+        indicatorColor="var(--muted-foreground)"
       />
       {summary.unrealizedGain !== null && (
         <div className="pt-1.5 mt-1.5 border-t border-border/40">
@@ -115,7 +115,7 @@ export const InvestmentCostBasisChart = memo(function InvestmentCostBasisChart({
       key: "costBasis",
       label: t("seriesCostBasis"),
       value: summary.costBasis,
-      color: "var(--chart-3)",
+      color: "var(--muted-foreground)",
     },
   ];
 
@@ -147,7 +147,7 @@ export const InvestmentCostBasisChart = memo(function InvestmentCostBasisChart({
                 <span
                   aria-hidden
                   className="inline-block h-2 w-2 rounded-full"
-                  style={{ background: "var(--chart-3)" }}
+                  style={{ background: "var(--muted-foreground)" }}
                 />
                 {t("seriesCostBasis")}
               </span>

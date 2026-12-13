@@ -456,7 +456,7 @@ export function AccountsList({
   const { privacyMode } = usePrivacyMode();
 
   return (
-    <div className="space-y-6 md:space-y-8">
+    <div className="flex flex-col gap-6 md:gap-8">
       {accounts.length > 0 && (
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:pb-6 md:border-b md:border-border/60">
           <div className="flex flex-col gap-1">
@@ -509,7 +509,7 @@ export function AccountsList({
                   <ArrowUpDown className="h-4 w-4 mr-1.5" />
                   {t("accountsList.manageOrder")}
                 </Button>
-                <Button onClick={() => setShowForm(true)}>
+                <Button className="h-11 md:h-8" onClick={() => setShowForm(true)}>
                   <Plus className="h-4 w-4 mr-1.5" />
                   {t("accountsList.addAccount")}
                 </Button>
@@ -531,7 +531,8 @@ export function AccountsList({
         <>
           {accounts.length === 0 && <AccountsOnboarding onAdd={() => setShowForm(true)} />}
 
-          {accounts.length > 0 && overview}
+          {/* Below lg the account list leads and the composition synthesis follows it. */}
+          {accounts.length > 0 && overview && <div className="max-lg:order-1">{overview}</div>}
 
           {accounts.length > 0 && (
             <div className="hidden lg:block rounded-xl border overflow-hidden">
@@ -642,7 +643,7 @@ export function AccountsList({
                   <div className="flex md:hidden gap-2">
                     <Button
                       variant="outline"
-                      className="flex-1"
+                      className="h-11 flex-1"
                       onClick={() => setShowQuickAdd(true)}
                     >
                       <Plus className="h-4 w-4 mr-1.5" />
@@ -650,7 +651,7 @@ export function AccountsList({
                     </Button>
                     <Button
                       variant="outline"
-                      className="flex-1"
+                      className="h-11 flex-1"
                       onClick={enterManageMode}
                       disabled={accounts.length === 0}
                     >
@@ -663,7 +664,7 @@ export function AccountsList({
                   <div className="flex md:hidden gap-2">
                     <Button
                       variant="outline"
-                      className="flex-1"
+                      className="h-11 flex-1"
                       onClick={cancelManageMode}
                       disabled={savingOrder}
                     >
@@ -736,7 +737,7 @@ export function AccountsList({
           </div>
 
           {archivedAccounts.length > 0 && (
-            <div className="rounded-xl border overflow-hidden">
+            <div className="rounded-xl border overflow-hidden max-lg:order-1">
               <button
                 type="button"
                 onClick={() => setShowArchived((prev) => !prev)}
@@ -1123,7 +1124,7 @@ function DesktopAccountRow({
       <td className="px-2 py-3.5 w-10 text-center" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="inline-flex items-center justify-center rounded-md h-7 w-7 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center justify-center rounded-md size-11 md:size-7 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             disabled={isDeleting || isUpdating}
             aria-label={t("common.actionsFor", { name: account.name })}
           >
@@ -1263,7 +1264,7 @@ function MobileAccountRow({
       >
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="inline-flex items-center justify-center rounded-md h-7 w-7 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex items-center justify-center rounded-md size-11 md:size-7 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100 hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             disabled={isDeleting || isUpdating}
             aria-label={t("common.actionsFor", { name: account.name })}
           >

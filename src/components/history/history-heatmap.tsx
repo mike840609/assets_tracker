@@ -335,8 +335,8 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
           aria-label={`${t("legendLoss")} – ${t("legendGain")}`}
         >
           <span aria-hidden="true">{t("legendLoss")}</span>
-          <span className="size-[10px] rounded-[2px] bg-[var(--loss)]" aria-hidden="true" />
-          <span className="size-[10px] rounded-[2px] bg-[var(--loss)]/50" aria-hidden="true" />
+          <span className="size-[10px] rounded-full bg-[var(--loss)]" aria-hidden="true" />
+          <span className="size-[10px] rounded-full bg-[var(--loss)]/50" aria-hidden="true" />
           <span
             className="size-[10px] rounded-[2px] bg-muted/40 dark:bg-muted/20"
             aria-hidden="true"
@@ -547,6 +547,11 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                         style={{ "--col": cIdx } as CSSProperties}
                         className={cn(
                           "w-[10px] h-[10px] rounded-[2px]",
+                          // Shape repeats the sign so gain/loss never rests on hue alone (CVD).
+                          !day.isFuture &&
+                            day.hasSnapshot &&
+                            (day.change ?? 0) < 0 &&
+                            "rounded-full",
                           // Only the year-to-date fills in; the blank future months stay put.
                           !day.isFuture && "history-cell-in",
                           canShowDetails &&

@@ -59,7 +59,7 @@ function GrowthTooltip({
             ? "***"
             : `${sign(p.cumulativeContributions)}${formatCurrency(p.cumulativeContributions, baseCurrency)}`
         }
-        indicatorColor="var(--chart-3)"
+        indicatorColor="var(--muted-foreground)"
       />
       <ChartTooltipRow
         label={t("seriesMarket")}
@@ -81,7 +81,7 @@ function GrowthTooltip({
               ? "***"
               : `${sign(p.cumulativeTotal)}${formatCurrency(p.cumulativeTotal, baseCurrency)}`
           }
-          indicatorColor="var(--primary)"
+          indicatorColor="var(--foreground)"
         />
       </div>
     </ChartTooltipContainer>
@@ -130,7 +130,7 @@ export const CumulativeGrowthChart = memo(function CumulativeGrowthChart({
                 <span
                   aria-hidden
                   className="inline-block h-2 w-2 rounded-full"
-                  style={{ background: "var(--chart-3)" }}
+                  style={{ background: "var(--muted-foreground)" }}
                 />
                 {t("seriesContributions")}
               </span>
@@ -146,7 +146,7 @@ export const CumulativeGrowthChart = memo(function CumulativeGrowthChart({
                 <span
                   aria-hidden
                   className="inline-block h-0.5 w-3.5 rounded-full"
-                  style={{ background: "var(--primary)" }}
+                  style={{ background: "var(--foreground)" }}
                 />
                 {t("total")}
               </span>
@@ -170,8 +170,8 @@ export const CumulativeGrowthChart = memo(function CumulativeGrowthChart({
                 >
                   <defs>
                     <linearGradient id="cg-contrib" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--chart-3)" stopOpacity={0.6} />
-                      <stop offset="100%" stopColor="var(--chart-3)" stopOpacity={0.25} />
+                      <stop offset="0%" stopColor="var(--muted-foreground)" stopOpacity={0.6} />
+                      <stop offset="100%" stopColor="var(--muted-foreground)" stopOpacity={0.25} />
                     </linearGradient>
                     <linearGradient id="cg-market" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="var(--gain)" stopOpacity={0.55} />
@@ -204,7 +204,7 @@ export const CumulativeGrowthChart = memo(function CumulativeGrowthChart({
                     dataKey="cumulativeContributions"
                     name={t("seriesContributions")}
                     stackId="g"
-                    stroke="var(--chart-3)"
+                    stroke="var(--muted-foreground)"
                     strokeWidth={1.5}
                     fill="url(#cg-contrib)"
                     isAnimationActive={isAnimationActive}
@@ -224,7 +224,7 @@ export const CumulativeGrowthChart = memo(function CumulativeGrowthChart({
                     type="monotone"
                     dataKey="cumulativeTotal"
                     name={t("total")}
-                    stroke="var(--primary)"
+                    stroke="var(--foreground)"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 3 }}

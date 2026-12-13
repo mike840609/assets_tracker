@@ -192,9 +192,10 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
           {sortOptions.map(({ field, label }) => (
             <button
               key={field}
+              type="button"
               onClick={() => handleSort(field)}
               aria-pressed={sortField === field}
-              className={`px-2 py-0.5 text-xs rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center px-2 py-0.5 text-xs rounded-full transition-colors md:min-h-0 md:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                 sortField === field
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted"

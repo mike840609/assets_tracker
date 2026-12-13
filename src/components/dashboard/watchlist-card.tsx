@@ -25,7 +25,7 @@ function HeaderLink({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="-my-3 flex min-h-11 shrink-0 items-center gap-1 text-xs text-muted-foreground md:my-0 md:min-h-0 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       {children}
       <ArrowRight className="h-3 w-3" aria-hidden="true" />

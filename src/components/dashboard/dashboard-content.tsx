@@ -370,7 +370,7 @@ async function TrendSection({ userId, baseCurrency }: { userId: string; baseCurr
               names the History destination inline. Desktop uses the sidebar route. */}
             <Link
               href="/history"
-              className="md:hidden mt-3 flex items-center justify-between gap-2 rounded-sm border-t border-border/40 pt-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="md:hidden mt-3 flex min-h-11 items-center justify-between gap-2 rounded-sm border-t border-border/40 pt-3 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <span className="flex items-center gap-1.5">
                 <History className="h-3.5 w-3.5" aria-hidden="true" />

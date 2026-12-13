@@ -1,3 +1,5 @@
+import { CHART_SERIES_COLORS } from "@/lib/chart-palette";
+
 /**
  * Shared account color palette for the portfolio heatmap and the accounts table.
  *
@@ -7,14 +9,7 @@
  * source of truth here. Colors are schema-aware design tokens (chart spectrum),
  * not raw palette values, per DESIGN.md's chart-color boundary.
  */
-export const ACCOUNT_HEATMAP_COLORS = [
-  "var(--primary)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-9)",
-  "var(--chart-8)",
-  "var(--chart-4)",
-] as const;
+export const ACCOUNT_HEATMAP_COLORS = CHART_SERIES_COLORS;
 
 /**
  * Map asset account ids to a heatmap color. Mirrors the heatmap's assignment:

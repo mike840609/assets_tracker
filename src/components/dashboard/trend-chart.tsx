@@ -349,7 +349,9 @@ export function TrendChart({
           )}
         </div>
         {!hideRangeFilter && (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-0.5">
+          // Below md the group dissolves into the header: $/% sits beside the title and the
+          // range chips take their own full row (44px targets don't fit on one line).
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-0.5 max-md:contents">
             <SegmentedControl
               variant="pill"
               size="xs"
@@ -357,9 +359,9 @@ export function TrendChart({
               value={range}
               onValueChange={setRange}
               aria-label={t("title")}
-              className="justify-end gap-0.5 p-0"
+              className="justify-end gap-0.5 p-0 max-md:order-1 max-md:w-full max-md:justify-between"
             />
-            <div className="mx-1 h-3 w-px bg-border" />
+            <div className="mx-1 h-3 w-px bg-border max-md:hidden" />
             <SegmentedControl
               variant="pill"
               size="xs"
@@ -370,7 +372,7 @@ export function TrendChart({
               value={pctMode}
               onValueChange={setPctMode}
               aria-label={t("valueModeLabel")}
-              className="gap-0 bg-muted p-0.5"
+              className="gap-0 md:bg-muted md:p-0.5"
               itemClassName="tabular-nums"
             />
           </div>

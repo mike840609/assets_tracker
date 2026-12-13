@@ -10,8 +10,8 @@ interface Props {
 }
 
 /**
- * Drop-in replacement for the page-level <h2> that drives the iOS 11+
- * large-title navigation bar pattern.
+ * The page's one <h1> (the app brand in the sidebar and mobile bar is not a
+ * heading). Drives the iOS 11+ large-title navigation bar pattern.
  *
  * On mobile: renders as a large (text-4xl) inline title and uses an
  * IntersectionObserver to tell MobileHeader when it has been scrolled
@@ -40,7 +40,7 @@ export function LargeTitleHeading({ children, className }: Props) {
   }, [setIsVisible]);
 
   return (
-    <h2
+    <h1
       ref={ref}
       className={cn(
         // mobile: iOS-style large title; desktop: existing size
@@ -49,6 +49,6 @@ export function LargeTitleHeading({ children, className }: Props) {
       )}
     >
       {children}
-    </h2>
+    </h1>
   );
 }

@@ -153,7 +153,7 @@ export const AttributionChart = memo(function AttributionChart({
                 <span
                   aria-hidden
                   className="inline-block h-2 w-2 rounded-full"
-                  style={{ background: "var(--chart-2)" }}
+                  style={{ background: "var(--muted-foreground)" }}
                 />
                 {t("attrCash")}
               </span>
@@ -222,7 +222,7 @@ export const AttributionChart = memo(function AttributionChart({
                     {chartData.map((item) => (
                       <Cell
                         key={`cash-${item.accountId}`}
-                        fill="var(--chart-2)"
+                        fill="var(--muted-foreground)"
                         opacity={Math.abs(item.cashContribution) > 0 ? 0.85 : 0.25}
                       />
                     ))}

@@ -7,20 +7,10 @@ import { useTranslations } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { formatCurrency } from "@/lib/currencies";
 import type { NetWorthSummary } from "@/lib/types";
+import { CHART_SERIES_COLORS } from "@/lib/chart-palette";
 
-// Schema-aware spectrum (see allocation-chart). Rotated to start at --chart-3
-// so this module stays visually distinct from the allocation donut beside it.
-const COLORS = [
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-6)",
-  "var(--chart-7)",
-  "var(--chart-8)",
-  "var(--chart-9)",
-];
+// Rotated so this module stays visually distinct from the allocation donut beside it.
+const COLORS = [...CHART_SERIES_COLORS.slice(2), ...CHART_SERIES_COLORS.slice(0, 2)];
 
 export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary }) {
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -63,8 +53,11 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
           <div
             className={`relative transition-[filter] duration-300 ${privacyMode ? "blur-sm pointer-events-none select-none" : ""}`}
           >
-            {/* Proportion bar — segments sized by share, hover-linked to the list */}
+            {/* Proportion bar — segments sized by share, hover-linked to the list.
+                Decorative: the ranked list below carries the same data as text and
+                is the interactive surface (a 3px segment is no usable target). */}
             <div
+              aria-hidden
               className="flex w-full h-3 gap-0.5 overflow-hidden rounded-full bg-muted/40 ring-1 ring-inset ring-foreground/5"
               style={{
                 transform: reduceMotion || grown ? "scaleX(1)" : "scaleX(0)",
@@ -75,17 +68,11 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
               {data.map((item, index) => {
                 const dimmed = activeIndex !== -1 && activeIndex !== index;
                 return (
-                  <button
+                  <div
                     key={item.name}
-                    type="button"
-                    aria-label={`${item.name} ${item.percentage}%`}
                     onMouseEnter={() => setActiveIndex(index)}
                     onMouseLeave={() => setActiveIndex(-1)}
-                    onFocus={() => setActiveIndex(index)}
-                    onBlur={() => setActiveIndex(-1)}
-                    onTouchStart={() => setActiveIndex(index)}
-                    onTouchEnd={() => setActiveIndex(-1)}
-                    className="h-full min-w-[3px] cursor-pointer transition-opacity duration-200 first:rounded-l-full last:rounded-r-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-full min-w-[3px] transition-opacity duration-200 first:rounded-l-full last:rounded-r-full"
                     style={{
                       flexGrow: item.value,
                       flexBasis: 0,

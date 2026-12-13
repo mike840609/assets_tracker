@@ -33,8 +33,9 @@ const itemVariants: Record<SegmentedControlVariant, string> = {
 };
 
 const indicatorVariants: Record<SegmentedControlVariant, string> = {
-  pill: "absolute inset-0 bg-primary",
-  boxed: "absolute inset-0 border border-border bg-background shadow-sm",
+  // Mobile items are 44px tall; the visible pill stays compact inside the hit area.
+  pill: "absolute inset-x-0 inset-y-1.5 bg-primary md:inset-0",
+  boxed: "absolute inset-x-0 inset-y-1.5 border border-border bg-background shadow-sm md:inset-0",
   underline: "absolute inset-x-0 bottom-0 h-0.5 bg-primary",
 };
 
@@ -94,6 +95,9 @@ function SegmentedControl<T extends string>({
             "relative shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
             itemVariants[variant],
             variant !== "underline" && sizeVariants[size],
+            // Touch: ≥44px hit area on mobile, desktop keeps the dense size.
+            variant !== "underline" &&
+              "inline-flex min-h-11 min-w-11 items-center justify-center md:min-h-0 md:min-w-0",
             variant === "underline" && "text-sm font-medium capitalize",
             itemClassName,
           )}

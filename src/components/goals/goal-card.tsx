@@ -118,7 +118,7 @@ export function GoalCard({ data, baseCurrency, accounts, defaultCurrency }: Goal
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-9 w-9 p-0 text-muted-foreground hover:text-foreground"
+                className="size-11 p-0 text-muted-foreground md:size-9 hover:text-foreground"
                 aria-label={t("aria.editGoal", { name: goal.name })}
                 onClick={() => setEditOpen(true)}
               >
@@ -127,7 +127,7 @@ export function GoalCard({ data, baseCurrency, accounts, defaultCurrency }: Goal
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                className="size-11 p-0 text-muted-foreground md:size-9 hover:text-destructive"
                 aria-label={t("aria.deleteGoal", { name: goal.name })}
                 onClick={() => setConfirmOpen(true)}
                 disabled={deleting}

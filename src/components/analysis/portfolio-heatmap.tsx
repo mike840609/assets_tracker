@@ -431,14 +431,6 @@ export function PortfolioHeatmap({
             </CardDescription>
           </div>
           <div className="flex w-full max-w-full shrink-0 flex-col gap-2 sm:w-auto sm:items-end">
-            <div className="w-full rounded-lg border border-border/60 bg-background/60 px-2.5 py-1.5 text-xs text-muted-foreground sm:w-fit">
-              <span className="font-medium">{t("heatmapTotalAssetsLabel")}</span>{" "}
-              <span className="tabular-nums text-foreground">
-                {privacyMode
-                  ? HIDDEN
-                  : formatCurrency(summary.totalAssets, summary.baseCurrency, true)}
-              </span>
-            </div>
             {unpricedCount > 0 && !privacyMode && (
               <div className="inline-flex w-full max-w-full items-start gap-1.5 rounded-lg border border-warning/25 bg-warning/10 px-2.5 py-1.5 text-xs text-warning sm:w-fit sm:max-w-[18rem]">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />

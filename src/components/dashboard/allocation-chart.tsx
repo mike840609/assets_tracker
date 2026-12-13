@@ -10,20 +10,9 @@ import { useDensity } from "@/components/layout/density-context";
 import { formatCurrency } from "@/lib/currencies";
 import { useChartAnimation } from "@/hooks/use-chart-animation";
 import type { NetWorthSummary } from "@/lib/types";
+import { CHART_SERIES_COLORS } from "@/lib/chart-palette";
 
-// Schema-aware spectrum: --chart-1..5 re-tint with the selected color schema
-// (chart-1 is the accent), --chart-6..9 stay as the supplementary spectrum.
-const COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-6)",
-  "var(--chart-7)",
-  "var(--chart-8)",
-  "var(--chart-9)",
-];
+const COLORS = CHART_SERIES_COLORS;
 
 export function AllocationChart({ summary }: { summary: NetWorthSummary }) {
   const containerRef = useRef<HTMLDivElement>(null);

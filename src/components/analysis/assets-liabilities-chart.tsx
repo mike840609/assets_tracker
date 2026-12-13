@@ -70,7 +70,7 @@ function AssetsTooltip({
         <ChartTooltipRow
           label={t("seriesNetWorth")}
           value={privacyMode ? "***" : formatCurrency(entry.netWorth ?? 0, baseCurrency)}
-          indicatorColor="var(--primary)"
+          indicatorColor="var(--foreground)"
         />
       </div>
     </ChartTooltipContainer>
@@ -149,7 +149,7 @@ export const AssetsLiabilitiesChart = memo(function AssetsLiabilitiesChart({
                 <span
                   aria-hidden
                   className="inline-block h-0.5 w-3.5 rounded-full"
-                  style={{ background: "var(--primary)" }}
+                  style={{ background: "var(--foreground)" }}
                 />
                 {t("seriesNetWorth")}
               </span>
@@ -223,7 +223,7 @@ export const AssetsLiabilitiesChart = memo(function AssetsLiabilitiesChart({
                   <Line
                     type="monotone"
                     dataKey="netWorth"
-                    stroke="var(--primary)"
+                    stroke="var(--foreground)"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 3 }}

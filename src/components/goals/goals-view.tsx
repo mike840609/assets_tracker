@@ -399,7 +399,7 @@ export function GoalsView({
                   )}
                   <Button
                     onClick={() => setCreateOpen(true)}
-                    className="order-last w-full sm:order-none sm:w-auto sm:flex-none"
+                    className="order-last h-11 w-full sm:order-none sm:w-auto sm:flex-none md:h-8"
                   >
                     <Plus className="h-4 w-4" />
                     {t("addGoal")}

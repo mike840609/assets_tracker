@@ -375,25 +375,20 @@ export function AccountDetail({
               />
             </div>
           ) : (
-            <h2
-              className="group inline-flex items-center gap-1.5 text-2xl font-bold tracking-tight cursor-pointer hover:text-primary hover:bg-accent/50 rounded-md px-1.5 -mx-1.5 py-0.5 transition-colors"
-              onClick={() => setIsEditingName(true)}
-              role="button"
-              tabIndex={0}
-              aria-label={t("accountDetail.editName")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setIsEditingName(true);
-                }
-              }}
-            >
-              <span className="truncate">{account.name}</span>
-              <Pencil
-                aria-hidden
-                className="h-3.5 w-3.5 opacity-0 group-hover:opacity-60 transition-opacity shrink-0"
-              />
-            </h2>
+            <h1 className="text-2xl font-bold tracking-tight">
+              <button
+                type="button"
+                className="group inline-flex max-w-full items-center gap-1.5 cursor-pointer hover:text-primary hover:bg-accent/50 rounded-md px-1.5 -mx-1.5 py-0.5 transition-colors"
+                onClick={() => setIsEditingName(true)}
+                title={t("accountDetail.editName")}
+              >
+                <span className="truncate">{account.name}</span>
+                <Pencil
+                  aria-hidden
+                  className="h-3.5 w-3.5 opacity-0 group-hover:opacity-60 transition-opacity shrink-0"
+                />
+              </button>
+            </h1>
           )}
           <div className="flex items-center gap-2 mt-1.5">
             <Badge variant={account.type === "ASSET" ? "default" : "destructive"}>

@@ -212,6 +212,20 @@ export function AnalysisView({
           )}
         >
           <FreshnessBadge kind="snapshot" timestamp={latestSnapshotAt} mobileShort />
+          {/* ponytail: hidden below sm, where badge + range pill already fill the bar. */}
+          {hasData && series && (
+            <nav aria-label={t("sectionNav")} className="ml-auto hidden items-center gap-1 sm:flex">
+              {(["movement", "composition"] as const).map((id) => (
+                <a
+                  key={id}
+                  href={`#analysis-${id}`}
+                  className="inline-flex h-11 items-center rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground md:h-8"
+                >
+                  {t(`${id}SectionTitle`)}
+                </a>
+              ))}
+            </nav>
+          )}
           <SegmentedControl
             variant="pill"
             size="sm"
@@ -293,8 +307,9 @@ export function AnalysisView({
                     so each question reads as its own group; desktop keeps them tighter. */}
                 <div className={isCompact ? "space-y-3" : "space-y-6 xl:space-y-4"}>
                   <section
+                    id="analysis-movement"
                     aria-label={`${t("cashFlow")} / ${t("cumulativeGrowth")} / ${t("investmentCostBasis")} / ${t("returnTrend")}`}
-                    className={isCompact ? "space-y-2" : "space-y-3"}
+                    className={cn("scroll-mt-16", isCompact ? "space-y-2" : "space-y-3")}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-2">
                       <div>
@@ -347,8 +362,9 @@ export function AnalysisView({
                   </section>
 
                   <section
+                    id="analysis-composition"
                     aria-label={`${t("categoryTrend")} / ${t("attribution")}`}
-                    className={isCompact ? "space-y-2" : "space-y-3"}
+                    className={cn("scroll-mt-16", isCompact ? "space-y-2" : "space-y-3")}
                   >
                     <div className="flex flex-wrap items-end justify-between gap-2">
                       <div>
