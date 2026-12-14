@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { getSession } from "@/lib/auth-session";
 import { DashboardContent } from "@/components/dashboard/dashboard-content";
@@ -45,7 +47,9 @@ export default function DashboardPage() {
   return (
     <>
       <DocumentTitle navKey="dashboard" />
-      <DashboardPageContent />
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardPageContent />
+      </Suspense>
     </>
   );
 }

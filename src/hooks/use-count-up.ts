@@ -3,15 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-export function useCountUp(end: number, duration: number = 1000) {
+export function useCountUp(end: number, duration: number = 1000, initialValue = 0) {
   const shouldReduceMotion = useReducedMotion();
-  const [count, setCount] = useState(0);
-  // The value the next animation starts from. 0 on first mount gives the intro
-  // count-up; afterward it holds the last displayed figure so a value change
-  // (e.g. net worth after a price refresh) rolls from the previous number to the
-  // new one — conveying the change — instead of snapping back to zero and
-  // replaying the load animation.
-  const fromRef = useRef(0);
+  const [count, setCount] = useState(initialValue);
+  // Refreshes always animate from the last displayed value.
+  const fromRef = useRef(initialValue);
 
   useEffect(() => {
     if (shouldReduceMotion) {
@@ -22,6 +18,7 @@ export function useCountUp(end: number, duration: number = 1000) {
     }
 
     const from = fromRef.current;
+    if (from === end) return;
     let cancelled = false;
     let startTimestamp: number | null = null;
     const step = (timestamp: number) => {
