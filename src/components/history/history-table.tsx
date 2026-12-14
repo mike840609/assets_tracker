@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import { Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,26 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
   const latestSnapshotAt = snapshots.at(-1)?.createdAt ?? null;
 
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const table = useRef<HTMLDivElement>(null);
+  const lastRow = useRef<HTMLDivElement>(null);
+  const boundaryId = snapshots[snapshots.length - limit]?.id;
+  useEffect(() => {
+    if (!table.current || !lastRow.current || limit >= snapshots.length) return;
+    // Observe the actual boundary so a scroll before hydration (or a restored
+    // scroll position) also loads the next batch without another scroll event.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          setLimit(limit + PAGE_SIZE);
+        }
+      },
+      { root: table.current, rootMargin: "0px 0px 480px" },
+    );
+    observer.observe(lastRow.current);
+    return () => observer.disconnect();
+  }, [boundaryId, limit, snapshots.length]);
+
   const { edit, editor } = useSnapshotLabelEditor();
   const monthGroups = useMemo(() => {
     // The oldest visible row still compares against its predecessor off screen.
@@ -78,12 +98,7 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
       ) : (
         <div
           role="table"
-          onScroll={({ currentTarget }) => {
-            const { scrollHeight, scrollTop, clientHeight } = currentTarget;
-            if (limit < snapshots.length && scrollHeight - scrollTop <= clientHeight * 2) {
-              setLimit(limit + PAGE_SIZE);
-            }
-          }}
+          ref={table}
           aria-label={t("title")}
           tabIndex={0}
           className="max-h-[min(480px,55vh)] overflow-y-auto space-y-4 pr-1"
@@ -132,6 +147,7 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
                     // cost to the visible window instead of the whole series.
                     <div
                       key={row.id}
+                      ref={row.id === boundaryId ? lastRow : undefined}
                       className="[contain-intrinsic-size:auto_3.5rem] [content-visibility:auto]"
                     >
                       {index > 0 && <div aria-hidden="true" className="h-px bg-border/60 mx-4" />}

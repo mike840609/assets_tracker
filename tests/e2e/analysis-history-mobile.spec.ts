@@ -12,13 +12,23 @@ test("analysis #history deep link still renders HistoryView on mobile", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only #history tab.");
   test.skip(!hasAnalysisFixtureDatabase(), "Populated Analysis QA requires DATABASE_URL.");
-  const fixture = await seedAnalysisFixture(E2E_MOBILE_EMAIL);
+  const fixture = await seedAnalysisFixture(E2E_MOBILE_EMAIL, 61);
 
   try {
     await authenticateAnalysisFixture(page.context(), fixture);
     await page.goto("/analysis#history");
     await expect(page.getByText("All Snapshots")).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole("table")).toBeVisible();
+    const table = page.getByRole("table");
+    const rows = table.getByRole("rowheader");
+    await expect(rows).toHaveCount(60);
+    await table.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(rows).toHaveCount(fixture.snapshotDates.length);
+    await rows.last().getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByText("Net Worth Trend")).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Movement/ })).toHaveCount(0);
   } finally {
