@@ -9,7 +9,9 @@ import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { NetWorthSummary } from "@/lib/types";
-import { TrendingUp, TrendingDown, Layers, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, Layers, Wallet, Minus } from "lucide-react";
+import { formatCalendarDay } from "@/lib/chart-formatters";
+import { deltaDirection } from "@/lib/net-worth-delta";
 
 const HIDDEN = "***";
 
@@ -95,19 +97,30 @@ export function NetWorthCard({
       ? (delta / Math.abs(previousNetWorth)) * 100
       : null;
 
-  const isPositive = delta !== null && delta >= 0;
+  const direction = delta === null ? null : deltaDirection(delta);
   const deltaColor =
-    delta === null ? "" : isPositive ? "text-[var(--gain-ink)]" : "text-[var(--loss-ink)]";
+    direction === "up"
+      ? "text-[var(--gain-ink)]"
+      : direction === "down"
+        ? "text-[var(--loss-ink)]"
+        : "text-muted-foreground";
   const bgDeltaColor =
-    delta === null ? "" : isPositive ? "md:bg-[var(--gain)]/10" : "md:bg-[var(--loss)]/10";
-  const deltaSign = delta !== null && delta > 0 ? "+" : "";
+    direction === "up"
+      ? "md:bg-[var(--gain)]/10"
+      : direction === "down"
+        ? "md:bg-[var(--loss)]/10"
+        : "md:bg-muted";
+  const deltaSign = direction === "up" ? "+" : "";
+  const DeltaIcon = direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;
   const snapshotLabel = previousSnapshotDate
-    ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(
-        new Date(previousSnapshotDate),
-      )
+    ? formatCalendarDay(previousSnapshotDate, locale)
     : null;
   const meshClass =
-    delta === null ? "hero-mesh-neutral" : isPositive ? "hero-mesh-positive" : "hero-mesh-negative";
+    direction === "up"
+      ? "hero-mesh-positive"
+      : direction === "down"
+        ? "hero-mesh-negative"
+        : "hero-mesh-neutral";
 
   const hasChange = delta !== null && pct !== null;
   const assetCount = summary.accounts.filter((a) => a.type === "ASSET").length;
@@ -175,13 +188,9 @@ export function NetWorthCard({
                 <div
                   className={`inline-flex items-center gap-1.5 md:px-2.5 md:py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
                 >
-                  {isPositive ? (
-                    <TrendingUp className="h-3.5 w-3.5 max-md:hidden shrink-0" />
-                  ) : (
-                    <TrendingDown className="h-3.5 w-3.5 max-md:hidden shrink-0" />
-                  )}
+                  <DeltaIcon className="h-3.5 w-3.5 max-md:hidden shrink-0" aria-hidden="true" />
                   <FitCurrency
-                    amount={delta}
+                    amount={direction === "flat" ? 0 : delta}
                     currency={baseCurrency}
                     prefix={deltaSign}
                     privacy={privacyMode}
@@ -191,7 +200,7 @@ export function NetWorthCard({
                 <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
                   <span className="md:hidden">(</span>
                   {deltaSign}
-                  {pct.toFixed(2)}%<span className="md:hidden">)</span>
+                  {(direction === "flat" ? 0 : pct).toFixed(2)}%<span className="md:hidden">)</span>
                 </span>
               </div>
             </div>

@@ -266,6 +266,34 @@ describe("computeAnalysisRangeSeries — hasUnattributedAccounts", () => {
   });
 });
 
+describe("computeAnalysisRangeSeries — total-only snapshots at the range start", () => {
+  // The first two snapshots predate per-account breakdowns (totals only).
+  const legacyStart: RawHistoryData = {
+    ...rawHistory,
+    snapshots: rawHistory.snapshots.map((s, i) => (i < 2 ? { ...s, accountValues: {} } : s)),
+  };
+
+  it("reports no breakdown start when the range's own baseline has a breakdown", () => {
+    const series = computeAllRangeSeries(snapshots, legacyStart, accountCashFlow, NOW);
+    expect(series.YTD.breakdownStartIso).toBeNull();
+    expect(series["1Y"].breakdownStartIso).toBeNull();
+  });
+
+  it("starts attribution at the first breakdown and reports that date", () => {
+    const series = computeAllRangeSeries(snapshots, legacyStart, accountCashFlow, NOW);
+    expect(series["2Y"].breakdownStartIso).toBe("2025-05-31");
+    expect(series.All.breakdownStartIso).toBe("2025-05-31");
+    // 150 → 190 with 50 + 25 deposited since May 2025.
+    expect(series.All.attributionItems[0]).toMatchObject({
+      startValue: 150,
+      endValue: 190,
+      totalDelta: 40,
+      cashContribution: 75,
+      marketPerformance: -35,
+    });
+  });
+});
+
 describe("computeAnalysisRangeSeries — money without a deposit record", () => {
   // 6M on 12 Nov 2026 → range May–Nov. "new" brokerage is added in July with 100k.
   const now = new Date("2026-11-12T04:00:00Z");

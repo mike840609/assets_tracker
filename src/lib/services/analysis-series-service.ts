@@ -12,6 +12,7 @@ import {
   buildCashFlowBuckets,
   buildCumulativeGrowth,
   aggregateCategoryHistory,
+  attributionStart,
   computePerformanceAttribution,
   computeInvestmentReturn,
   computeInvestmentReturnSeries,
@@ -95,6 +96,11 @@ export function computeAnalysisRangeSeries(
 
   const filteredRawSnapshots = rawHistory.snapshots.filter((s) => s.date >= rangeStartIso);
   const rangeRawSnapshots = withBaseline(rawHistory.snapshots, filteredRawSnapshots);
+  // Legacy total-only snapshots at the range start are skipped by attribution;
+  // surface where it really starts so its totals aren't read against the range.
+  const start = attributionStart(rangeRawSnapshots, flowStartMonthKey);
+  const breakdownStartIso =
+    start && start.startSnap !== rangeRawSnapshots[0] ? start.startSnap.date : null;
   const hasUnattributedAccounts = rawHistory.unattributedDates.some(
     (date) => date >= rangeStartIso,
   );
@@ -136,6 +142,7 @@ export function computeAnalysisRangeSeries(
     investmentReturnPct,
     returnTrend,
     rangeStartIso,
+    breakdownStartIso,
     hasUnattributedAccounts,
   };
 }

@@ -139,3 +139,23 @@ test("desktop profile menu keeps privacy and settings accessible at both widths"
   await item(/Settings/).click();
   await expect(page).toHaveURL(/\/settings$/, { timeout: 20000 });
 });
+
+test("desktop command palette finds an account by name and opens it", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium");
+  await page.goto("/accounts", { waitUntil: "networkidle" });
+  const link = page.locator('main a[href^="/accounts/"]').first();
+  test.skip((await link.count()) === 0, "needs at least one account");
+  const name = (await link.innerText()).split("\n")[0].trim();
+  const href = (await link.getAttribute("href"))!;
+
+  await page.goto("/", { waitUntil: "networkidle" }); // the shortcut listener attaches on hydration
+  await page.keyboard.press("ControlOrMeta+k");
+  const input = page.getByRole("combobox");
+  await expect(input).toBeVisible({ timeout: 15000 });
+  const result = page.getByRole("option").filter({ hasText: name });
+  await expect(result).toHaveCount(0); // data rows wait for a query
+  await input.fill(name);
+  await expect(result.first()).toBeVisible();
+  await result.first().click();
+  await expect(page).toHaveURL(new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"));
+});

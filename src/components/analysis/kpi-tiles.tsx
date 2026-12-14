@@ -9,7 +9,7 @@ import { useDensity } from "@/components/layout/density-context";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import type { AnalysisKpis } from "@/lib/services/analysis-service";
-import { formatMonthLabel } from "@/lib/chart-formatters";
+import { formatCalendarDay, formatMonthLabel } from "@/lib/chart-formatters";
 
 interface Props {
   kpis: AnalysisKpis;
@@ -17,6 +17,8 @@ interface Props {
   rangeLabel: string;
   /** Range's investment return as a fraction (0.072 = +7.2%); null = not computable. */
   investmentReturnPct: number | null;
+  /** First per-account breakdown, when later than the range start. */
+  returnSinceIso?: string | null;
 }
 
 type Tone = "positive" | "negative" | "neutral";
@@ -222,7 +224,13 @@ function MetricRow({
   );
 }
 
-export function KpiTiles({ kpis, baseCurrency, rangeLabel, investmentReturnPct }: Props) {
+export function KpiTiles({
+  kpis,
+  baseCurrency,
+  rangeLabel,
+  investmentReturnPct,
+  returnSinceIso,
+}: Props) {
   const t = useTranslations("analysis");
   const locale = useLocale();
   const { privacyMode } = usePrivacyMode();
@@ -262,7 +270,13 @@ export function KpiTiles({ kpis, baseCurrency, rangeLabel, investmentReturnPct }
         display={returnDisplay}
         currency={baseCurrency}
         privacyMode={privacyMode}
-        subtitle={t("portfolioReturnHint")}
+        subtitle={
+          returnSinceIso
+            ? t("portfolioReturnHintSince", {
+                date: formatCalendarDay(returnSinceIso, locale, true),
+              })
+            : t("portfolioReturnHint")
+        }
         tone={
           privacyMode || investmentReturnPct === null ? "neutral" : toneFor(investmentReturnPct)
         }

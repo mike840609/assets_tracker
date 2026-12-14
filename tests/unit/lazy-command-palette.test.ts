@@ -72,7 +72,7 @@ beforeEach(() => {
     dispatchEvent: vi.fn(),
   });
 
-  LazyCommandPalette();
+  LazyCommandPalette({ accounts: Promise.resolve([]) });
 });
 
 afterEach(() => {

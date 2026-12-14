@@ -106,3 +106,16 @@ export function attachMonthLabels<T extends { monthKey: string }>(
     label: formatMonthLabel(p.monthKey, locale),
   }));
 }
+
+/**
+ * Label for a calendar day stored as UTC midnight ("2026-03-14" or its ISO
+ * timestamp). Formatting in UTC keeps the day from shifting in the viewer's zone.
+ */
+export function formatCalendarDay(iso: string, locale: string, withYear = false): string {
+  return new Date(iso).toLocaleDateString(locale, {
+    ...(withYear && { year: "numeric" }),
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

@@ -279,6 +279,7 @@ export function AnalysisView({
                           baseCurrency={baseCurrency}
                           rangeLabel={activeRangeLabel}
                           investmentReturnPct={series.investmentReturnPct}
+                          returnSinceIso={series.breakdownStartIso}
                         />
                       </div>
                     </div>
@@ -377,6 +378,7 @@ export function AnalysisView({
                             <LazyAttributionChart
                               items={series.attributionItems}
                               baseCurrency={baseCurrency}
+                              sinceIso={series.breakdownStartIso}
                             />
                           </Card>
                         </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   BarChart3,
@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+import type { SearchAccount } from "@/components/dashboard/quick-accounts";
 import { signOut } from "next-auth/react";
 import {
   CommandDialog,
@@ -38,6 +39,7 @@ interface DesktopCommandPaletteDialogProps {
   onRefreshPrices: () => void;
   onCreateNew: () => void;
   onAddItem: () => void;
+  accounts: Promise<SearchAccount[]>;
 }
 
 export function DesktopCommandPaletteDialog({
@@ -49,7 +51,10 @@ export function DesktopCommandPaletteDialog({
   onRefreshPrices,
   onCreateNew,
   onAddItem,
+  accounts,
 }: DesktopCommandPaletteDialogProps) {
+  const items = use(accounts);
+  const [query, setQuery] = useState("");
   const [isMac] = useState(
     () => typeof window !== "undefined" && navigator.userAgent.includes("Mac"),
   );
@@ -74,12 +79,60 @@ export function DesktopCommandPaletteDialog({
   const sidebarShortcut = isMac ? "⌘\\" : "Ctrl+\\";
   const paletteShortcut = isMac ? "⌘K" : "Ctrl+K";
   const goShortcut = t("commandPalette.goSequence");
+  const accountPath = (id: string) => "/accounts/" + encodeURIComponent(id);
+  const go = (href: string) => {
+    onNavigate(href);
+    onOpenChange(false);
+  };
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} className="top-[22%] translate-y-0">
-      <CommandInput placeholder={t("commandPalette.placeholder")} />
+      <CommandInput
+        value={query}
+        onValueChange={setQuery}
+        placeholder={t("commandPalette.placeholder")}
+      />
       <CommandList className="max-h-[70vh]">
         <CommandEmpty>{t("commandPalette.noResults")}</CommandEmpty>
+        {/* Data results only once the user types, so an empty palette stays a
+            command menu rather than a long account list. */}
+        {query.trim() && (
+          <>
+            <CommandGroup heading={t("nav.accounts")}>
+              {items.map((a) => (
+                <CommandItem
+                  key={a.id}
+                  value={a.id}
+                  keywords={[a.name, a.currency]}
+                  onSelect={() => go(accountPath(a.id))}
+                >
+                  <Wallet className="mr-2 h-4 w-4" />
+                  <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                  <span className="text-xs text-muted-foreground">{a.currency}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandGroup heading={t("commandPalette.groupHoldings")}>
+              {items.flatMap((a) =>
+                a.holdings.map(({ symbol, name }, index) => (
+                  <CommandItem
+                    key={a.id + "-" + index}
+                    value={a.id + "-" + index}
+                    keywords={[symbol, name, a.name]}
+                    onSelect={() => go(accountPath(a.id))}
+                  >
+                    <ChartCandlestick className="mr-2 h-4 w-4" />
+                    <span className="shrink-0">{symbol}</span>
+                    <span className="min-w-0 flex-1 truncate text-muted-foreground">{name}</span>
+                    <span className="max-w-[40%] truncate text-xs text-muted-foreground">
+                      {a.name}
+                    </span>
+                  </CommandItem>
+                )),
+              )}
+            </CommandGroup>
+          </>
+        )}
         <CommandGroup heading={t("commandPalette.groupShortcuts")}>
           <CommandItem value={`shortcut ${paletteShortcut} open command palette`}>
             {t("commandPalette.openPalette")}

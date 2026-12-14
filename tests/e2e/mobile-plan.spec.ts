@@ -57,6 +57,34 @@ test.describe("mobile Plan hub", () => {
     );
   });
 
+  test("mobile dashboard Plan links open their own tab", async ({ page, request }, testInfo) => {
+    test.skip(testInfo.project.name !== "Mobile Chrome", "Mobile-only tab flow");
+
+    // A fresh install shows onboarding instead of the Plan cards; one account is enough.
+    const response = await request.post("/api/accounts", {
+      data: {
+        name: `E2E plan links ${Date.now()}`,
+        type: "ASSET",
+        category: "BANK",
+        currency: "USD",
+        cashBalance: 1000,
+      },
+    });
+    expect(response.status()).toBe(201);
+    const { id } = (await response.json()).data;
+    try {
+      // Goal-less users get ProjectionEntryCard, others the in-card link; both lead here.
+      await page.goto("/");
+      await page.locator('main a[href*="projections"]').first().tap();
+      await expect(page).toHaveURL(/\/goals\?tab=projections$/);
+      await expect(
+        page.getByRole("tablist").getByRole("tab", { name: "Projections" }),
+      ).toHaveAttribute("aria-selected", "true");
+    } finally {
+      await request.delete(`/api/accounts/${id}`, { maxRetries: 2 });
+    }
+  });
+
   test("inactive mobile panels stay unmounted until their tab is selected", async ({
     page,
   }, testInfo) => {
