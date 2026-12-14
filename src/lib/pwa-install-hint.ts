@@ -1,4 +1,4 @@
-export type SafariPwaHintEnvironment = {
+type SafariPwaHintEnvironment = {
   userAgent: string;
   platform: string;
   maxTouchPoints: number;
@@ -22,7 +22,7 @@ export async function copyPageUrl(
   }
 }
 
-export type PublishUntilRenderedOptions = {
+type PublishUntilRenderedOptions = {
   publish: () => void;
   hasRendered: () => boolean;
   onRendered: () => void;

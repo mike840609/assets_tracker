@@ -6,7 +6,7 @@
 // `occurrenceDate ?? createdAt` (the same fallback the analysis pipeline uses
 // since PR #499), so a backdated entry shows up on its real date.
 
-export interface TransactionDateFields {
+interface TransactionDateFields {
   id: string;
   createdAt: string;
   occurrenceDate?: string | null;

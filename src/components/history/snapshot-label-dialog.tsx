@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 
-export type SnapshotLabelTarget = {
+type SnapshotLabelTarget = {
   id: string;
   date: string;
   label?: string | null;

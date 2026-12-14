@@ -1,9 +1,9 @@
-export type StandaloneEnvironment = {
+type StandaloneEnvironment = {
   displayModeStandalone: boolean;
   navigatorStandalone: boolean;
 };
 
-export type PwaInstallEligibility = {
+type PwaInstallEligibility = {
   userAgent: string;
   isStandalone: boolean;
   wasDismissed: boolean;

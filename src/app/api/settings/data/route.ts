@@ -256,10 +256,6 @@ function invalidateImportCaches(userId: string) {
   revalidateTag(`accounts:${userId}`, { expire: 0 });
   revalidateTag("goals", { expire: 0 });
   revalidateTag(`goals:${userId}`, { expire: 0 });
-  revalidateTag("calendar-entries", { expire: 0 });
-  revalidateTag(`calendar-entries:${userId}`, { expire: 0 });
-  revalidateTag("calendar-earnings", { expire: 0 });
-  revalidateTag(`calendar-earnings:${userId}`, { expire: 0 });
   revalidateTag("settings", { expire: 0 });
   revalidateTag(`settings:${userId}`, { expire: 0 });
   revalidateTag("snapshots", { expire: 0 });

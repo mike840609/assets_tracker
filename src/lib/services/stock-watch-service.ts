@@ -15,7 +15,7 @@ import { invalidateScopedTag } from "@/lib/demo/demo-cache";
 
 type MarketLogOptions = { redactIdentifiers?: boolean };
 
-export type EquityQuote = {
+type EquityQuote = {
   symbol: string;
   name: string;
   exchange: string;
@@ -192,7 +192,7 @@ export async function cacheEquityQuote(quote: EquityQuote): Promise<{
   };
 }
 
-export async function warmStockPrice(
+async function warmStockPrice(
   symbol: string,
   options: MarketLogOptions = {},
 ): Promise<{

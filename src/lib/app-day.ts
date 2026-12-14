@@ -5,7 +5,7 @@
  * (recurring materialization, "today" checks) should use this helper, not
  * the raw UTC day.
  */
-export const TAIWAN_OFFSET_MS = 8 * 60 * 60 * 1000;
+const TAIWAN_OFFSET_MS = 8 * 60 * 60 * 1000;
 
 /** UTC-midnight Date of the Taiwan calendar day containing `now`. */
 export function taiwanCalendarDay(now: Date): Date {

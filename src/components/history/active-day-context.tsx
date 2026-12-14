@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
-export type ActiveDayStore = {
+type ActiveDayStore = {
   get: () => string | null;
   set: (date: string | null) => void;
   subscribe: (listener: () => void) => () => void;
@@ -13,7 +13,7 @@ export type ActiveDayStore = {
  * the heatmap). Kept out of React state so writing it does not re-render the
  * shared ancestor — only components that call useActiveDate() re-render.
  */
-export function createActiveDayStore(): ActiveDayStore {
+function createActiveDayStore(): ActiveDayStore {
   let activeDate: string | null = null;
   const listeners = new Set<() => void>();
   return {
@@ -45,7 +45,7 @@ const INERT_STORE: ActiveDayStore = {
 
 const ActiveDayContext = createContext<ActiveDayStore>(INERT_STORE);
 
-export const ActiveDayProvider = ActiveDayContext.Provider;
+const ActiveDayProvider = ActiveDayContext.Provider;
 
 /**
  * Wraps a subtree that pairs a HistoryHeatmap (emitter) with a TrendChart

@@ -12,9 +12,9 @@ import { rateLimitCheckWithPrune, rateLimitKeyForSubject } from "@/lib/rate-limi
 
 const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-export type DemoAccess = "deny" | "allow" | "market-refresh";
-export type DemoMarketDataAccess = "refresh-credit";
-export type MarketDataRefreshCredit = () => Promise<Response | null>;
+type DemoAccess = "deny" | "allow" | "market-refresh";
+type DemoMarketDataAccess = "refresh-credit";
+type MarketDataRefreshCredit = () => Promise<Response | null>;
 
 type WithAuthOptions = {
   demo?: DemoAccess;

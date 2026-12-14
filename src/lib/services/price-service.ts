@@ -35,7 +35,7 @@ const COINGECKO_CONCURRENCY = 2;
 const YAHOO_BUDGET_MS = 15_000;
 const COINGECKO_BUDGET_MS = 8_000;
 
-export type RefreshPricesResult = {
+type RefreshPricesResult = {
   /** Whether no price work was due, some or all due quotes persisted, or the refresh failed. */
   outcome: PriceRefreshOutcome;
   updated: number;

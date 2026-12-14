@@ -4,8 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// Node environment (no jsdom): render to static markup, the same harness
-// tests/unit/calendar-month-grid.test.ts uses. The formatter is Intl-backed and
+// Node environment (no jsdom): render to static markup. The formatter is Intl-backed and
 // defaults to a zone west of UTC — the runner's own zone is Asia/Taipei (UTC in
 // CI), where a UTC-midnight marker formatted without `timeZone` still lands on
 // the right calendar day, so the default has to be west for these assertions to

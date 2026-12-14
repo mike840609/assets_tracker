@@ -123,7 +123,6 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { revalidateTag } from "next/cache";
 import { GET, POST } from "@/app/api/settings/data/route";
 
 async function importBackup(body: unknown) {
@@ -270,7 +269,6 @@ describe("Calendar whole-app backup", () => {
         }),
       ],
     });
-    expect(revalidateTag).toHaveBeenCalledWith("calendar-entries:user_1", { expire: 0 });
   });
 
   it("imports an older backup as an empty calendar replacement", async () => {
@@ -757,7 +755,6 @@ describe("Calendar whole-app backup", () => {
         },
       ],
     });
-    expect(revalidateTag).toHaveBeenCalledWith("calendar-earnings:user_1", { expire: 0 });
   });
 
   it("restores legacy holding transaction notes longer than the editing limit", async () => {

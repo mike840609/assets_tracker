@@ -13,7 +13,7 @@ import { isTotalPriceRefreshFailure, type PriceRefreshOutcome } from "@/lib/pric
  * rate limits regardless of what this module does.
  */
 
-export type RefreshOutcome =
+type RefreshOutcome =
   // `ratesFetchFailed` marks a degraded success: prices refreshed (or were
   // fresh) but the external FX fetch failed, so conversions may use stale rates.
   | { status: "updated"; prices: number; rates: number; changed: number; ratesFetchFailed: boolean }

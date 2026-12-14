@@ -41,9 +41,17 @@ export function formatAmountInput(value: number, maxFractionDigits = 2): string 
  * unit price such as 0.00001234) is rounded when the field is re-rendered, and
  * the rounded number is what gets saved.
  */
-export const HOLDING_AMOUNT_FRACTION_DIGITS = 8;
+const HOLDING_AMOUNT_FRACTION_DIGITS = 8;
 
 /** {@link formatAmountInput} at the scale holding quantities and unit prices are stored with. */
 export function formatHoldingAmountInput(value: number): string {
   return formatAmountInput(value, HOLDING_AMOUNT_FRACTION_DIGITS);
+}
+
+export function parseQuickAddUnitPrice(value: string): { value?: number; error?: "invalid" } {
+  const normalized = value.replace(/,/g, "").trim();
+  if (!normalized) return { value: undefined };
+  const parsed = parseAmountInput(normalized);
+  if (!Number.isFinite(parsed) || parsed <= 0) return { error: "invalid" };
+  return { value: parsed };
 }

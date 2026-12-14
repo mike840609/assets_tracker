@@ -4,7 +4,7 @@ import type { Session } from "next-auth";
 import { auth } from "@/auth";
 import { resolvePrincipal, type AuthPrincipal } from "@/lib/auth-principal";
 
-export type AuthContext =
+type AuthContext =
   | { status: "anonymous" }
   | { status: "missing"; sessionKind: "demo" | "formal" }
   | { status: "demo-expired"; userId: string }

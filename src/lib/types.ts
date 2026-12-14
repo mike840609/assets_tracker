@@ -91,9 +91,9 @@ export const CALENDAR_ENTRY_CATEGORIES = [
   "OTHER",
 ] as const;
 
-export type CalendarEntryCategoryValue = (typeof CALENDAR_ENTRY_CATEGORIES)[number];
+type CalendarEntryCategoryValue = (typeof CALENDAR_ENTRY_CATEGORIES)[number];
 
-export type SerializedCalendarEntry = {
+type SerializedCalendarEntry = {
   id: string;
   userId: string;
   title: string;

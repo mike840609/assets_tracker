@@ -28,6 +28,7 @@ import type { SearchResult } from "./holding-search";
 import {
   maskAmountInput,
   parseAmountInput,
+  parseQuickAddUnitPrice,
   formatAmountInput,
   formatHoldingAmountInput,
 } from "@/lib/amount-input";
@@ -52,14 +53,6 @@ const ASSET_TYPE_TO_CATEGORY: Record<string, string> = {
 };
 
 type Mode = "stock" | "option";
-
-export function parseQuickAddUnitPrice(value: string): { value?: number; error?: "invalid" } {
-  const normalized = value.replace(/,/g, "").trim();
-  if (!normalized) return { value: undefined };
-  const parsed = parseAmountInput(normalized);
-  if (!Number.isFinite(parsed) || parsed <= 0) return { error: "invalid" };
-  return { value: parsed };
-}
 
 export function QuickAddHolding({
   open,

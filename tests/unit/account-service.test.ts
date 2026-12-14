@@ -104,8 +104,7 @@ describe("getAccountPriceMap", () => {
 // Source-level guard for the shape of the bug itself. The unit tests above pin
 // the helper's contract, but the actual #643 defect was a *convenient*
 // whole-table read added next to the scoped ones — easy to reintroduce, and
-// invisible until the table is big. Same source-inspection approach as
-// calendar-page-source.test.ts.
+// invisible until the table is big.
 describe("price reads stay scoped (#643)", () => {
   const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 

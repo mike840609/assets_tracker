@@ -478,15 +478,15 @@ export function addFirstAppearanceContributions(
 /** Account categories that count as "investments" for the portfolio return KPI. */
 const INVESTMENT_CATEGORIES = new Set(["BROKERAGE", "CRYPTO_WALLET"]);
 
-export type CostBasisTransactionType = "BUY" | "SELL" | "EDIT";
+type CostBasisTransactionType = "BUY" | "SELL" | "EDIT";
 
-export interface CostBasisTransaction {
+interface CostBasisTransaction {
   type: CostBasisTransactionType;
   quantity: number;
   unitPrice?: number | null;
 }
 
-export interface CostBasisPosition {
+interface CostBasisPosition {
   quantity: number;
   costBasis: number;
   hasCostBasis: boolean;
@@ -729,14 +729,14 @@ export function computeInvestmentReturnSeries(
 // ---------------------------------------------------------------------------
 
 /** One position in the concentration breakdown (share of total assets). */
-export interface ConcentrationPosition {
+interface ConcentrationPosition {
   label: string;
   /** 0..100 — this holding's percent of total assets. */
   pct: number;
 }
 
 /** Point-in-time portfolio concentration. */
-export interface ConcentrationResult {
+interface ConcentrationResult {
   /** Up to 5 largest positions, descending by pct. */
   top: ConcentrationPosition[];
   /** Largest single position as a percent of total assets (0 when empty). */
