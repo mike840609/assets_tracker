@@ -12,7 +12,7 @@ const SNAP_THRESHOLD = REVEAL_WIDTH * 0.4;
 const FULL_SWIPE = REVEAL_WIDTH + 80;
 const ACTION_WIDTH = 60;
 
-export interface SwipeAction {
+interface SwipeAction {
   label: string;
   icon: LucideIcon;
   color: string;

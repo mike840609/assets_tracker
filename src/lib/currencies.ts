@@ -28,7 +28,7 @@ export function getCurrencySymbol(code: string): string {
   return currency?.symbol ?? code;
 }
 
-export interface FormatCurrencyOptions {
+interface FormatCurrencyOptions {
   compact?: boolean;
   decimals?: number;
   minDecimals?: number;

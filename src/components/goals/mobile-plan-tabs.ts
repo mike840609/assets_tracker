@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 export const MOBILE_PLAN_TABS = ["watchlist", "goals", "projections"] as const;
 
 export type MobilePlanTab = (typeof MOBILE_PLAN_TABS)[number];
-export type MobileOnlyPlanTab = Exclude<MobilePlanTab, "goals">;
-export type MobilePlanPanelRenderers = Record<MobileOnlyPlanTab, () => ReactNode>;
+type MobileOnlyPlanTab = Exclude<MobilePlanTab, "goals">;
+type MobilePlanPanelRenderers = Record<MobileOnlyPlanTab, () => ReactNode>;
 
 export function parseMobilePlanTab(value: string | undefined): MobilePlanTab {
   return MOBILE_PLAN_TABS.find((tab) => tab === value) ?? "watchlist";

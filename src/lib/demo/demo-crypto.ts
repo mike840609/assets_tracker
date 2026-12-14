@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { DEMO_TICKET_TTL_MS } from "@/lib/demo/demo-policy";
 
-export type DemoLoginTicketPayload = {
+type DemoLoginTicketPayload = {
   version: 1;
   userId: string;
   visitorHash: string;

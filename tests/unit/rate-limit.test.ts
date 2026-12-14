@@ -79,18 +79,8 @@ describe("rateLimitCheckWithPrune", () => {
   });
 
   it("keeps a forwarding sentinel out of the module-memory limiter keys", () => {
-    const rateLimitModule = rateLimit as unknown as Record<string, unknown>;
-    const keyForIdentity = rateLimitModule.rateLimitKeyForIdentity as
-      | ((identity: string, purpose: string) => string)
-      | undefined;
-    const storeKeys = rateLimitModule.__getRateLimitStoreKeysForTest as
-      | (() => string[])
-      | undefined;
-
-    expect(keyForIdentity).toBeTypeOf("function");
-    expect(storeKeys).toBeTypeOf("function");
-    if (!keyForIdentity || !storeKeys) return;
-
+    const keyForIdentity = rateLimit.rateLimitKeyForIdentity;
+    const storeKeys = rateLimit.__getRateLimitStoreKeysForTest;
     const rawForwardedIp = "FORWARDED_IP_SENTINEL";
     const firstKey = keyForIdentity(rawForwardedIp, "public-demo-start");
     const secondKey = keyForIdentity(rawForwardedIp, "public-demo-quote");

@@ -12,7 +12,7 @@ import type { SerializedHolding } from "@/lib/types";
 
 export type OptionSide = "CALL" | "PUT";
 
-export interface ParsedOption {
+interface ParsedOption {
   underlying: string;
   expiration: Date;
   optionType: OptionSide;

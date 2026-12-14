@@ -24,14 +24,14 @@ import { AUTH_SECRET, isPublicDemoEnabled } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/i18n/config";
 
-export type EnsureDemoWorkspaceInput = {
+type EnsureDemoWorkspaceInput = {
   visitorToken: string;
   clientIp: string;
   locale: Locale;
   now: Date;
 };
 
-export type DemoWorkspaceIdentity = {
+type DemoWorkspaceIdentity = {
   userId: string;
   visitorHash: string;
   expiresAt: Date;

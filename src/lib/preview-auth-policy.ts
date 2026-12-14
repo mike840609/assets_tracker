@@ -1,4 +1,4 @@
-export type PreviewAuthEnvironment = {
+type PreviewAuthEnvironment = {
   nodeEnv: string | undefined;
   vercel: string | undefined;
   vercelEnv: "production" | "preview" | "development" | undefined;
@@ -6,7 +6,7 @@ export type PreviewAuthEnvironment = {
   authDisabled: string | undefined;
 };
 
-export function isTruthyFlag(value: string | undefined): boolean {
+function isTruthyFlag(value: string | undefined): boolean {
   return ["1", "true", "yes", "on"].includes((value ?? "").trim().toLowerCase());
 }
 

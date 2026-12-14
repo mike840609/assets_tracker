@@ -7,7 +7,7 @@ export type AuthPrincipal =
   | { kind: "formal"; userId: string }
   | { kind: "demo"; userId: string; expiresAt: Date };
 
-export type PrincipalResolution =
+type PrincipalResolution =
   | { status: "active"; principal: AuthPrincipal }
   | { status: "missing" }
   | { status: "demo-expired"; userId: string }

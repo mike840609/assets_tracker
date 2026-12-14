@@ -447,7 +447,6 @@ function enforceCalendarTimePair(
 }
 
 export const calendarEntryInputSchema = calendarEntryFields.superRefine(enforceCalendarTimePair);
-export const createCalendarEntrySchema = calendarEntryInputSchema;
 
 const createCalendarEarningsWatchSchema = z.object({
   symbol: z

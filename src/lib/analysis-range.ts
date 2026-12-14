@@ -1,6 +1,6 @@
 import { taiwanCalendarDay } from "@/lib/app-day";
 
-export interface AnalysisRange<T extends { date: string }> {
+interface AnalysisRange<T extends { date: string }> {
   filteredSnapshots: T[];
   rangeStart: Date;
   rangeEnd: Date;

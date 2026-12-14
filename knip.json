@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/vercel-ignore.mjs",
+    "src/instrumentation-client-noop.ts",
+    "tests/e2e/global-setup.ts",
+    "tests/e2e/global-teardown.ts"
+  ]
+}

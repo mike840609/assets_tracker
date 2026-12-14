@@ -16,7 +16,7 @@ import {
   deleteAccountsSchema,
   snapshotsQuerySchema,
   updateSettingsSchema,
-  createCalendarEntrySchema,
+  calendarEntryInputSchema,
 } from "@/lib/validators";
 
 // Locks in the E6 validator hardening (positive quantities, immutable
@@ -1039,9 +1039,9 @@ describe("calendar entry schemas", () => {
   };
 
   it("accepts all-day and paired timed entries", () => {
-    expect(createCalendarEntrySchema.safeParse(valid).success).toBe(true);
+    expect(calendarEntryInputSchema.safeParse(valid).success).toBe(true);
     expect(
-      createCalendarEntrySchema.safeParse({
+      calendarEntryInputSchema.safeParse({
         ...valid,
         startTimeMinutes: null,
         timeZone: null,
@@ -1050,24 +1050,24 @@ describe("calendar entry schemas", () => {
   });
 
   it("rejects half-paired time fields, invalid minutes, and invalid IANA zones", () => {
-    expect(createCalendarEntrySchema.safeParse({ ...valid, timeZone: null }).success).toBe(false);
-    expect(createCalendarEntrySchema.safeParse({ ...valid, startTimeMinutes: 1440 }).success).toBe(
+    expect(calendarEntryInputSchema.safeParse({ ...valid, timeZone: null }).success).toBe(false);
+    expect(calendarEntryInputSchema.safeParse({ ...valid, startTimeMinutes: 1440 }).success).toBe(
       false,
     );
-    expect(
-      createCalendarEntrySchema.safeParse({ ...valid, timeZone: "Mars/Olympus" }).success,
-    ).toBe(false);
+    expect(calendarEntryInputSchema.safeParse({ ...valid, timeZone: "Mars/Olympus" }).success).toBe(
+      false,
+    );
   });
 
   it("trims text and accepts only http/https source URLs", () => {
-    const parsed = createCalendarEntrySchema.safeParse({
+    const parsed = calendarEntryInputSchema.safeParse({
       ...valid,
       title: "  CPI  ",
       description: "   ",
       sourceUrl: "ftp://example.gov/report",
     });
     expect(parsed.success).toBe(false);
-    const good = createCalendarEntrySchema.parse({
+    const good = calendarEntryInputSchema.parse({
       ...valid,
       title: "  CPI  ",
       description: "   ",

@@ -1,4 +1,4 @@
-export type DemoAnnouncementThreshold = "oneHour" | "tenMinutes" | "expired";
+type DemoAnnouncementThreshold = "oneHour" | "tenMinutes" | "expired";
 
 export function demoAnnouncementThreshold(remainingMs: number): DemoAnnouncementThreshold | null {
   if (remainingMs <= 0) return "expired";

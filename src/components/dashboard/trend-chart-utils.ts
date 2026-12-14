@@ -1,4 +1,4 @@
-export type TrendRange = { label: string; days: number; ytd?: true };
+type TrendRange = { label: string; days: number; ytd?: true };
 
 /** Selectable windows for the net-worth trend chart, narrowest first. */
 export const TREND_RANGES: TrendRange[] = [

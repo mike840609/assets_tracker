@@ -55,7 +55,7 @@ interface SnapshotRow {
   note: string | null;
 }
 
-export interface SnapshotAccountMeta {
+interface SnapshotAccountMeta {
   id: string;
   type: "ASSET" | "LIABILITY";
 }

@@ -2,11 +2,7 @@ import { loadEnvConfig } from "@next/env";
 import pg from "pg";
 import { randomUUID } from "node:crypto";
 import { pickDefaultRange } from "@/lib/analysis-range";
-export {
-  authenticateAnalysisFixture,
-  resolveAnalysisFixtureBaseUrl,
-  setAnalysisFixtureLocale,
-} from "./analysis-fixture-auth";
+export { authenticateAnalysisFixture, setAnalysisFixtureLocale } from "./analysis-fixture-auth";
 
 const E2E_EMAIL = "e2e-analysis-populated@preview.local";
 const E2E_EMPTY_EMAIL = "e2e-empty@preview.local";

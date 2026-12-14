@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { FX_REFRESH_TTL_MS } from "@/lib/refresh-policy";
 import { log, withTiming } from "@/lib/logger";
 
-export type RefreshRatesResult = {
+type RefreshRatesResult = {
   updated: number;
   /** Persisted rows whose rate changed compared with the previous value. */
   changed: number;
@@ -22,7 +22,7 @@ export type RefreshRatesResult = {
   fetchFailed: boolean;
 };
 
-export type RefreshExchangeRatesOptions = {
+type RefreshExchangeRatesOptions = {
   force?: boolean;
   redactIdentifiers?: boolean;
 };
