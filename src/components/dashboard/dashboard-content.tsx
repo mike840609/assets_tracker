@@ -1,4 +1,7 @@
 import { UpcomingEvents } from "@/components/stocks/upcoming-events";
+import { headers } from "next/headers";
+import { isMobileUserAgent } from "@/lib/mobile-hub-route";
+import { DeferredDashboardSection } from "./deferred-dashboard-section";
 import { Suspense, cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -403,11 +406,13 @@ export async function DashboardContent({ userId, title }: { userId: string; titl
   // First paint waits only on settings + the account count — everything else
   // (including the snapshot history, now inside TrendSection) streams behind
   // its own Suspense boundary.
-  const [settings, accountCount] = await Promise.all([
+  const [settings, accountCount, requestHeaders] = await Promise.all([
     settingsP,
     // Fast check: does this user have any active accounts?
     countActiveAccounts(userId),
+    headers(),
   ]);
+  const mobile = isMobileUserAgent(requestHeaders.get("user-agent"));
   const baseCurrency = settings.baseCurrency;
 
   const heading = <LargeTitleHeading>{title}</LargeTitleHeading>;
@@ -450,56 +455,61 @@ export async function DashboardContent({ userId, title }: { userId: string; titl
           </Suspense>
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:gap-6 lg:col-span-4">
-          <Suspense fallback={null}>
-            <GoalsMilestoneSection userId={userId} baseCurrency={baseCurrency} />
-          </Suspense>
-          <Suspense fallback={<WatchlistCardSkeleton />}>
-            <WatchlistSection userId={userId} />
-          </Suspense>
+          <DeferredDashboardSection mobile={mobile} stage="planning">
+            <Suspense fallback={null}>
+              <GoalsMilestoneSection userId={userId} baseCurrency={baseCurrency} />
+            </Suspense>
+            <Suspense fallback={<WatchlistCardSkeleton />}>
+              <WatchlistSection userId={userId} />
+            </Suspense>
+          </DeferredDashboardSection>
         </div>
       </div>
 
-      <UpcomingEvents dashboard />
+      <DeferredDashboardSection mobile={mobile} stage="portfolio">
+        <UpcomingEvents dashboard />
 
-      {/* Tier 3 — "what it's made of": a content-sized 8/4 overview row followed
+        {/* Tier 3 — "what it's made of": a content-sized 8/4 overview row followed
           by a full-width concentration summary. Source order stays allocation →
           currency → portfolio → concentration for mobile and assistive technology. */}
-      <div className="space-y-3 sm:space-y-6 animate-in fade-in slide-in-from-bottom-10 motion-slow fill-mode-both delay-100">
-        <div
-          data-testid="portfolio-overview-row"
-          className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-12"
-        >
-          <div className="flex min-w-0 flex-col gap-3 sm:gap-6 lg:col-span-4 lg:col-start-9 lg:row-start-1">
-            <Suspense fallback={<ChartCardSkeleton />}>
-              <AllocationSection userId={userId} baseCurrency={baseCurrency} />
-            </Suspense>
-            <Suspense fallback={<ChartCardSkeleton />}>
-              <CurrencySection userId={userId} baseCurrency={baseCurrency} />
-            </Suspense>
-          </div>
-          <div className="flex min-w-0 flex-col lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:contain-size lg:[&>*]:min-h-0 lg:[&>*]:flex-1">
-            <Suspense fallback={<PortfolioHeatmapSkeleton />}>
-              <PortfolioHeatmapSection userId={userId} baseCurrency={baseCurrency} />
-            </Suspense>
-          </div>
-        </div>
-        <Suspense
-          fallback={
-            <div>
-              <ConcentrationCardSkeleton />
+        <div className="space-y-3 sm:space-y-6 animate-in fade-in slide-in-from-bottom-10 motion-slow fill-mode-both delay-100">
+          <div
+            data-testid="portfolio-overview-row"
+            className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-12"
+          >
+            <div className="flex min-w-0 flex-col gap-3 sm:gap-6 lg:col-span-4 lg:col-start-9 lg:row-start-1">
+              <Suspense fallback={<ChartCardSkeleton />}>
+                <AllocationSection userId={userId} baseCurrency={baseCurrency} />
+              </Suspense>
+              <Suspense fallback={<ChartCardSkeleton />}>
+                <CurrencySection userId={userId} baseCurrency={baseCurrency} />
+              </Suspense>
             </div>
-          }
-        >
-          <ConcentrationSection userId={userId} baseCurrency={baseCurrency} />
-        </Suspense>
-      </div>
-
-      {/* Tier 4 — drill-in detail: full-width accounts summary */}
-      <div className="animate-in fade-in slide-in-from-bottom-12 motion-slow fill-mode-both delay-150">
-        <Suspense fallback={<AccountsSummarySkeleton />}>
-          <AccountsSummarySection userId={userId} baseCurrency={baseCurrency} />
-        </Suspense>
-      </div>
+            <div className="flex min-w-0 flex-col lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:min-h-0 lg:contain-size lg:[&>*]:min-h-0 lg:[&>*]:flex-1">
+              <Suspense fallback={<PortfolioHeatmapSkeleton />}>
+                <PortfolioHeatmapSection userId={userId} baseCurrency={baseCurrency} />
+              </Suspense>
+            </div>
+          </div>
+          <Suspense
+            fallback={
+              <div>
+                <ConcentrationCardSkeleton />
+              </div>
+            }
+          >
+            <ConcentrationSection userId={userId} baseCurrency={baseCurrency} />
+          </Suspense>
+        </div>
+      </DeferredDashboardSection>
+      <DeferredDashboardSection mobile={mobile} stage="accounts">
+        {/* Tier 4 — drill-in detail: full-width accounts summary */}
+        <div className="animate-in fade-in slide-in-from-bottom-12 motion-slow fill-mode-both delay-150">
+          <Suspense fallback={<AccountsSummarySkeleton />}>
+            <AccountsSummarySection userId={userId} baseCurrency={baseCurrency} />
+          </Suspense>
+        </div>
+      </DeferredDashboardSection>
     </>
   );
 }

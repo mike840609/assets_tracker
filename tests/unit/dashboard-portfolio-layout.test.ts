@@ -21,17 +21,14 @@ describe("dashboard portfolio layout", () => {
 
   it("separates concentration from the 8/4 portfolio overview row", () => {
     const overviewStart = dashboardSource.indexOf('data-testid="portfolio-overview-row"');
-    const concentrationBoundary = `            </Suspense>
-          </div>
-        </div>
-        <Suspense
-          fallback={
-            <div>
-              <ConcentrationCardSkeleton />
-            </div>
-          }
-        >`;
-    const concentrationStart = dashboardSource.indexOf(concentrationBoundary, overviewStart);
+    const concentrationStart = dashboardSource.indexOf(
+      "<ConcentrationCardSkeleton />",
+      overviewStart,
+    );
+    // The overview grid must close before the separate concentration fallback.
+    expect(dashboardSource.slice(overviewStart, concentrationStart)).toMatch(
+      /<PortfolioHeatmapSection[^>]*\/>\s*<\/Suspense>\s*<\/div>\s*<\/div>\s*<Suspense/,
+    );
 
     expect(overviewStart).toBeGreaterThan(-1);
     expect(concentrationStart).toBeGreaterThan(overviewStart);

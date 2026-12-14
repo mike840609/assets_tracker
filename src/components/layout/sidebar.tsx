@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { canWarmMobileRoutes, scheduleMobilePrefetch } from "./mobile-prefetch";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { hapticTick } from "@/lib/haptics";
 import {
@@ -287,6 +288,19 @@ export function MobileNav() {
   const [isPending, startTransition] = useTransition();
   const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
 
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (pathname !== "/" || warmed.current) return;
+    return scheduleMobilePrefetch(() => {
+      warmed.current = true;
+      router.prefetch("/accounts");
+      router.prefetch("/goals");
+      // Plan mounts this dynamic child only after the viewport is known.
+      // Warm its code, never the portfolio API or the user's stock data.
+      void import("@/components/stocks/stock-tracker-view").catch(() => {});
+    });
+  }, [pathname, router]);
+
   // The mobile "Plan" tab opens the consolidated hub at /goals (Goals + Watchlist +
   // Projections sub-tabs). The bar is icon-only, so the tab's name lives in its
   // aria-label and the Target icon carries the hub promise — the sub-views have no
@@ -396,7 +410,7 @@ export function MobileNav() {
             }}
             type="button"
             onTouchStart={() => {
-              if (!isActive) router.prefetch(item.href);
+              if (!isActive && canWarmMobileRoutes()) router.prefetch(item.href);
             }}
             onClick={() => {
               if (isActive) return;

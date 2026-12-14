@@ -26,7 +26,17 @@ test("old calendar links open the watchlist and upcoming events expand in place"
 
 test("the dashboard stays quiet without dates and the watchlist can retry an outage", async ({
   page,
+  isMobile,
 }) => {
+  // On phones the dashboard requests events as the portfolio approaches the screen.
+  const reachPortfolio = async () => {
+    if (!isMobile) return;
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
+    await main.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+  };
   let available = false;
   await page.route("**/api/portfolio-events", (route) =>
     available
@@ -43,10 +53,12 @@ test("the dashboard stays quiet without dates and the watchlist can retry an out
   const heading = page.getByRole("heading", { name: "Upcoming events" });
   await expect(heading).toBeVisible();
   await page.goto("/");
+  await reachPortfolio();
   await expect(heading).toBeVisible();
   await page.route("**/api/portfolio-events", (route) => route.fulfill({ json: { data: [] } }));
   const ready = page.waitForResponse("**/api/portfolio-events");
   await page.reload();
+  await reachPortfolio();
   await ready;
   await expect(heading).toHaveCount(0);
 });

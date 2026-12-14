@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MobileComposition } from "./mobile-composition";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
 import { useTranslations, useLocale } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { NetWorthSummary } from "@/lib/types";
 import { TrendingUp, TrendingDown, Layers, Wallet } from "lucide-react";
@@ -21,14 +22,14 @@ const HIDDEN = "***";
  */
 function FitCurrency({
   amount,
-  displayAmount = amount,
+  animate = false,
   prefix = "",
   currency,
   privacy,
   className,
 }: {
   amount: number;
-  displayAmount?: number;
+  animate?: boolean;
   prefix?: string;
   currency: string;
   privacy: boolean;
@@ -53,7 +54,13 @@ function FitCurrency({
 
   return (
     <p ref={containerRef} className={className} title={privacy ? undefined : full}>
-      {privacy ? HIDDEN : prefix + formatCurrency(displayAmount, currency, !fits)}
+      {privacy ? (
+        HIDDEN
+      ) : animate ? (
+        <AnimatedTotal amount={amount} currency={currency} compact={!fits} />
+      ) : (
+        prefix + formatCurrency(amount, currency, !fits)
+      )}
       {!privacy && (
         <span
           ref={measureRef}
@@ -64,6 +71,33 @@ function FitCurrency({
         </span>
       )}
     </p>
+  );
+}
+
+// This client-only flag lasts until a full reload. Never persist the balance.
+// Mount only after the privacy check; each animation frame updates just the text.
+let shownOnMobile = false;
+
+function AnimatedTotal({
+  amount,
+  currency,
+  compact,
+}: {
+  amount: number;
+  currency: string;
+  compact: boolean;
+}) {
+  const mobile = useIsMobile();
+  const [skipIntro] = useState(() => mobile && shownOnMobile);
+  const value = useCountUp(amount, mobile ? 400 : 600, skipIntro ? amount : 0);
+  useEffect(() => {
+    if (mobile) shownOnMobile = true;
+  }, [mobile]);
+  const text = formatCurrency(value, currency, compact);
+  return skipIntro ? (
+    <span className="motion-safe:animate-in motion-safe:fade-in duration-150">{text}</span>
+  ) : (
+    text
   );
 }
 
@@ -86,8 +120,6 @@ export function NetWorthCard({
   const { privacyMode } = usePrivacyMode({ maskUntilReady: true });
   const { density } = useDensity();
   const isCompact = density === "compact";
-
-  const animatedNetWorth = useCountUp(netWorth, 600);
 
   const delta = previousNetWorth !== undefined ? netWorth - previousNetWorth : null;
   const pct =
@@ -157,7 +189,7 @@ export function NetWorthCard({
           </div>
           <FitCurrency
             amount={netWorth}
-            displayAmount={animatedNetWorth}
+            animate
             currency={baseCurrency}
             privacy={privacyMode}
             className="relative text-[28px] max-md:leading-9 md:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"

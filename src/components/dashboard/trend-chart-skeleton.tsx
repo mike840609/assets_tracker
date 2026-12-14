@@ -13,21 +13,10 @@ export function TrendChartSkeleton() {
       {/* Heatmap footer skeleton */}
       <div className="border-t border-border/40 px-4 pt-3 pb-4">
         <Skeleton className="h-3 w-48 mb-2 ml-6" />
-        <div className="flex gap-2">
-          <div className="flex flex-col gap-1">
-            {[...Array(7)].map((_, i) => (
-              <Skeleton key={i} className="w-4 h-[10px] rounded-sm" />
-            ))}
-          </div>
-          <div className="flex flex-col gap-1 overflow-hidden">
-            {[...Array(7)].map((_, row) => (
-              <div key={row} className="flex gap-1">
-                {[...Array(44)].map((_, col) => (
-                  <Skeleton key={col} className="w-[10px] h-[10px] shrink-0 rounded-[2px]" />
-                ))}
-              </div>
-            ))}
-          </div>
+        {/* A repeated mask keeps the 7 × 44 grid and spacing with two shimmer layers. */}
+        <div aria-hidden className="flex gap-2">
+          <Skeleton className="heatmap-placeholder rounded-none h-[94px] w-4 shrink-0" />
+          <Skeleton className="heatmap-placeholder rounded-none h-[94px] w-[612px]" />
         </div>
       </div>
     </Card>
