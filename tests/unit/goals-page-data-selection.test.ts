@@ -98,25 +98,17 @@ describe("Goals mobile panel data selection", () => {
     }
   });
 
-  it("keeps #706's deferred non-default readers on desktop", async () => {
-    await load("projections", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+  it.each([undefined, "projections", "watchlist", "not-a-tab"])(
+    "skips hidden desktop readers for tab %s",
+    async (tab) => {
+      await load(tab, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
 
-    await vi.waitFor(() => expect(h.getProjectionData).toHaveBeenCalledOnce());
-
-    expect(h.computeGoalsWithProgress).toHaveBeenCalledOnce();
-    expect(h.fetchUserAccountsWithHoldings).toHaveBeenCalledOnce();
-    expect(h.getCachedTrackedStocks).toHaveBeenCalledOnce();
-  });
-
-  it("ignores an invalid tab query when selecting desktop Goals data", async () => {
-    await load("not-a-tab", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
-
-    await vi.waitFor(() => expect(h.getProjectionData).toHaveBeenCalledOnce());
-
-    expect(h.computeGoalsWithProgress).toHaveBeenCalledOnce();
-    expect(h.fetchUserAccountsWithHoldings).toHaveBeenCalledOnce();
-    expect(h.getCachedTrackedStocks).toHaveBeenCalledOnce();
-  });
+      expect(h.computeGoalsWithProgress).toHaveBeenCalledOnce();
+      expect(h.fetchUserAccountsWithHoldings).toHaveBeenCalledOnce();
+      expect(h.getProjectionData).not.toHaveBeenCalled();
+      expect(h.getCachedTrackedStocks).not.toHaveBeenCalled();
+    },
+  );
 
   it("starts the selected reader while translations are still pending", async () => {
     const resolvers: Array<(value: () => string) => void> = [];

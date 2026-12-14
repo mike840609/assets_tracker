@@ -1,38 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { PortfolioEvent } from "@/lib/services/portfolio-events";
+import { FeedVersion } from "./event-feed-provider";
+import { loadFeed, readFeed } from "./event-feed";
 import styles from "./upcoming-events.module.css";
 
 const PREVIEW_DAYS = 3;
 const PREVIEW_PER_DAY = 3;
 
 export function UpcomingEvents({ dashboard = false }: { dashboard?: boolean }) {
+  const version = useContext(FeedVersion);
+  return <Timeline key={version} version={version} dashboard={dashboard} />;
+}
+
+function Timeline({ version, dashboard }: { version: string; dashboard: boolean }) {
   const t = useTranslations("stocks.events");
   const locale = useLocale();
-  const [events, setEvents] = useState<PortfolioEvent[]>([]);
+  const [events, setEvents] = useState<PortfolioEvent[] | undefined>(
+    () => readFeed(version)?.events,
+  );
   const [expanded, setExpanded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch("/api/portfolio-events", { signal: controller.signal });
-        if (!response.ok) throw new Error("Event feed unavailable");
-        const { data } = (await response.json()) as { data: PortfolioEvent[] };
-        if (!controller.signal.aborted) setEvents(data);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [attempt]);
+    let active = true;
+    loadFeed(version).then(
+      (data) => {
+        if (active) setEvents(data);
+      },
+      () => {
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [version, attempt]);
 
   if (failed && !dashboard) {
     return (
@@ -51,6 +59,9 @@ export function UpcomingEvents({ dashboard = false }: { dashboard?: boolean }) {
       </p>
     );
   }
+  // On a cold mobile visit reserve part of a preview, balancing the
+  // displacement in either direction without delaying the stock rows.
+  if (!events) return dashboard ? null : <div aria-hidden className="h-12 md:hidden" />;
   if (!events.length) return null;
 
   // The feed is already ordered by Taiwan day. Keep events on the same date together.

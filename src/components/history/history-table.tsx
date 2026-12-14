@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import { Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,7 @@ import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { FreshnessBadge } from "@/components/ui/freshness-badge";
 import { Badge } from "@/components/ui/badge";
-import { SnapshotLabelDialog } from "./snapshot-label-dialog";
+import { SnapshotLabelTrigger, useSnapshotLabelEditor } from "./snapshot-label-dialog";
 
 type SnapshotRow = {
   id: string;
@@ -27,6 +27,8 @@ type Props = {
   baseCurrency: string;
 };
 
+const PAGE_SIZE = 60;
+
 export function HistoryTable({ snapshots, baseCurrency }: Props) {
   const t = useTranslations("history");
   const format = useFormatter();
@@ -35,26 +37,35 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
   const isCompact = density === "compact";
   const latestSnapshotAt = snapshots.at(-1)?.createdAt ?? null;
 
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const { edit, editor } = useSnapshotLabelEditor();
   const monthGroups = useMemo(() => {
-    const rows = [...snapshots].reverse().map((snap, idx, arr) => ({
-      ...snap,
-      change: arr[idx + 1] ? snap.netWorth - arr[idx + 1].netWorth : null,
-    }));
+    // The oldest visible row still compares against its predecessor off screen.
+    const rows = snapshots
+      .slice(-limit)
+      .reverse()
+      .map((snap, idx) => {
+        const previous = snapshots[snapshots.length - idx - 2];
+        return {
+          ...snap,
+          change: previous ? snap.netWorth - previous.netWorth : null,
+        };
+      });
 
     const groups: { monthKey: string; label: string; items: typeof rows }[] = [];
     for (const row of rows) {
-      const d = new Date(row.date + "T00:00:00");
-      const monthKey = `${d.getFullYear()}-${d.getMonth()}`;
-      const label = format.dateTime(d, { year: "numeric", month: "long" }).toUpperCase();
+      const monthKey = row.date.slice(0, 7);
       const last = groups[groups.length - 1];
       if (last && last.monthKey === monthKey) {
         last.items.push(row);
       } else {
+        const d = new Date(row.date + "T00:00:00");
+        const label = format.dateTime(d, { year: "numeric", month: "long" }).toUpperCase();
         groups.push({ monthKey, label, items: [row] });
       }
     }
     return groups;
-  }, [snapshots, format]);
+  }, [snapshots, format, limit]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -67,6 +78,12 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
       ) : (
         <div
           role="table"
+          onScroll={({ currentTarget }) => {
+            const { scrollHeight, scrollTop, clientHeight } = currentTarget;
+            if (limit < snapshots.length && scrollHeight - scrollTop <= clientHeight * 2) {
+              setLimit(limit + PAGE_SIZE);
+            }
+          }}
           aria-label={t("title")}
           tabIndex={0}
           className="max-h-[min(480px,55vh)] overflow-y-auto space-y-4 pr-1"
@@ -129,7 +146,8 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
                           <div role="rowheader" className="min-w-0 shrink-0">
                             <div className="flex items-center gap-1.5">
                               <p className="truncate text-sm font-medium">{dayLabel}</p>
-                              <SnapshotLabelDialog
+                              <SnapshotLabelTrigger
+                                onEdit={edit}
                                 snapshot={row}
                                 className={cn(
                                   "-my-1 shrink-0",
@@ -221,6 +239,7 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
           ))}
         </div>
       )}
+      {editor}
     </div>
   );
 }

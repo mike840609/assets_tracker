@@ -488,10 +488,11 @@ export async function getUnresolvedRatePairs(
       select: { currency: true, holdings: { select: { currency: true, symbol: true } } },
     }),
     prisma.goal.findMany({ where: { userId }, select: { targetCurrency: true } }),
-    prisma.netWorthSnapshot.findMany({
+    // Prisma's in-memory distinct otherwise transfers every historical row
+    // to the app just to render the shared currency warning.
+    prisma.netWorthSnapshot.groupBy({
+      by: ["baseCurrency"],
       where: { userId },
-      select: { baseCurrency: true },
-      distinct: ["baseCurrency"],
     }),
     getAllExchangeRates(),
   ]);

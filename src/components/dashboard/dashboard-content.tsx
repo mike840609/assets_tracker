@@ -19,6 +19,7 @@ import { getFullNormalizedHistory } from "@/lib/services/history-service";
 import { HistoryHeatmap } from "@/components/history/history-heatmap";
 import { ActiveDayBoundary } from "@/components/history/active-day-context";
 import { computeGoalsWithProgress } from "@/lib/services/goal-service";
+import { dashboardHistory } from "./dashboard-history";
 import { TrendChartSection } from "@/components/dashboard/trend-chart-section";
 import { GoalsMilestoneCard } from "@/components/dashboard/goals-milestone-card";
 import { ProjectionEntryCard } from "@/components/dashboard/projection-entry-card";
@@ -309,18 +310,16 @@ async function GoalsMilestoneSection({
  * Trend chart + history heatmap — streams behind its Suspense boundary so the
  * dashboard shell never waits on snapshot history. Uses the same full-history
  * fetcher as the History tab: both render the same TrendChart behind one shared
- * range key, so a capped window here silently truncated 6M/YTD/1Y/All on the
- * dashboard only. `getFullNormalizedHistory` is "use cache" with
- * cacheLife("hours") and never selects the heavy `breakdown` column, and the
- * heatmap clips to the current year itself — so one fetch feeds both children
- * and the RSC payload carries the series once instead of twice.
+ * range key. Project only after normalization so historical FX, annotations
+ * and every range stay in sync with the History page.
  */
 async function TrendSection({ userId, baseCurrency }: { userId: string; baseCurrency: string }) {
-  const [snapshots, t] = await Promise.all([
+  const [history, t] = await Promise.all([
     getFullNormalizedHistory(userId, baseCurrency),
     getTranslations("dashboard"),
   ]);
 
+  const snapshots = dashboardHistory(history, new Date());
   return (
     <ActiveDayBoundary>
       <TrendChartSection

@@ -65,6 +65,15 @@ describe("history heatmap anchors on the Taiwan business day", () => {
     expect(html).not.toContain("Sep 4, 2026, no data yet");
   });
 
+  it("uses the last prior year reading for the first delta even across a gap", () => {
+    at("2026-01-01T18:00:00Z");
+    const html = renderHeatmap([
+      { id: "a", date: "2025-12-27", netWorth: 80 },
+      { id: "b", date: "2026-01-02", netWorth: 110 },
+    ]);
+    expect(html).toContain("Jan 2, 2026, net worth $110, change +$30, today");
+  });
+
   it("keeps a genuinely missing day empty and still bounds the future", () => {
     at("2026-09-03T21:35:00.000Z");
 

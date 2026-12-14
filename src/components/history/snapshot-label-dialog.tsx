@@ -27,29 +27,102 @@ type Props = {
   trigger?: "icon" | "note";
 };
 
-export function SnapshotLabelDialog({ snapshot, className, trigger = "icon" }: Props) {
+export function SnapshotLabelDialog(props: Props) {
+  const { edit, editor } = useSnapshotLabelEditor();
+  return (
+    <>
+      <SnapshotLabelTrigger {...props} onEdit={edit} />
+      {editor}
+    </>
+  );
+}
+
+export function SnapshotLabelTrigger({
+  snapshot,
+  className,
+  trigger = "icon",
+  onEdit,
+}: Props & {
+  onEdit: (snapshot: SnapshotLabelTarget) => void;
+}) {
+  const t = useTranslations("history.snapshotLabel");
+  const format = useFormatter();
+  const snapshotDate = format.dateTime(new Date(`${snapshot.date}T00:00:00`), {
+    dateStyle: "medium",
+  });
+  const hasLabel = Boolean(snapshot?.label);
+  const hasNote = Boolean(snapshot?.note);
+  const triggerLabel =
+    trigger === "note"
+      ? t(hasNote ? "editNoteAction" : "addNoteAction", { date: snapshotDate })
+      : t(hasLabel ? "editSnapshotAction" : "addSnapshotAction", { date: snapshotDate });
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size={trigger === "note" ? "sm" : "icon-sm"}
+      onClick={() => onEdit(snapshot)}
+      aria-label={triggerLabel}
+      title={triggerLabel}
+      className={cn("text-muted-foreground hover:text-foreground", className)}
+    >
+      {trigger === "note" ? (
+        <>
+          <NotebookPen className="size-3.5" aria-hidden="true" />
+          {t(hasNote ? "editNote" : "addNote")}
+        </>
+      ) : (
+        <Tag className="size-3.5" aria-hidden="true" />
+      )}
+    </Button>
+  );
+}
+
+// Keep the form state and viewport subscription out of the individual ledger rows.
+export function useSnapshotLabelEditor() {
+  const [target, setTarget] = useState<{ snapshot: SnapshotLabelTarget; revision: number } | null>(
+    null,
+  );
+  const [open, setOpen] = useState(false);
+  function edit(snapshot: SnapshotLabelTarget) {
+    setTarget((prev) => ({ snapshot, revision: (prev?.revision ?? 0) + 1 }));
+    setOpen(true);
+  }
+  return {
+    edit,
+    editor: target && (
+      <SnapshotLabelEditor
+        key={target.revision}
+        snapshot={target.snapshot}
+        open={open}
+        setOpen={setOpen}
+      />
+    ),
+  };
+}
+
+function SnapshotLabelEditor({
+  snapshot,
+  open,
+  setOpen,
+}: {
+  snapshot: SnapshotLabelTarget;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
   const router = useRouter();
   const t = useTranslations("history.snapshotLabel");
   const format = useFormatter();
   const isMobile = useIsMobile();
   const labelId = useId();
   const noteId = useId();
-  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [label, setLabel] = useState(() => snapshot?.label ?? "");
   const [note, setNote] = useState(() => snapshot?.note ?? "");
 
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      setLabel(snapshot?.label ?? "");
-      setNote(snapshot?.note ?? "");
-    }
-    setOpen(nextOpen);
-  }
-
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!snapshot) return;
 
     setSaving(true);
     try {
@@ -77,13 +150,6 @@ export function SnapshotLabelDialog({ snapshot, className, trigger = "icon" }: P
   const snapshotDate = format.dateTime(new Date(`${snapshot.date}T00:00:00`), {
     dateStyle: "medium",
   });
-  const hasLabel = Boolean(snapshot?.label);
-  const hasNote = Boolean(snapshot?.note);
-  const triggerLabel =
-    trigger === "note"
-      ? t(hasNote ? "editNoteAction" : "addNoteAction", { date: snapshotDate })
-      : t(hasLabel ? "editSnapshotAction" : "addSnapshotAction", { date: snapshotDate });
-
   const form = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
@@ -127,28 +193,8 @@ export function SnapshotLabelDialog({ snapshot, className, trigger = "icon" }: P
 
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size={trigger === "note" ? "sm" : "icon-sm"}
-        onClick={() => handleOpenChange(true)}
-        disabled={saving}
-        aria-label={triggerLabel}
-        title={triggerLabel}
-        className={cn("text-muted-foreground hover:text-foreground", className)}
-      >
-        {trigger === "note" ? (
-          <>
-            <NotebookPen className="size-3.5" aria-hidden="true" />
-            {t(hasNote ? "editNote" : "addNote")}
-          </>
-        ) : (
-          <Tag className="size-3.5" aria-hidden="true" />
-        )}
-      </Button>
-
       {isMobile ? (
-        <Drawer open={open} onOpenChange={handleOpenChange}>
+        <Drawer open={open} onOpenChange={setOpen}>
           <DrawerContent showCloseButton={false}>
             <DrawerHeader>
               <DrawerTitle>{t("title")}</DrawerTitle>
@@ -158,7 +204,7 @@ export function SnapshotLabelDialog({ snapshot, className, trigger = "icon" }: P
           </DrawerContent>
         </Drawer>
       ) : (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
+        <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>{t("title")}</DialogTitle>

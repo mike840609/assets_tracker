@@ -123,10 +123,21 @@ test.describe("desktop plan split", () => {
       "aria-selected",
       "true",
     );
-    await expect(page.locator("#mobile-plan-panel-projections")).toBeVisible();
+    await expect(
+      page
+        .locator("#mobile-plan-panel-projections")
+        .getByText(
+          /Projection Assumptions|Projections are waiting on history|Give the projection engine a portfolio/,
+        ),
+    ).toBeVisible();
 
     await tablist.getByRole("tab", { name: "Goals" }).click();
     await expect(page).toHaveURL(/\/goals\?tab=goals$/);
+    await expect(page.getByRole("button", { name: "New Goal" }).first()).toBeVisible();
+
+    await tablist.getByRole("tab", { name: "Watchlist" }).click();
+    await expect(page.getByRole("button", { name: "Add stock" }).first()).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
     await expect(page.getByRole("button", { name: "New Goal" }).first()).toBeVisible();
   });
 });

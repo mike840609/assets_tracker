@@ -52,6 +52,7 @@ function PanelSkeleton() {
 }
 
 type GoalsViewEagerProps = {
+  desktopRequest: boolean;
   goalsWithProgress?: GoalWithProgress[];
   baseCurrency: string;
   accounts?: SerializedAccount[];
@@ -64,30 +65,21 @@ type GoalsPanelData = {
 
 function getGoalsPanelData({
   userId,
-  isMobile,
   activeTab,
   baseCurrency,
 }: {
   userId: string;
-  isMobile: boolean;
   activeTab: MobilePlanTab;
   baseCurrency: string;
 }): Promise<GoalsPanelData> {
-  if (isMobile && activeTab === "goals") return Promise.resolve({});
-  if (isMobile && activeTab === "watchlist") {
+  if (activeTab === "watchlist") {
     return getCachedTrackedStocks(userId).then((stocks) => ({ stocks }));
   }
-  if (isMobile && activeTab === "projections") {
+  if (activeTab === "projections") {
     return getProjectionData(userId, baseCurrency).then((projectionData) => ({ projectionData }));
   }
 
-  return Promise.all([
-    getProjectionData(userId, baseCurrency),
-    getCachedTrackedStocks(userId),
-  ]).then(([projectionData, stocks]) => ({
-    projectionData,
-    stocks,
-  }));
+  return Promise.resolve({});
 }
 
 async function GoalsDeferredData({
@@ -134,7 +126,6 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   const panelDataP = settingsP.then((settings) =>
     getGoalsPanelData({
       userId,
-      isMobile,
       activeTab,
       baseCurrency: settings.baseCurrency,
     }),
@@ -161,6 +152,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
           <GoalsDeferredData
             requestedTab={requestedTab}
             eagerProps={{
+              desktopRequest: !isMobile,
               goalsWithProgress: goalsData?.goalsWithProgress,
               baseCurrency: settings.baseCurrency,
               accounts,
