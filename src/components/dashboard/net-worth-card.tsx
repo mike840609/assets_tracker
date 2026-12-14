@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { MobileComposition } from "./mobile-composition";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
@@ -90,15 +90,23 @@ function AnimatedTotal({
   const mobile = useIsMobile();
   const [skipIntro] = useState(() => mobile && shownOnMobile);
   const value = useCountUp(amount, mobile ? 400 : 600, skipIntro ? amount : 0);
-  useEffect(() => {
-    if (mobile) shownOnMobile = true;
+  const text = useRef<HTMLSpanElement>(null);
+
+  // Next.js may restore the same hidden page. Layout effects reconnect in
+  // that case even though the initial state and the DOM are preserved.
+  useLayoutEffect(() => {
+    if (!mobile) return;
+    const returning = shownOnMobile;
+    shownOnMobile = true;
+    if (!returning || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fade = text.current?.animate?.(
+      { opacity: [0, 1] },
+      { duration: 150, easing: "ease-out" },
+    );
+    return () => fade?.cancel();
   }, [mobile]);
-  const text = formatCurrency(value, currency, compact);
-  return skipIntro ? (
-    <span className="motion-safe:animate-in motion-safe:fade-in duration-150">{text}</span>
-  ) : (
-    text
-  );
+
+  return <span ref={text}>{formatCurrency(value, currency, compact)}</span>;
 }
 
 export function NetWorthCard({
