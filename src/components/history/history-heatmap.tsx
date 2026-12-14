@@ -50,7 +50,7 @@ const DOW_REF: (Date | null)[] = [
 ];
 
 type SnapshotRow = {
-  id: string;
+  id?: string;
   date: string; // YYYY-MM-DD
   netWorth: number;
   label?: string | null;
@@ -108,20 +108,6 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
     todayColIndex,
     todayString,
   } = useMemo(() => {
-    // 1. Sort snapshots chronologically (oldest first) to easily calculate deltas
-    const sortedSnapshots = [...snapshots].sort((a, b) => a.date.localeCompare(b.date));
-
-    // 2. Create a lookup map of snapshot dates with pre-calculated changes (O(N))
-    const snapshotMap = new Map<string, SnapshotRow & { change: number | null }>();
-
-    for (let i = 0; i < sortedSnapshots.length; i++) {
-      const snap = sortedSnapshots[i]!;
-      const prevSnap = i > 0 ? sortedSnapshots[i - 1] : null;
-      const change = prevSnap ? snap.netWorth - prevSnap.netWorth : null;
-
-      snapshotMap.set(snap.date, { ...snap, change });
-    }
-
     // "Today" is the Taiwan business day the snapshots are stamped with, not the
     // viewer's UTC day. The cron writes at 21:30 UTC, inside the window where the
     // Taiwan day is already UTC+1: on the UTC day that snapshot is `isFuture`, so
@@ -131,6 +117,18 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
     const today = taiwanCalendarDay(new Date());
     const todayString = utcDateString(today);
     const currentYear = today.getUTCFullYear();
+
+    // Both callers supply normalized, ascending history. Include the last
+    // earlier reading for the first daily delta, even across a gap at New Year.
+    const snapshotMap = new Map<string, SnapshotRow & { change: number | null }>();
+    const yearStart = `${currentYear}-01-01`;
+    for (let i = snapshots.length - 1; i >= 0; i--) {
+      const snap = snapshots[i];
+      if (snap.date < yearStart) break;
+      const previous = snapshots[i - 1];
+      const change = previous ? snap.netWorth - previous.netWorth : null;
+      snapshotMap.set(snap.date, { ...snap, change });
+    }
 
     // 3. Determine end date (Saturday on or after Dec 31st of current year)
     const dec31 = calendarDate(currentYear, 11, 31);

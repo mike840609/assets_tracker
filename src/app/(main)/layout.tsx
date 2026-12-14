@@ -1,3 +1,5 @@
+import { getEventFeedVersion } from "@/lib/services/event-feed-version";
+import { EventFeedProvider } from "@/components/stocks/event-feed-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
@@ -103,7 +105,9 @@ async function AuthenticatedMainLayout({
                   <Suspense fallback={null}>
                     <FxWarningBanner />
                   </Suspense>
-                  {children}
+                  <EventFeedProvider version={await getEventFeedVersion(context.principal.userId)}>
+                    {children}
+                  </EventFeedProvider>
                 </div>
               </MobileMainShell>
               {demoExpiry ? <DemoResponseBoundary /> : null}

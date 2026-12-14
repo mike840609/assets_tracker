@@ -48,6 +48,7 @@ const ProjectionView = dynamic(
 );
 
 interface GoalsViewProps {
+  desktopRequest: boolean;
   requestedTab?: MobilePlanTab;
   goalsWithProgress?: GoalWithProgress[];
   baseCurrency: string;
@@ -125,6 +126,7 @@ function ManageGoalsList({
 }
 
 export function GoalsView({
+  desktopRequest,
   requestedTab,
   goalsWithProgress,
   baseCurrency,
@@ -204,7 +206,7 @@ export function GoalsView({
   if (pendingFor !== desiredTab) setPendingFor(desiredTab);
   if (reconciled !== pending) setPending(reconciled);
   const activeTab: MobilePlanTab = pending?.tab ?? desiredTab;
-  // Mobile UAs get only the selected tab's data; desktop UAs get every panel.
+  // The server sends only the panel selected for this user agent.
   // Judge readiness by what actually arrived, not by which tab the server picked.
   const hasPanelData = (tab: MobilePlanTab) =>
     tab === "watchlist"
@@ -213,23 +215,37 @@ export function GoalsView({
         ? projectionData !== undefined
         : goalsWithProgress !== undefined && accounts !== undefined;
   const hasLoadedActivePanel = hasPanelData(activeTab);
-  const desiredLoaded = hasPanelData(desiredTab);
+  const desiredLoaded = desktopRequest || hasPanelData(desiredTab);
 
   // Keep the structural tabpanels in the DOM so every tab retains its
   // aria-controls target, but only create the heavy mobile child for the active
   // mobile tab. The hydration-safe viewport hook keeps even the default Watchlist
   // child out of the desktop render.
   const mobileContentEnabled = shouldRenderMobilePlanContent(isViewportReady, isMobile);
-  const activeMobilePanelContent = renderActiveMobilePlanPanel(mobileContentEnabled, activeTab, {
-    watchlist: () =>
-      hasLoadedActivePanel && stocks ? <StockTrackerView stocks={stocks} /> : <MobilePlanLoading />,
-    projections: () =>
-      hasLoadedActivePanel && projectionData ? (
-        <ProjectionView projectionData={projectionData} baseCurrency={baseCurrency} />
-      ) : (
-        <MobilePlanLoading />
-      ),
-  });
+  const activeMobilePanelContent =
+    desktopRequest && mobileContentEnabled && activeTab !== "goals" ? (
+      <NarrowDesktopPanel
+        key={activeTab}
+        tab={activeTab}
+        baseCurrency={baseCurrency}
+        refreshKey={goalsWithProgress}
+      />
+    ) : (
+      renderActiveMobilePlanPanel(mobileContentEnabled, activeTab, {
+        watchlist: () =>
+          hasLoadedActivePanel && stocks ? (
+            <StockTrackerView stocks={stocks} />
+          ) : (
+            <MobilePlanLoading />
+          ),
+        projections: () =>
+          hasLoadedActivePanel && projectionData ? (
+            <ProjectionView projectionData={projectionData} baseCurrency={baseCurrency} />
+          ) : (
+            <MobilePlanLoading />
+          ),
+      })
+    );
   const renderGoalsContent = shouldRenderGoalsPanel(isViewportReady, isMobile, activeTab);
 
   useEffect(() => {
@@ -268,7 +284,9 @@ export function GoalsView({
     if (tab === "watchlist") params.delete("tab");
     else params.set("tab", tab);
     const query = params.toString();
-    router.replace(`${window.location.pathname}${query ? `?${query}` : ""}`);
+    const href = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    if (desktopRequest) window.history.replaceState(null, "", href);
+    else router.replace(href);
   };
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, tab: MobilePlanTab) => {
@@ -432,4 +450,43 @@ function MobilePlanLoading() {
       className="h-48 animate-pulse rounded-lg bg-muted"
     />
   );
+}
+
+// A narrow desktop (including iPadOS) enters Plan after hydration. Fetch only its
+// visible panel. A router.refresh after stock edits supplies fresh server props.
+function NarrowDesktopPanel({
+  tab,
+  baseCurrency,
+  refreshKey,
+}: {
+  tab: "watchlist" | "projections";
+  baseCurrency: string;
+  refreshKey: GoalsViewProps["goalsWithProgress"];
+}) {
+  const [panel, setPanel] = useState<Pick<GoalsViewProps, "stocks" | "projectionData">>({});
+  const [error, setError] = useState<Error>();
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(tab === "watchlist" ? "/api/stocks" : "/api/projections", {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Plan panel unavailable");
+        const { data } = await response.json();
+        if (!controller.signal.aborted)
+          setPanel(tab === "watchlist" ? { stocks: data } : { projectionData: data });
+      } catch (cause) {
+        if (!controller.signal.aborted)
+          setError(cause instanceof Error ? cause : new Error("Plan panel unavailable"));
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [tab, refreshKey, baseCurrency]);
+  if (error) throw error;
+  if (panel.stocks) return <StockTrackerView stocks={panel.stocks} />;
+  if (panel.projectionData)
+    return <ProjectionView projectionData={panel.projectionData} baseCurrency={baseCurrency} />;
+  return <MobilePlanLoading />;
 }

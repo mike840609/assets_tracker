@@ -37,10 +37,10 @@ function addMonths(date: Date, months: number) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
 }
 
-function fixtureMonths() {
+function fixtureMonths(count: number) {
   const currentMonth = monthStart(new Date());
-  const firstMonth = addMonths(currentMonth, -(MONTH_COUNT - 1));
-  return Array.from({ length: MONTH_COUNT }, (_, index) => addMonths(firstMonth, index));
+  const firstMonth = addMonths(currentMonth, -(count - 1));
+  return Array.from({ length: count }, (_, index) => addMonths(firstMonth, index));
 }
 
 export interface AnalysisFixture {
@@ -114,9 +114,12 @@ async function deleteFixtureUser(pool: pg.Pool, fixture: AnalysisFixture): Promi
   ]);
 }
 
-export async function seedAnalysisFixture(email = E2E_EMAIL): Promise<AnalysisFixture> {
+export async function seedAnalysisFixture(
+  email = E2E_EMAIL,
+  monthCount = MONTH_COUNT,
+): Promise<AnalysisFixture> {
   const pool = createDbPool();
-  const snapshotDates = fixtureMonths().map(toDateKey);
+  const snapshotDates = fixtureMonths(monthCount).map(toDateKey);
 
   try {
     const user = await getOrCreateE2eUser(pool, email);

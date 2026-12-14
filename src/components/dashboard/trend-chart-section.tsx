@@ -1,5 +1,4 @@
-import { type ReactNode } from "react";
-import { type NormalizedSnapshot } from "@/lib/services/history-service";
+import type { ComponentProps, ReactNode } from "react";
 import { LazyTrendChart } from "@/components/dashboard/lazy-charts";
 
 export function TrendChartSection({
@@ -8,7 +7,7 @@ export function TrendChartSection({
   footer,
 }: {
   baseCurrency: string;
-  snapshots: NormalizedSnapshot[];
+  snapshots: ComponentProps<typeof LazyTrendChart>["snapshots"];
   footer?: ReactNode;
 }) {
   return <LazyTrendChart baseCurrency={baseCurrency} snapshots={snapshots} footer={footer} />;

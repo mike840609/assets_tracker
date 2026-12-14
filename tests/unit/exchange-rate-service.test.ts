@@ -18,7 +18,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     account: { findMany: vi.fn(async () => db.accounts) },
     goal: { findMany: vi.fn(async () => db.goals) },
-    netWorthSnapshot: { findMany: vi.fn(async () => db.snapshotCurrencies) },
+    netWorthSnapshot: { groupBy: vi.fn(async () => db.snapshotCurrencies) },
     priceCache: { findMany: vi.fn(async () => db.priceCurrencies) },
     exchangeRate: {
       findMany: vi.fn(async () => db.exchangeRates),
