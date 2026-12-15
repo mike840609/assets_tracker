@@ -198,6 +198,35 @@ describe("getInvestmentCostBasisSummary", () => {
     expect(summary.costedHoldingCount).toBe(1);
   });
 
+  it("excludes the uncosted part of a partly costed holding from unrealized gain", async () => {
+    h.accounts = [
+      account({
+        holdings: [
+          holding({
+            symbol: "MIXED",
+            quantity: 13,
+            currency: "USD",
+            assetType: "STOCK",
+            transactions: [
+              tx({ id: "b1", type: "BUY", quantity: 10, unitPrice: 100 }),
+              // Quantity-only adjustment: these 3 shares have no known cost.
+              tx({ id: "e1", type: "EDIT", quantity: 3 }),
+            ],
+          }),
+        ],
+      }),
+    ];
+    h.prices = [{ symbol: "MIXED", price: 100, currency: "USD" }];
+
+    const summary = await getInvestmentCostBasisSummary("u1", "USD");
+
+    expect(summary.marketValue).toBeCloseTo(1300); // total stays total
+    expect(summary.costedMarketValue).toBeCloseTo(1000); // only the 10 costed shares
+    expect(summary.costBasis).toBeCloseTo(1000);
+    expect(summary.unrealizedGain).toBeCloseTo(0); // NOT 300
+    expect(summary.unrealizedGainPct).toBeCloseTo(0);
+  });
+
   it("returns null gain when no holding has cost basis", async () => {
     h.accounts = [
       account({

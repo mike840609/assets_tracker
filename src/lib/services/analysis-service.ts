@@ -483,6 +483,8 @@ interface CostBasisTransaction {
 
 interface CostBasisPosition {
   quantity: number;
+  /** Part of `quantity` whose cost is known (the shares `costBasis` covers). */
+  costedQuantity: number;
   costBasis: number;
   hasCostBasis: boolean;
 }
@@ -565,6 +567,7 @@ export function computeRemainingCostBasis(transactions: CostBasisTransaction[]):
 
   return {
     quantity,
+    costedQuantity,
     costBasis,
     hasCostBasis: costBasis > 0,
   };

@@ -104,7 +104,10 @@ export async function getInvestmentCostBasisSummary(
       );
       if (position.hasCostBasis) {
         costBasis += position.costBasis * costRate;
-        costedMarketValue += holdingMarketValue;
+        // Only the costed shares are compared with the cost basis: shares
+        // added without a unit price (quantity-only EDIT/BUY) would otherwise
+        // read as pure profit, same as a fully uncosted holding.
+        costedMarketValue += holdingMarketValue * (position.costedQuantity / position.quantity);
         costedHoldingCount += 1;
       }
     }
