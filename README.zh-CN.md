@@ -1,31 +1,37 @@
+<div align="center">
+
+<img src="./public/icons/icon-192.png" alt="" width="68" height="68">
+
 # astt
 
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+**所有资产，一目了然，由你掌控。**
+
+用可自行部署的开源工具，整合存款、海外投资和房贷，跟踪多币种净资产与投资组合。
+
+**[免登录试用](https://astt.app/login) · [官网](https://astt.app/landing) · [自行部署](#快速开始) · [文档](#文档)**
+
+免注册 · 180 天示例记录 · 独立试用空间保留 24 小时
+
+[English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
+
 [![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
 [![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-[English](./README.md) | [简体中文](./README.zh-CN.md) | [繁体中文](./README.zh-TW.md)
-
-**开源、可自行部署的净资产与投资组合追踪工具。**
-
-支持多币种，让你集中追踪净资产、投资、现金、不动产、负债与长期财务目标，同时保有自己的数据控制权。
-
-> 原名 Assets Tracker，为同一个项目，现以 **astt** 作为品牌名。
-
-[在线演示](https://astt.app) · [快速开始](#快速开始) · [用 AI 安装](#用-ai-安装) · [文档](#文档) · [安全政策](./.github/SECURITY.md) · [参与贡献](./.github/CONTRIBUTING.md)
+</div>
 
 ![astt 桌面与移动端仪表盘](./public/readme-hero.jpg)
 
 ## 为什么选择 astt？
 
-- **数据由你掌控** — 可通过 Docker 与 PostgreSQL 自行部署，也可使用 Vercel 与 Neon。
-- **统一财务视图** — 整合银行、券商、加密钱包、不动产、负债与期权仓位。
-- **原生多币种支持** — 保留原始余额与币种，并使用偏好的基准币种查看历史数据。
-- **实时市场数据** — 从支持的数据源更新股票、ETF、加密货币、期权与汇率。
-- **规划与自动化** — 支持定期收支、定投、每日快照、财务目标以及 FIRE 测算。
-- **桌面与移动设备适配** — 响应式界面、主题切换、英文、简体中文与繁体中文，以及可安装 PWA。
+- **掌握净资产。** 一起查看存款、房产、投资和负债，了解扣除贷款后还剩多少资产。
+- **看清投资配置。** 按账户和持仓查看股票、ETF、加密货币及期权，找出过度集中的仓位。
+- **了解资产变化。** 点击净资产下方的差额，核对最近一次快照，再从分析页查看存取款和投资表现。
+- **跨币种跟踪。** 账户与持仓保留原币金额，总览可同时显示两种货币。
+- **规划财务自由。** 设置目标与定投，调整年度储蓄和支出，估算实现财务独立的时间。
+- **保护财务隐私。** 手机可安装网页应用，分享屏幕时可隐藏金额，数据存放在自己的 PostgreSQL 数据库。
 
 ## 操作展示
 
@@ -40,22 +46,24 @@
   </tr>
 </table>
 
-[在线演示](https://astt.app) 使用 [`src/lib/demo/demo-data.json`](./src/lib/demo/demo-data.json) 这份示例数据。在「设置 → 从备份还原」中导入该文件，即可在你自己的站点加载相同的示例投资组合。
+[打开在线演示](https://astt.app/login)，选择免登录试用。先点击净资产下方的变动金额查看比较基准，再到历史记录查看每日快照。试用空间会在 24 小时后到期，请只使用示例数据。
 
 ## 快速开始
 
-如需自行正式部署，可以直接使用 Docker Compose：
+本地安装需要 Git、Docker 和 Compose 插件。请在支持 POSIX 的终端中执行以下命令，系统会启动 PostgreSQL、应用数据库迁移并启动 astt。
 
 ```bash
-./scripts/setup-env.sh   # 生成 .env 和各类密钥
+git clone https://github.com/mike840609/assets_tracker.git
+cd assets_tracker
+./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
 
-脚本会输出登录密码。该脚本不会覆盖已存在的 `.env` 文件；只要任意密钥还是 `.env.example` 里的占位字符串，应用就无法启动。
+打开 [localhost:3000](http://localhost:3000)，使用设置脚本打印的密码登录并妥善保存。脚本会生成新的密钥，已有 `.env` 时会停止，不会覆盖原文件。
 
-环境变量、HTTPS、备份、升级、Vercel + Neon 以及其他正式部署相关细节，请参考[部署与自托管](./docs/DEPLOYMENT.md)。
+部署到服务器或 NAS 时，请在启动容器前修改 `.env` 中的 `NEXT_PUBLIC_APP_URL`。对外开放前请[配置 HTTPS 和备份](./docs/DEPLOYMENT.md)，并[配置每日快照任务](./docs/DEPLOYMENT.md#scheduled-snapshots)，让系统累积历史记录并执行定期交易。
 
-想要在本地开发 astt？请查阅[开发流程](./docs/DEVELOPMENT.md)。
+也可以选择 [Vercel + Neon 与 Google 登录](./docs/DEPLOYMENT.md#vercel-and-neon)、[用 AI 安装](#用-ai-安装)或[本地开发流程](./docs/DEVELOPMENT.md)。
 
 ## 用 AI 安装
 

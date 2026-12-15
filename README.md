@@ -1,31 +1,37 @@
+<div align="center">
+
+<img src="./public/icons/icon-192.png" alt="" width="68" height="68">
+
 # astt
 
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+**Your wealth, in one place. Under your control.**
+
+Track your net worth and investments across currencies with an open-source app you can host yourself.
+
+**[Try the demo](https://astt.app/login) · [Website](https://astt.app/landing) · [Self-host](#quick-start) · [Docs](#documentation)**
+
+No sign-up for the demo · 180 days of sample history · 24-hour workspace
+
+[English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
+
 [![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
 [![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-[English](./README.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md)
-
-**Open-source, self-hosted net worth & portfolio tracker.**
-
-A private, multi-currency home for tracking your net worth, investments, cash, property, liabilities, and long-term financial goals.
-
-> Formerly Assets Tracker. Same project, now branded as **astt**.
-
-[Live Demo](https://astt.app) · [Quick Start](#quick-start) · [Install with AI](#install-with-ai) · [Documentation](#documentation) · [Security](./.github/SECURITY.md) · [Contributing](./.github/CONTRIBUTING.md)
+</div>
 
 ![astt dashboard on desktop and mobile](./public/readme-hero.jpg)
 
 ## Why astt?
 
-- **Own your data** — run your own instance with PostgreSQL using Docker or deploy to Vercel and Neon.
-- **One financial view** — combine bank accounts, brokerages, crypto wallets, property, liabilities, and options.
-- **Multi-currency by design** — keep original balances and view history in your preferred base currency.
-- **Current market data** — refresh stocks, ETFs, crypto, options, and exchange rates through supported providers.
-- **Planning and automation** — track recurring cash flow, recurring investments, daily snapshots, goals, and FIRE projections.
-- **Desktop and mobile** — responsive UI, themes, English, Simplified Chinese, and Traditional Chinese, and an installable PWA.
+- **See what you own and owe.** Bring cash, property, investments and debt into one net worth figure.
+- **Review your portfolio.** See how much of it depends on one account, stock, ETF, crypto asset or option.
+- **Understand what changed.** Compare today’s balance with the latest snapshot and check deposits, withdrawals and investment performance.
+- **Keep each account in its own currency.** View the whole portfolio in your base currency, with a second currency alongside it.
+- **Plan for financial independence.** Track goals and recurring investments, then see how savings and spending affect your projected retirement date.
+- **Check in privately.** Install the web app on your phone, hide amounts on a shared screen and keep your records in your own PostgreSQL database.
 
 ## Demo
 
@@ -40,24 +46,24 @@ A private, multi-currency home for tracking your net worth, investments, cash, p
   </tr>
 </table>
 
-The [Live Demo](https://astt.app) is built from [`src/lib/demo/demo-data.json`](./src/lib/demo/demo-data.json). Import that file through Settings → Restore from backup to load the same sample portfolio into your own instance.
+[Open astt](https://astt.app/login) and choose **Try the Demo without signing in** to explore a temporary portfolio. Open the change under Net Worth to see the comparison amount, then check History for daily snapshots. The workspace expires after 24 hours. Use sample data only.
 
 ## Quick Start
 
-For production self-hosting with Docker Compose:
+For a local installation, use Git and Docker with the Compose plugin in a POSIX shell. The full profile starts PostgreSQL, runs migrations and launches astt.
 
 ```bash
-./scripts/setup-env.sh   # writes .env and generates your secrets
+git clone https://github.com/mike840609/assets_tracker.git
+cd assets_tracker
+./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
 
-The script prints the password you sign in with. It refuses to overwrite an
-existing `.env`, and the app will not start while a secret is still the
-`.env.example` placeholder.
+Open [localhost:3000](http://localhost:3000) and sign in with the password printed by the setup script. Keep it safe. The script generates fresh secrets and leaves an existing `.env` untouched.
 
-See [Deployment and Self-Hosting](./docs/DEPLOYMENT.md) for required environment variables, HTTPS, backups, upgrades, Vercel + Neon, and other production details.
+For a server or NAS, set `NEXT_PUBLIC_APP_URL` in `.env` before starting the containers. [Configure HTTPS and backups](./docs/DEPLOYMENT.md) before exposing the app. [Schedule daily snapshots](./docs/DEPLOYMENT.md#scheduled-snapshots) to build history and run recurring entries.
 
-Developing astt locally? See the [Development workflow](./docs/DEVELOPMENT.md).
+Other options include [Vercel + Neon with Google sign-in](./docs/DEPLOYMENT.md#vercel-and-neon), [setup with an AI agent](#install-with-ai) and [local development](./docs/DEVELOPMENT.md).
 
 ## Install with AI
 
