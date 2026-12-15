@@ -171,6 +171,8 @@ function NumberInput({
   max?: number;
   prefix?: string;
 }) {
+  const { privacyMode } = usePrivacyMode();
+  const t = useTranslations("projections");
   const inputId = useId();
   const hintId = `${inputId}-hint`;
   const [prevValue, setPrevValue] = useState(value);
@@ -218,22 +220,23 @@ function NumberInput({
         )}
         <Input
           id={inputId}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={privacyMode || hint ? hintId : undefined}
           type="text"
           inputMode="decimal"
-          value={display}
-          placeholder="0"
-          onChange={handleChange}
-          onBlur={handleBlur}
+          value={privacyMode ? "" : display}
+          placeholder={privacyMode ? "***" : "0"}
+          readOnly={privacyMode}
+          onChange={privacyMode ? undefined : handleChange}
+          onBlur={privacyMode ? undefined : handleBlur}
           className="h-9 text-sm"
           style={
             prefix ? { paddingLeft: `calc(0.75rem + ${prefix.length}ch + 0.5rem)` } : undefined
           }
         />
       </div>
-      {hint && (
+      {(privacyMode || hint) && (
         <p id={hintId} className="text-xs leading-relaxed text-muted-foreground">
-          {hint}
+          {privacyMode ? t("privateAssumption") : hint}
         </p>
       )}
     </div>

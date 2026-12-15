@@ -603,6 +603,7 @@
     "assumptions": "预测假设",
     "annualExpenses": "年支出",
     "annualSavings": "年储蓄",
+    "privateAssumption": "关闭隐私模式后即可编辑金额",
     "annualSavingsHint": "自动填入过去12个月净存款",
     "expectedReturn": "预期年化收益率",
     "withdrawalRate": "提取率",

@@ -118,7 +118,7 @@ describe("privacy mode external store", () => {
     vi.unstubAllGlobals();
 
     expect(getPrivacyModeSnapshot()).toBe(false);
-    expect(getPrivacyModeServerSnapshot()).toBe(false);
+    expect(getPrivacyModeServerSnapshot()).toBe(true);
 
     const stop = subscribeToPrivacyMode(vi.fn());
     stop();

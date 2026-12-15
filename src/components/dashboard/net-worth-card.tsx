@@ -134,7 +134,7 @@ export function NetWorthCard({
   const { totalAssets, totalLiabilities, netWorth, baseCurrency } = summary;
   const t = useTranslations("netWorthCard");
   const locale = useLocale();
-  const { privacyMode } = usePrivacyMode({ maskUntilReady: true });
+  const { privacyMode } = usePrivacyMode();
   const { density } = useDensity();
   const isCompact = density === "compact";
 
