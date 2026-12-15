@@ -413,7 +413,16 @@ export function MobileNav() {
               if (!isActive && canWarmMobileRoutes()) router.prefetch(item.href);
             }}
             onClick={() => {
-              if (isActive) return;
+              if (isPending && isActive) return;
+              if (pathname === item.href) {
+                document.querySelector("main")?.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "instant"
+                    : "smooth",
+                });
+                return;
+              }
               hapticTick();
               setOptimisticHref(item.href);
               startTransition(() => {

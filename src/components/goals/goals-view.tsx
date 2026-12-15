@@ -139,7 +139,10 @@ export function GoalsView({
   const common = useTranslations("common");
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isMobile = useIsMobile();
+  // Mobile requests contain only the requested panel. Rotation must not
+  // replace it with desktop Goals, whose data the server intentionally skipped.
+  const narrow = useIsMobile();
+  const isPlanHub = !desktopRequest || narrow;
   const isViewportReady = useIsViewportReady();
   const [createOpen, setCreateOpen] = useState(false);
   const [manageMode, setManageMode] = useState(false);
@@ -195,7 +198,7 @@ export function GoalsView({
   // breakpoint (resized window, iPadOS Safari) still needs the URL's tab, so fall
   // back to reading it on the client.
   const desiredTab = getMobilePlanTabFromUrl(
-    isMobile,
+    isPlanHub,
     requestedTab ?? searchParams.get("tab") ?? undefined,
     hash,
   );
@@ -221,7 +224,7 @@ export function GoalsView({
   // aria-controls target, but only create the heavy mobile child for the active
   // mobile tab. The hydration-safe viewport hook keeps even the default Watchlist
   // child out of the desktop render.
-  const mobileContentEnabled = shouldRenderMobilePlanContent(isViewportReady, isMobile);
+  const mobileContentEnabled = shouldRenderMobilePlanContent(isViewportReady, isPlanHub);
   const activeMobilePanelContent =
     desktopRequest && mobileContentEnabled && activeTab !== "goals" ? (
       <NarrowDesktopPanel
@@ -246,20 +249,20 @@ export function GoalsView({
           ),
       })
     );
-  const renderGoalsContent = shouldRenderGoalsPanel(isViewportReady, isMobile, activeTab);
+  const renderGoalsContent = shouldRenderGoalsPanel(isViewportReady, isPlanHub, activeTab);
 
   useEffect(() => {
-    if (!isMobile) return;
+    if (!isPlanHub) return;
 
     tabRefs.current[activeTab]?.scrollIntoView({
       block: "nearest",
       inline: "center",
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
-  }, [activeTab, isMobile]);
+  }, [activeTab, isPlanHub]);
 
   useEffect(() => {
-    if (!isViewportReady || !isMobile) return;
+    if (!isViewportReady || !isPlanHub) return;
 
     const params = new URLSearchParams(window.location.search);
     const canonicalTab = desiredTab === "watchlist" ? null : desiredTab;
@@ -276,7 +279,7 @@ export function GoalsView({
     }
 
     router.replace(href);
-  }, [desiredTab, desiredLoaded, hash, isMobile, isViewportReady, router]);
+  }, [desiredTab, desiredLoaded, hash, isPlanHub, isViewportReady, router]);
 
   const handleTabChange = (tab: MobilePlanTab) => {
     setPending((p) => addPendingClick(p, tab));
@@ -305,7 +308,10 @@ export function GoalsView({
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className="md:hidden flex min-w-0 overflow-x-auto overscroll-x-contain border-b scrollbar-none"
+        className={cn(
+          "min-w-0 overflow-x-auto overscroll-x-contain border-b scrollbar-none",
+          isPlanHub ? "flex" : "hidden",
+        )}
       >
         {MOBILE_PLAN_TABS.map((tab) => (
           <button
@@ -339,7 +345,6 @@ export function GoalsView({
         role="tabpanel"
         aria-labelledby={getMobilePlanTabId("watchlist")}
         hidden={activeTab !== "watchlist"}
-        className="md:hidden"
       >
         {activeTab === "watchlist" ? activeMobilePanelContent : null}
       </div>
@@ -349,10 +354,10 @@ export function GoalsView({
         id={getMobilePlanPanelId("goals")}
         role="tabpanel"
         aria-labelledby={getMobilePlanTabId("goals")}
-        className={activeTab === "goals" ? "block" : "hidden md:block"}
+        hidden={activeTab !== "goals"}
       >
         {renderGoalsContent &&
-        (!isMobile || hasLoadedActivePanel) &&
+        (!isPlanHub || hasLoadedActivePanel) &&
         goalsWithProgress &&
         accounts ? (
           <div className="space-y-6">
@@ -433,7 +438,6 @@ export function GoalsView({
         role="tabpanel"
         aria-labelledby={getMobilePlanTabId("projections")}
         hidden={activeTab !== "projections"}
-        className="md:hidden"
       >
         {activeTab === "projections" ? activeMobilePanelContent : null}
       </div>

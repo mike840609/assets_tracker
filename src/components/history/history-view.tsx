@@ -77,7 +77,8 @@ export function HistoryView({
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="tabular-nums">
                 {t("trackingSince", {
-                  date: format.dateTime(new Date(firstSnapshot.date + "T00:00:00"), {
+                  date: format.dateTime(new Date(firstSnapshot.date), {
+                    timeZone: "UTC",
                     dateStyle: "medium",
                   }),
                 })}

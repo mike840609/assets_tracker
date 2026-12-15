@@ -141,3 +141,31 @@ test.describe("desktop plan split", () => {
     await expect(page.getByRole("button", { name: "New Goal" }).first()).toBeVisible();
   });
 });
+
+test("a wide mobile browser keeps the requested panel through rotation", async ({ page }, info) => {
+  test.skip(info.project.name !== "Mobile Chrome");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/stocks");
+  await expect(page.getByRole("tab", { name: "Watchlist" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("button", { name: "Add stock" }).first()).toBeVisible();
+  await page.goto("/projections");
+  const panel = page.locator("#mobile-plan-panel-projections");
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 390, height: 844 },
+    { width: 820, height: 1024 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(
+      panel.getByText(
+        /Projection Assumptions|Projections are waiting on history|Give the projection engine a portfolio/,
+      ),
+    ).toBeVisible();
+    await expect(page.locator("#mobile-plan-panel-goals")).toBeHidden();
+  }
+  await page.getByRole("tab", { name: "Goals" }).click();
+  await expect(page.getByRole("button", { name: "New Goal" }).first()).toBeVisible();
+});

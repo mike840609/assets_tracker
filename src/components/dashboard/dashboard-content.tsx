@@ -4,6 +4,7 @@ import { isMobileUserAgent } from "@/lib/mobile-hub-route";
 import { DeferredDashboardSection } from "./deferred-dashboard-section";
 import { Suspense, cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
+import { getMarketFreshness } from "@/lib/services/market-freshness";
 import { prisma } from "@/lib/prisma";
 import { LargeTitleHeading } from "@/components/layout/large-title-heading";
 import { NetWorthCard } from "@/components/dashboard/net-worth-card";
@@ -78,22 +79,6 @@ async function fetchPreviousSnapshotInner(userId: string) {
 
 const fetchPreviousSnapshot = cache(fetchPreviousSnapshotInner);
 
-/**
- * Cached "prices last updated" read. Invalidated via the `prices` tag on
- * refresh paths; the client-side `clientRefreshAt` overlay in DashboardActions
- * covers refreshes that changed nothing.
- */
-async function fetchLastPriceUpdate(): Promise<string | null> {
-  "use cache";
-  cacheTag("prices");
-  cacheLife("hours");
-  const latest = await prisma.priceCache.findFirst({
-    orderBy: { updatedAt: "desc" },
-    select: { updatedAt: true },
-  });
-  return latest?.updatedAt.toISOString() ?? null;
-}
-
 /* ---------- Section skeleton helpers ---------- */
 
 function ChartCardSkeleton() {
@@ -159,18 +144,12 @@ async function DashboardActionsSection({
   userId: string;
   baseCurrency: string;
 }) {
-  const [previousSnapshot, lastPriceUpdate] = await Promise.all([
+  const [previousSnapshot, freshness] = await Promise.all([
     fetchPreviousSnapshot(userId),
-    fetchLastPriceUpdate(),
+    getMarketFreshness(userId, baseCurrency),
   ]);
 
-  return (
-    <DashboardActions
-      baseCurrency={baseCurrency}
-      lastPriceUpdate={lastPriceUpdate}
-      lastSnapshotDate={previousSnapshot?.createdAt ?? null}
-    />
-  );
+  return <DashboardActions {...freshness} lastSnapshotDate={previousSnapshot?.createdAt ?? null} />;
 }
 
 /**
@@ -198,6 +177,7 @@ async function NetWorthSection({
     : undefined;
 
   let previousNetWorth: number | undefined;
+  let snapshotValue: number | undefined;
   if (previousSnapshot) {
     if (previousSnapshot.baseCurrency === baseCurrency) {
       previousNetWorth = previousSnapshot.netWorth;
@@ -207,6 +187,7 @@ async function NetWorthSection({
       if (rate !== undefined) previousNetWorth = previousSnapshot.netWorth * rate;
     }
     if (previousNetWorth !== undefined) {
+      snapshotValue = previousNetWorth;
       previousNetWorth = baselineIncludingNewAccounts(
         previousNetWorth,
         previousSnapshot.accountIds,
@@ -219,6 +200,8 @@ async function NetWorthSection({
     <NetWorthCard
       summary={summary}
       previousNetWorth={previousNetWorth}
+      snapshotValue={snapshotValue}
+      snapshotCreatedAt={previousSnapshot?.createdAt}
       previousSnapshotDate={previousNetWorth !== undefined ? previousSnapshot?.date : undefined}
       secondaryCurrency={secondaryCurrency}
       secondaryRate={secondaryRate}

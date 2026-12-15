@@ -24,7 +24,7 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
     });
     await page.goto("/");
     const card = page.getByTestId("net-worth-card");
-    await expect(card.locator("p[title]").first()).toBeVisible({ timeout: 15000 });
+    await expect(card.locator("[title]").first()).toBeVisible({ timeout: 15000 });
     await expect(page.locator("main .recharts-area-curve").first()).toBeAttached();
     const overview = page.getByTestId("portfolio-overview-row");
     await expect(overview).toHaveCount(0);

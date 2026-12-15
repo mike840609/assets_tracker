@@ -224,8 +224,13 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
       await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
       await expect(composition).toBeVisible();
       await expect(composition.locator("dd")).toHaveCount(2);
-      await expect(netWorthCard.locator("details, summary, button")).toHaveCount(0);
-      await expect(cards.first().locator(":scope > p").first()).toHaveCSS("font-size", "28px");
+      await expect(
+        netWorthCard.locator("details, summary, button:not([data-testid=delta-trigger])"),
+      ).toHaveCount(0);
+      await expect(cards.first().locator(":scope > [title]").first()).toHaveCSS(
+        "font-size",
+        "28px",
+      );
       await expect(cards.nth(1).getByText(/^\d+$/, { exact: true }).first()).toBeVisible();
       await expect(netWorthCard).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await page.locator("header").getByRole("button", { name: "Hide values" }).tap();

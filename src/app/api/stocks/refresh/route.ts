@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { withAuth } from "@/lib/api-handler";
 import { ok } from "@/lib/api-responses";
 import { rateLimitCheckWithPrune, rateLimitKeyForSubject } from "@/lib/rate-limit";
@@ -17,6 +18,8 @@ export const POST = withAuth(
     const result = await refreshTrackedStockPrices(userId, {
       redactIdentifiers: principal.kind === "demo",
     });
+    // A successful check can advance quote timestamps without changing prices.
+    if (result.updated > 0) revalidateTag(`stocks:${userId}`, { expire: 0 });
     return ok(result);
   },
   { demo: "market-refresh" },

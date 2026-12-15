@@ -1,30 +1,52 @@
 "use client";
 
-import { useCallback } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { refreshMarketData } from "@/lib/refresh-client";
+import { refreshMarketData, type RefreshOutcome } from "@/lib/refresh-client";
 import { PullToRefresh } from "@/components/layout/pull-to-refresh";
 
+type RefreshState = {
+  refresh: () => Promise<void>;
+  refreshing: boolean;
+  result: Exclude<RefreshOutcome, { status: "cooldown" }> | null;
+};
+
+const RefreshContext = createContext<RefreshState | null>(null);
+export function useDashboardRefresh() {
+  const state = useContext(RefreshContext);
+  if (!state) throw new Error("Dashboard refresh provider missing");
+  return state;
+}
+
+// The pull gesture, command palette and desktop button share one result.
+// A cooldown is not a new attempt and must not erase the previous warning.
 export function DashboardPullRefresh({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const t = useTranslations("dashboardActions");
-
-  const onRefresh = useCallback(async () => {
+  const [refreshing, setRefreshing] = useState(false);
+  const [result, setResult] = useState<RefreshState["result"]>(null);
+  const refresh = useCallback(async () => {
+    if (refreshing) return;
+    setRefreshing(true);
     const outcome = await refreshMarketData();
+    setRefreshing(false);
+    if (outcome.status !== "cooldown") setResult(outcome);
     switch (outcome.status) {
       case "updated":
-        toast.success(t("refreshSuccess", { count: outcome.prices }));
+        if (outcome.failed !== 0)
+          toast.warning(
+            outcome.failed === null ? t("partial") : t("failedCount", { count: outcome.failed }),
+          );
+        else if (!outcome.ratesFetchFailed)
+          toast.success(t("refreshSuccess", { count: outcome.prices, rates: outcome.rates }));
         if (outcome.ratesFetchFailed) toast.warning(t("ratesRefreshFailed"));
         router.refresh();
         break;
       case "fresh":
-        if (outcome.ratesFetchFailed) {
-          toast.warning(t("ratesRefreshFailed"));
-        } else {
-          toast.info(t("alreadyFresh", { seconds: outcome.retryAfterSeconds }));
-        }
+        if (outcome.ratesFetchFailed) toast.warning(t("ratesRefreshFailed"));
+        else toast.info(t("alreadyFresh", { seconds: outcome.retryAfterSeconds }));
         break;
       case "cooldown":
         toast.info(t("cooldownWait", { seconds: outcome.retryAfterSeconds }));
@@ -33,7 +55,17 @@ export function DashboardPullRefresh({ children }: { children: React.ReactNode }
         toast.error(t("refreshFailed"));
         break;
     }
-  }, [router, t]);
+  }, [router, t, refreshing]);
 
-  return <PullToRefresh onRefresh={onRefresh}>{children}</PullToRefresh>;
+  useEffect(() => {
+    const handler = () => void refresh();
+    window.addEventListener("prices:refresh", handler);
+    return () => window.removeEventListener("prices:refresh", handler);
+  }, [refresh]);
+
+  return (
+    <RefreshContext.Provider value={{ refresh, refreshing, result }}>
+      <PullToRefresh onRefresh={refresh}>{children}</PullToRefresh>
+    </RefreshContext.Provider>
+  );
 }

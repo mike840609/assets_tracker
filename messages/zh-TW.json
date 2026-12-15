@@ -401,15 +401,15 @@
     "avgMonthly": "月平均變化",
     "ytdGrowth": "年初至今",
     "analysisSummary": "分析摘要",
-    "analysisSummarySubtitle": "年初至今績效固定顯示；其他指標依 {range} 計算。",
+    "analysisSummarySubtitle": "年初至今固定顯示，其他指標依 {range} 計算。",
     "rangeLoadFailed": "無法載入這個區間。你目前的資料仍然安全。",
     "retry": "再試一次",
     "ytdFixedSection": "年初至今",
-    "ytdFixedHint": "最新快照 vs. 1月1日",
+    "ytdFixedHint": "自 {date} 起",
     "selectedRangeMetrics": "所選期間：{range}",
     "rangeDistribution": "分布",
     "methodologyShortTitle": "計算方式",
-    "kpiMethodology": "年初至今會比較最新快照與年初基準。期間指標則使用 {range} 內的月底淨資產變化。",
+    "kpiMethodology": "年初至今以今年以前的最後一筆快照為基準，若無則使用今年第一筆。期間指標使用 {range} 內的月底淨資產變化。",
     "movementSectionTitle": "變動",
     "movementSectionSubtitle": "淨資產如何變化，以及現金流如何解釋變化。",
     "compositionSectionTitle": "組成",
@@ -524,7 +524,8 @@
     "attributionNoData": "歷史資料不足，無法計算歸因。",
     "attributionNote": "市場 = 期末價值 − 期初價值 − 帳戶現金流。",
     "attrCash": "現金流",
-    "attrMarket": "市場"
+    "attrMarket": "市場",
+    "ytdInsufficient": "資料不足，至少需要兩筆快照"
   },
   "projections": {
     "title": "資產預測",
@@ -602,6 +603,7 @@
     "assumptions": "預測假設",
     "annualExpenses": "年支出",
     "annualSavings": "年儲蓄",
+    "privateAssumption": "關閉隱私模式後即可編輯金額",
     "annualSavingsHint": "根據過去 12 個月淨存款預先填入",
     "expectedReturn": "預期年報酬率",
     "withdrawalRate": "提款率",
@@ -788,7 +790,14 @@
     "totalAssets": "總資產",
     "totalLiabilities": "總負債",
     "sinceSnapshot": "自 {date}",
-    "accountCount": "{count, plural, =0 {無帳戶} other {# 個帳戶}}"
+    "accountCount": "{count, plural, =0 {無帳戶} other {# 個帳戶}}",
+    "comparison": "與最近快照比較",
+    "snapshotTime": "快照時間（台北）",
+    "snapshotValue": "快照淨資產",
+    "adjustment": "新增帳戶調整",
+    "adjustedBaseline": "調整後基準",
+    "currentValue": "目前淨資產",
+    "difference": "變動"
   },
   "dashboardActions": {
     "pricesUpdated": "價格更新於 {age}",
@@ -798,11 +807,23 @@
     "noPriceData": "尚無價格資料",
     "refreshPrices": "更新價格",
     "refreshing": "更新中...",
-    "refreshSuccess": "已更新 {count} 個價格和匯率",
+    "refreshSuccess": "已更新 {count} 筆報價、{rates} 筆匯率",
     "refreshFailed": "更新價格失敗",
     "ratesRefreshFailed": "匯率更新失敗 — 顯示數值可能使用過期匯率",
     "alreadyFresh": "價格已是最新 — 請於 {seconds} 秒後再試",
-    "cooldownWait": "請稍候 {seconds} 秒後再重新整理"
+    "cooldownWait": "請稍候 {seconds} 秒後再重新整理",
+    "failedCount": "{count} 筆報價未更新",
+    "missing": "缺少 {count} 筆報價",
+    "error": "更新失敗",
+    "fxWarning": "匯率未更新",
+    "offline": "離線資料",
+    "freshnessTitle": "資料更新時間（台北）",
+    "prices": "最早報價更新",
+    "rates": "基準幣別匯率",
+    "lastRefresh": "上次手動更新",
+    "updatedCount": "已更新 {count} 筆報價",
+    "partial": "部分報價未更新",
+    "snapshotLabel": "資產快照"
   },
   "freshness": {
     "pricesUpdated": "價格更新於 {age}",
@@ -813,7 +834,8 @@
     "snapshotMobile": "快照 {age}",
     "snapshotHint": "系統每天會自動建立一次快照。",
     "noData": "尚無資料",
-    "refreshing": "更新中..."
+    "refreshing": "更新中...",
+    "partial": "部分報價未更新"
   },
   "fxWarning": {
     "unresolvedRates": "無法取得 {pairs} 匯率，受影響的金額以未換算數值顯示。"
@@ -1586,7 +1608,8 @@
       "afterClose": "盤後",
       "estimate": "估計",
       "retry": "再試一次"
-    }
+    },
+    "partialRefresh": "部分報價未更新"
   },
   "transactionHistory": {
     "backdateNote": "會顯示於帳目與分析；過去的淨值歷史不會重新計算。",

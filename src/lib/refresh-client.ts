@@ -13,10 +13,17 @@ import { isTotalPriceRefreshFailure, type PriceRefreshOutcome } from "@/lib/pric
  * rate limits regardless of what this module does.
  */
 
-type RefreshOutcome =
+export type RefreshOutcome =
   // `ratesFetchFailed` marks a degraded success: prices refreshed (or were
   // fresh) but the external FX fetch failed, so conversions may use stale rates.
-  | { status: "updated"; prices: number; rates: number; changed: number; ratesFetchFailed: boolean }
+  | {
+      status: "updated";
+      prices: number;
+      failed: number | null;
+      rates: number;
+      changed: number;
+      ratesFetchFailed: boolean;
+    }
   | { status: "fresh"; retryAfterSeconds: number; ratesFetchFailed: boolean }
   | { status: "cooldown"; retryAfterSeconds: number }
   | { status: "error" };
@@ -44,6 +51,7 @@ function parseRetryAfterSeconds(res: Response): number {
 
 type RefreshPayload = {
   updated?: number;
+  failed?: number;
   changed?: number;
   skippedFresh?: number | boolean;
   retryAfterSeconds?: number | null;
@@ -82,6 +90,14 @@ export async function refreshMarketData(): Promise<RefreshOutcome> {
     const anySkipped = Boolean(priceData.skippedFresh) || Boolean(ratesData.skippedFresh);
     const ratesFetchFailed = Boolean(ratesData.fetchFailed);
 
+    if (priceData.outcome === "deferred") {
+      return {
+        status: "cooldown",
+        retryAfterSeconds:
+          priceData.retryAfterSeconds ?? Math.ceil(CLIENT_REFRESH_COOLDOWN_MS / 1000),
+      };
+    }
+
     if (pricesUpdated === 0 && ratesUpdated === 0 && anySkipped) {
       // Earliest moment a retry would fetch *something* (prices have a much
       // shorter TTL than FX rates, so min — not max — is the honest hint).
@@ -96,10 +112,11 @@ export async function refreshMarketData(): Promise<RefreshOutcome> {
       return { status: "fresh", retryAfterSeconds, ratesFetchFailed };
     }
 
-    window.dispatchEvent(new CustomEvent("prices:refreshed"));
     return {
       status: "updated",
       prices: pricesUpdated,
+      // Older API responses flag a partial refresh without an exact count.
+      failed: priceData.outcome === "partial_success" ? (priceData.failed ?? null) : 0,
       rates: ratesUpdated,
       changed,
       ratesFetchFailed,

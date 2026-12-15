@@ -328,18 +328,19 @@ export function KpiTiles({ kpis, baseCurrency, rangeLabel, investmentReturnPct }
         className={cn("min-w-0 border-t border-border/70", isCompact ? "pt-2.5" : "pt-3")}
         aria-label={t("ytdFixedSection")}
       >
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-[11px] font-semibold text-muted-foreground">
-            {t("ytdFixedSection")}
-          </div>
-          <div className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-            {t("rangeYTD")}
-          </div>
-        </div>
         {/* Fixed regardless of the range selector, so it stays the stable answer to "how's the year going". */}
         <LeadMetric
           title={t("ytdGrowth")}
-          helper={t("ytdFixedHint")}
+          helper={
+            kpis.ytdBaselineDate
+              ? t("ytdFixedHint", {
+                  date: new Intl.DateTimeFormat(locale, {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  }).format(new Date(kpis.ytdBaselineDate)),
+                })
+              : t("ytdInsufficient")
+          }
           amount={kpis.ytdDelta}
           pct={ytdPct}
           currency={baseCurrency}

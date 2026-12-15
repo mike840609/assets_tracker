@@ -386,7 +386,7 @@ function StockRow({
   const t = useTranslations("stocks");
   const common = useTranslations("common");
   const format = useFormatters();
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(1024);
   const currency = stock.latestPriceCurrency ?? stock.currency;
   const isGain = (stock.change ?? 0) >= 0;
   const hasDirection = stock.changePercent !== null;
@@ -753,16 +753,16 @@ export function StockTrackerView({ stocks }: { stocks: SerializedTrackedStock[] 
     setNow(Date.now());
   }
 
-  // Derive the most recent price update timestamp across all stocks.
-  // Since all prices are refreshed in the same batch, they share one timestamp.
-  const latestPriceTimestamp = useMemo(() => {
-    let newest: string | null = null;
+  // Providers can return only part of a batch. Don't let a newer quote
+  // hide another symbol's older price.
+  const oldestPriceTimestamp = useMemo(() => {
+    let oldest: string | null = null;
     for (const stock of stocks) {
-      if (stock.latestPriceUpdatedAt && (!newest || stock.latestPriceUpdatedAt > newest)) {
-        newest = stock.latestPriceUpdatedAt;
+      if (stock.latestPriceUpdatedAt && (!oldest || stock.latestPriceUpdatedAt < oldest)) {
+        oldest = stock.latestPriceUpdatedAt;
       }
     }
-    return newest;
+    return oldest;
   }, [stocks]);
 
   async function refreshPrices() {
@@ -788,15 +788,17 @@ export function StockTrackerView({ stocks }: { stocks: SerializedTrackedStock[] 
         toast.error(t("refreshFailed"));
         return;
       }
+      if (feedback === "deferred") {
+        toast.info(t("refreshing"));
+        return;
+      }
       if (feedback === "fresh") {
         toast.info(t("alreadyFresh"));
         return;
       }
-      toast.success(t("refreshSuccess", { count: data.updated ?? 0 }));
-      if ((data.changed ?? data.updated ?? 0) > 0) {
-        window.dispatchEvent(new CustomEvent("prices:refreshed"));
-        startTransition(() => router.refresh());
-      }
+      if (feedback === "partial") toast.warning(t("partialRefresh"));
+      else toast.success(t("refreshSuccess", { count: data.updated ?? 0 }));
+      if ((data.updated ?? 0) > 0) startTransition(() => router.refresh());
     } catch {
       toast.error(t("refreshFailed"));
     } finally {
@@ -865,8 +867,8 @@ export function StockTrackerView({ stocks }: { stocks: SerializedTrackedStock[] 
               {t("trackedCount", { count: stocks.length })}
             </span>
           </div>
-          {latestPriceTimestamp && (
-            <FreshnessBadge kind="price" timestamp={latestPriceTimestamp} mobileShort />
+          {oldestPriceTimestamp && (
+            <FreshnessBadge kind="price" timestamp={oldestPriceTimestamp} mobileShort />
           )}
         </div>
         {manageMode ? (

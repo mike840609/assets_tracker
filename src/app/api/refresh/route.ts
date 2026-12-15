@@ -72,6 +72,7 @@ export const POST = withAuth(
     // with "max" (stale-while-revalidate) to avoid cross-user blocking reads.
     const pricesDirty = priceResult.changed > 0;
     const ratesDirty = ratesChanged > 0;
+    if (priceResult.updated > 0) revalidateTag(`stocks:${userId}`, { expire: 0 });
     if (pricesDirty) {
       revalidateTag("prices", "max");
       revalidateTag("prices:crypto", "max");
@@ -92,6 +93,7 @@ export const POST = withAuth(
         outcome: priceResult.outcome,
         fetchFailed: priceResult.outcome === "total_failure",
         updated: priceResult.updated,
+        failed: priceResult.failed,
         changed: priceResult.changed,
         skippedFresh: priceResult.skippedFresh,
         retryAfterSeconds: priceResult.retryAfterSeconds,
