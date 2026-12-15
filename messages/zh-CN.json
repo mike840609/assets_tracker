@@ -401,15 +401,15 @@
     "avgMonthly": "月均变动",
     "ytdGrowth": "年初至今",
     "analysisSummary": "分析摘要",
-    "analysisSummarySubtitle": "年初至今收益固定展示；其余指标按 {range} 区间计算。",
+    "analysisSummarySubtitle": "年初至今固定显示，其他指标按 {range} 计算。",
     "rangeLoadFailed": "无法加载该区间数据。你的数据仍然安全。",
     "retry": "重试",
     "ytdFixedSection": "年初至今",
-    "ytdFixedHint": "最新快照对比1月1日",
+    "ytdFixedHint": "自 {date} 起",
     "selectedRangeMetrics": "所选区间：{range}",
     "rangeDistribution": "分布",
     "methodologyShortTitle": "计算说明",
-    "kpiMethodology": "年初至今对比最新快照与年初基准。区间指标使用 {range} 内月末净资产变动。",
+    "kpiMethodology": "年初至今以去年末最后一份快照为基准，若没有则使用今年第一份。期间指标使用 {range} 内的月末净资产变化。",
     "movementSectionTitle": "变动",
     "movementSectionSubtitle": "净资产如何变化，以及现金流如何解释变动。",
     "compositionSectionTitle": "构成",
@@ -524,7 +524,8 @@
     "attributionNoData": "历史数据不足，无法计算归因。",
     "attributionNote": "市场波动 = 期末价值 − 期初价值 − 账户现金流。",
     "attrCash": "现金流",
-    "attrMarket": "市场波动"
+    "attrMarket": "市场波动",
+    "ytdInsufficient": "数据不足，至少需要两笔快照"
   },
   "projections": {
     "title": "资产预测",
@@ -781,7 +782,14 @@
     "totalAssets": "总资产",
     "totalLiabilities": "总负债",
     "sinceSnapshot": "自 {date}",
-    "accountCount": "{count, plural, =0 {无账户} other {# 个账户}}"
+    "accountCount": "{count, plural, =0 {无账户} other {# 个账户}}",
+    "comparison": "与最近快照比较",
+    "snapshotTime": "快照时间（台北）",
+    "snapshotValue": "快照净资产",
+    "adjustment": "新增账户调整",
+    "adjustedBaseline": "调整后基准",
+    "currentValue": "当前净资产",
+    "difference": "变化"
   },
   "dashboardActions": {
     "pricesUpdated": "价格更新于 {age}",
@@ -791,11 +799,23 @@
     "noPriceData": "暂无价格数据",
     "refreshPrices": "刷新价格",
     "refreshing": "更新中...",
-    "refreshSuccess": "已更新 {count} 个价格和汇率",
+    "refreshSuccess": "已更新 {count} 条报价、{rates} 条汇率",
     "refreshFailed": "价格更新失败",
     "ratesRefreshFailed": "汇率更新失败 — 展示数值可能使用过期汇率",
     "alreadyFresh": "价格已是最新 — 请等待 {seconds} 秒后重试",
-    "cooldownWait": "请等待 {seconds} 秒后刷新"
+    "cooldownWait": "请等待 {seconds} 秒后刷新",
+    "failedCount": "{count} 条报价未更新",
+    "missing": "缺少 {count} 条报价",
+    "error": "更新失败",
+    "fxWarning": "汇率未更新",
+    "offline": "离线数据",
+    "freshnessTitle": "数据更新时间（台北）",
+    "prices": "最早报价更新",
+    "rates": "基准货币汇率",
+    "lastRefresh": "上次手动更新",
+    "updatedCount": "已更新 {count} 条报价",
+    "partial": "部分报价未更新",
+    "snapshotLabel": "资产快照"
   },
   "freshness": {
     "pricesUpdated": "价格更新于 {age}",
@@ -806,7 +826,8 @@
     "snapshotMobile": "快照 {age}",
     "snapshotHint": "系统每天自动生成一次快照。",
     "noData": "暂无数据",
-    "refreshing": "更新中..."
+    "refreshing": "更新中...",
+    "partial": "部分报价未更新"
   },
   "fxWarning": {
     "unresolvedRates": "无法获取 {pairs} 的汇率，受影响金额以原始数值展示。"
@@ -1578,7 +1599,8 @@
       "afterClose": "盘后",
       "estimate": "预期",
       "retry": "重试"
-    }
+    },
+    "partialRefresh": "部分报价未更新"
   },
   "transactionHistory": {
     "backdateNote": "会展示在账目和分析页面；过往净值历史不会重新计算。",

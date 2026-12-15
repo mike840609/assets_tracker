@@ -62,12 +62,9 @@ export function HistorySummary({ snapshots, baseCurrency, className }: Props) {
     const drawdownPct = athValue > 0 ? (drawdownAbs / athValue) * 100 : null;
 
     // Last 30 days: compare against the latest snapshot on or before (lastDate - 30d).
-    const cutoff = new Date(last.date + "T00:00:00");
-    cutoff.setDate(cutoff.getDate() - 30);
-    const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(
-      2,
-      "0",
-    )}-${String(cutoff.getDate()).padStart(2, "0")}`;
+    const cutoff = new Date(last.date);
+    cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+    const cutoffStr = cutoff.toISOString().slice(0, 10);
     let baseline30: NormalizedSnapshot | null = null;
     for (const snap of snapshots) {
       if (snap.date <= cutoffStr) baseline30 = snap;
@@ -124,7 +121,7 @@ export function HistorySummary({ snapshots, baseCurrency, className }: Props) {
     privacyMode ? "***" : `${value >= 0 ? "+" : ""}${formatCurrency(value, baseCurrency, true)}`;
   const signedPct = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
   const shortDate = (dateStr: string) =>
-    format.dateTime(new Date(dateStr + "T00:00:00"), { month: "short", day: "numeric" });
+    format.dateTime(new Date(dateStr), { timeZone: "UTC", month: "short", day: "numeric" });
 
   const tone = (value: number) =>
     value > 0 ? "text-[var(--gain-ink)]" : value < 0 ? "text-[var(--loss-ink)]" : "text-foreground";

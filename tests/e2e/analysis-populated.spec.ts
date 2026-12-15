@@ -25,7 +25,8 @@ test("analysis renders populated desktop charts without layout overflow", async 
     await expect(page.getByText("Assets vs. Liabilities by Month")).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByText("Latest snapshot vs. Jan 1")).toBeVisible();
+    const lastYear = Number(fixture.snapshotDates.at(-1)!.slice(0, 4)) - 1;
+    await expect(page.getByText(`Since Dec 1, ${lastYear}`, { exact: true })).toBeVisible();
     await page.mouse.wheel(0, 1200);
     // Section headings carry the active range as a suffix (e.g. "Composition YTD"),
     // so anchor at the start to avoid matching "Cash Flow Decomposition".
@@ -49,6 +50,10 @@ test("analysis renders populated desktop charts without layout overflow", async 
       "true",
     );
 
+    // A range can be selected before its animated chart subtree has mounted.
+    // Keep the same five-chart requirement, and measure the settled layout.
+    await expect(page.locator(".recharts-surface").nth(4)).toBeAttached();
+    await expect(page.getByText(`Since Dec 1, ${lastYear}`, { exact: true })).toBeVisible();
     const layout = await page.evaluate(() => {
       const documentElement = document.documentElement;
       const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="card"]')).map(

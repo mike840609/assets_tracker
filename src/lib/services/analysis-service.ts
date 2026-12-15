@@ -41,7 +41,8 @@ export interface AnalysisKpis {
   /** Mean of deltaNetWorth across all buckets; 0 when no buckets. */
   avgMonthlyDelta: number;
   /** YTD growth = latest bucket endNetWorth - (last snapshot of prior year, or first snapshot of current year). */
-  ytdDelta: number;
+  ytdDelta: number | null;
+  ytdBaselineDate: string | null;
   /** Percent YTD growth, null when the YTD baseline is 0. */
   ytdPct: number | null;
 }
@@ -169,25 +170,19 @@ export function computeKpis(
   }
   const avgMonthlyDelta = completeBuckets.length > 0 ? sum / completeBuckets.length : 0;
 
-  if (snapshots.length === 0) {
-    return { best, worst, avgMonthlyDelta, ytdDelta: 0, ytdPct: null };
+  if (snapshots.length < 2) {
+    return { best, worst, avgMonthlyDelta, ytdDelta: null, ytdPct: null, ytdBaselineDate: null };
   }
 
-  // YTD: prefer the last snapshot from the prior year as the baseline;
-  // otherwise fall back to the first snapshot of the current year.
+  // History is chronological. Keep the displayed date and the arithmetic tied
+  // to the same row, including when tracking started partway through the year.
   const latest = snapshots[snapshots.length - 1];
   const currentYear = latest.date.slice(0, 4);
-  const priorYearSnapshots = snapshots.filter((s) => s.date.slice(0, 4) < currentYear);
-  const currentYearSnapshots = snapshots.filter((s) => s.date.slice(0, 4) === currentYear);
+  const baseline = snapshots.findLast((s) => s.date.slice(0, 4) < currentYear) ?? snapshots[0];
+  const ytdDelta = latest.netWorth - baseline.netWorth;
+  const ytdPct = baseline.netWorth === 0 ? null : (ytdDelta / Math.abs(baseline.netWorth)) * 100;
 
-  const baseline =
-    priorYearSnapshots[priorYearSnapshots.length - 1]?.netWorth ??
-    currentYearSnapshots[0]?.netWorth ??
-    0;
-  const ytdDelta = latest.netWorth - baseline;
-  const ytdPct = baseline === 0 ? null : (ytdDelta / Math.abs(baseline)) * 100;
-
-  return { best, worst, avgMonthlyDelta, ytdDelta, ytdPct };
+  return { best, worst, avgMonthlyDelta, ytdDelta, ytdPct, ytdBaselineDate: baseline.date };
 }
 
 export { formatMonthLabel } from "@/lib/chart-formatters";

@@ -1,94 +1,131 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { RefreshCw, Clock } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { RefreshCw, Clock, TriangleAlert, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { hapticTick } from "@/lib/haptics";
-import { refreshMarketData } from "@/lib/refresh-client";
 import { useRefreshCooldown } from "@/hooks/use-refresh-cooldown";
 import { FreshnessBadge } from "@/components/ui/freshness-badge";
+import { DetailPopover, DetailRow, TaiwanTime } from "./detail-popover";
+import { useDashboardRefresh } from "./dashboard-pull-refresh";
 
-interface DashboardActionsProps {
-  baseCurrency: string;
-  lastPriceUpdate?: string | null;
-  lastSnapshotDate?: string | null;
+function subscribeOnline(listener: () => void) {
+  window.addEventListener("online", listener);
+  window.addEventListener("offline", listener);
+  return () => {
+    window.removeEventListener("online", listener);
+    window.removeEventListener("offline", listener);
+  };
 }
 
-export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: DashboardActionsProps) {
-  const router = useRouter();
+interface DashboardActionsProps {
+  lastPriceUpdate: string | null;
+  lastExchangeRateUpdate: string | null;
+  lastSnapshotDate: string | null;
+  missing: number;
+}
+
+export function DashboardActions({
+  lastPriceUpdate,
+  lastExchangeRateUpdate,
+  lastSnapshotDate,
+  missing,
+}: DashboardActionsProps) {
   const t = useTranslations("dashboardActions");
-  const [refreshing, setRefreshing] = useState(false);
-  const [clientRefreshAt, setClientRefreshAt] = useState<string | null>(null);
   const { coolingDown, secondsLeft } = useRefreshCooldown();
+  const { refreshing, refresh, result } = useDashboardRefresh();
+  const online = useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
+  const partial = result?.status === "updated" && result.failed !== 0;
+  const ratesFailed = result && result.status !== "error" && result.ratesFetchFailed;
+  function quoteWarning() {
+    if (result?.status === "error") return t("error");
+    if (partial)
+      return result.failed === null ? t("partial") : t("failedCount", { count: result.failed });
+    return missing ? t("missing", { count: missing }) : null;
+  }
+  const warning = quoteWarning();
+  const alert = warning ?? (ratesFailed ? t("fxWarning") : null);
 
-  const handleRefreshPrices = useCallback(async () => {
-    hapticTick();
-    setRefreshing(true);
-    try {
-      const outcome = await refreshMarketData();
-      switch (outcome.status) {
-        case "updated":
-          toast.success(t("refreshSuccess", { count: outcome.prices }));
-          if (outcome.ratesFetchFailed) toast.warning(t("ratesRefreshFailed"));
-          setClientRefreshAt(new Date().toISOString());
-          if (outcome.changed > 0) router.refresh();
-          break;
-        case "fresh":
-          if (outcome.ratesFetchFailed) {
-            toast.warning(t("ratesRefreshFailed"));
-          } else {
-            toast.info(t("alreadyFresh", { seconds: outcome.retryAfterSeconds }));
-          }
-          break;
-        case "cooldown":
-          toast.info(t("cooldownWait", { seconds: outcome.retryAfterSeconds }));
-          break;
-        case "error":
-          toast.error(t("refreshFailed"));
-          break;
-      }
-    } finally {
-      setRefreshing(false);
-    }
-  }, [router, t]);
-
-  useEffect(() => {
-    const handler = () => {
-      void handleRefreshPrices();
-    };
-    window.addEventListener("prices:refresh", handler);
-    return () => window.removeEventListener("prices:refresh", handler);
-  }, [handleRefreshPrices]);
-
-  // Pull-to-refresh runs its own fetch and dispatches "prices:refreshed" when done.
-  // Stamp clientRefreshAt so the badge shows the user's action time even when the
-  // server-side updatedAt didn't move (e.g. refreshAllPrices returned `updated: 0`).
-  useEffect(() => {
-    const handler = () => setClientRefreshAt(new Date().toISOString());
-    window.addEventListener("prices:refreshed", handler);
-    return () => window.removeEventListener("prices:refreshed", handler);
-  }, []);
-
-  const effectiveLastUpdate =
-    clientRefreshAt && (!lastPriceUpdate || clientRefreshAt > lastPriceUpdate)
-      ? clientRefreshAt
-      : lastPriceUpdate;
+  function badge() {
+    const icon = "size-3 shrink-0";
+    if (!online)
+      return (
+        <span className="inline-flex items-center gap-1 text-warning">
+          <WifiOff className={icon} />
+          {t("offline")}
+        </span>
+      );
+    if (refreshing)
+      return (
+        <span className="inline-flex items-center gap-1">
+          <RefreshCw className={icon + " motion-safe:animate-spin"} />
+          {t("refreshing")}
+        </span>
+      );
+    if (alert)
+      return (
+        <span className="inline-flex items-center gap-1 text-warning">
+          <TriangleAlert className={icon} />
+          {alert}
+        </span>
+      );
+    if (lastPriceUpdate)
+      return <FreshnessBadge kind="price" timestamp={lastPriceUpdate} mobileShort subtle />;
+    if (lastExchangeRateUpdate)
+      return <FreshnessBadge kind="rates" timestamp={lastExchangeRateUpdate} mobileShort subtle />;
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Clock className={icon} />
+        {t("noPriceData")}
+      </span>
+    );
+  }
 
   return (
     <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 md:flex-auto md:justify-between">
       <div
-        className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground min-w-0"
         aria-live="polite"
+        className="flex flex-wrap items-center gap-1.5 sm:gap-x-4 text-xs text-muted-foreground min-w-0"
       >
-        {effectiveLastUpdate && (
-          <FreshnessBadge kind="price" timestamp={effectiveLastUpdate} mobileShort subtle />
-        )}
+        <DetailPopover
+          id="market"
+          title={t("freshnessTitle")}
+          trigger={badge()}
+          className="inline-flex items-center"
+        >
+          <DetailRow label={t("prices")}>
+            <TaiwanTime value={lastPriceUpdate} />
+          </DetailRow>
+          <DetailRow label={t("rates")}>
+            <TaiwanTime value={lastExchangeRateUpdate} />
+          </DetailRow>
+          <DetailRow label={t("snapshotLabel")}>
+            <TaiwanTime value={lastSnapshotDate} />
+          </DetailRow>
+          {result?.status === "updated" && (
+            <DetailRow separated label={t("lastRefresh")}>
+              {t("updatedCount", { count: result.prices })}
+            </DetailRow>
+          )}
+          {warning && (
+            <div className="text-warning">
+              <dt className="sr-only">{t("freshnessTitle")}</dt>
+              <dd>{warning}</dd>
+            </div>
+          )}
+          {ratesFailed && (
+            <div className="text-warning">
+              <dt className="sr-only">{t("rates")}</dt>
+              <dd>{t("ratesRefreshFailed")}</dd>
+            </div>
+          )}
+        </DetailPopover>
         {lastSnapshotDate && (
-          // Only surfaces when the daily cron has missed 2+ days — a real gap,
-          // not the normal overnight window. Keeps the status bar quiet when healthy.
           <FreshnessBadge
             kind="snapshot"
             timestamp={lastSnapshotDate}
@@ -96,20 +133,17 @@ export function DashboardActions({ lastPriceUpdate, lastSnapshotDate }: Dashboar
             showOnlyWhenStale
           />
         )}
-        {!effectiveLastUpdate && !lastSnapshotDate && (
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {t("noPriceData")}
-          </span>
-        )}
       </div>
 
       <div className="hidden md:flex items-center gap-2">
         <Button
           variant="outline"
           size="sm"
-          onClick={handleRefreshPrices}
-          disabled={refreshing || coolingDown}
+          onClick={() => {
+            hapticTick();
+            void refresh();
+          }}
+          disabled={!online || refreshing || coolingDown}
           title={coolingDown ? t("cooldownWait", { seconds: secondsLeft }) : undefined}
           className="gap-2 rounded-full px-5 border-primary/20 bg-primary/5 hover:bg-primary/15 text-primary hover:text-primary transition-all shadow-sm hover:shadow"
         >

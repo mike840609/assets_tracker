@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { DetailPopover, DetailRow, TaiwanTime } from "./detail-popover";
 import { MobileComposition } from "./mobile-composition";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
@@ -36,7 +37,7 @@ function FitCurrency({
   className?: string;
 }) {
   const full = prefix + formatCurrency(amount, currency);
-  const containerRef = useRef<HTMLParagraphElement>(null);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
 
@@ -53,7 +54,11 @@ function FitCurrency({
   }, [full, privacy]);
 
   return (
-    <p ref={containerRef} className={className} title={privacy ? undefined : full}>
+    <span
+      ref={containerRef}
+      className={`block ${className ?? ""}`}
+      title={privacy ? undefined : full}
+    >
       {privacy ? (
         HIDDEN
       ) : animate ? (
@@ -70,7 +75,7 @@ function FitCurrency({
           {full}
         </span>
       )}
-    </p>
+    </span>
   );
 }
 
@@ -113,12 +118,16 @@ export function NetWorthCard({
   summary,
   previousNetWorth,
   previousSnapshotDate,
+  snapshotCreatedAt,
+  snapshotValue,
   secondaryCurrency,
   secondaryRate,
 }: {
   summary: NetWorthSummary;
   previousNetWorth?: number;
   previousSnapshotDate?: string;
+  snapshotCreatedAt?: string;
+  snapshotValue?: number;
   secondaryCurrency?: string | null;
   secondaryRate?: number;
 }) {
@@ -142,14 +151,18 @@ export function NetWorthCard({
     delta === null ? "" : isPositive ? "md:bg-[var(--gain)]/10" : "md:bg-[var(--loss)]/10";
   const deltaSign = delta !== null && delta > 0 ? "+" : "";
   const snapshotLabel = previousSnapshotDate
-    ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(
+    ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(
         new Date(previousSnapshotDate),
       )
     : null;
   const meshClass =
     delta === null ? "hero-mesh-neutral" : isPositive ? "hero-mesh-positive" : "hero-mesh-negative";
 
-  const hasChange = delta !== null && pct !== null;
+  const hasChange = previousNetWorth !== undefined && delta !== null && pct !== null;
+  const adjustment =
+    previousNetWorth !== undefined && snapshotValue !== undefined
+      ? previousNetWorth - snapshotValue
+      : 0;
   const assetCount = summary.accounts.filter((a) => a.type === "ASSET").length;
   const liabilityCount = summary.accounts.filter((a) => a.type === "LIABILITY").length;
   const secondaryValue = (amount: number, className = "") => {
@@ -211,29 +224,64 @@ export function NetWorthCard({
           )}
           {hasChange && !privacyMode && (
             <div className="mt-3.5 md:mt-3">
-              <div className="flex items-center gap-2 max-md:gap-1">
-                <div
-                  className={`inline-flex items-center gap-1.5 md:px-2.5 md:py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 cursor-default tabular-nums`}
-                >
-                  {isPositive ? (
-                    <TrendingUp className="h-3.5 w-3.5 max-md:hidden shrink-0" />
-                  ) : (
-                    <TrendingDown className="h-3.5 w-3.5 max-md:hidden shrink-0" />
-                  )}
-                  <FitCurrency
-                    amount={delta}
-                    currency={baseCurrency}
-                    prefix={deltaSign}
-                    privacy={privacyMode}
-                    className="relative truncate"
-                  />
-                </div>
-                <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
-                  <span className="md:hidden">(</span>
-                  {deltaSign}
-                  {pct.toFixed(2)}%<span className="md:hidden">)</span>
-                </span>
-              </div>
+              <DetailPopover
+                id="delta"
+                title={t("comparison")}
+                className="flex max-w-full items-center gap-2 max-md:gap-1"
+                trigger={
+                  <>
+                    <span
+                      className={`inline-flex items-center gap-1.5 md:px-2.5 md:py-1 rounded-full text-xs font-semibold ${bgDeltaColor} ${deltaColor} min-w-0 tabular-nums`}
+                    >
+                      {isPositive ? (
+                        <TrendingUp className="h-3.5 w-3.5 max-md:hidden shrink-0" />
+                      ) : (
+                        <TrendingDown className="h-3.5 w-3.5 max-md:hidden shrink-0" />
+                      )}
+                      <FitCurrency
+                        amount={delta}
+                        currency={baseCurrency}
+                        prefix={deltaSign}
+                        privacy={privacyMode}
+                        className="relative truncate"
+                      />
+                    </span>
+                    <span className={`shrink-0 text-xs font-semibold tabular-nums ${deltaColor}`}>
+                      <span className="md:hidden">(</span>
+                      {deltaSign}
+                      {pct.toFixed(2)}%<span className="md:hidden">)</span>
+                    </span>
+                  </>
+                }
+              >
+                <DetailRow label={t("snapshotTime")}>
+                  <TaiwanTime value={snapshotCreatedAt} />
+                </DetailRow>
+                <DetailRow label={t("snapshotValue")}>
+                  {formatCurrency(snapshotValue ?? previousNetWorth, baseCurrency)}
+                </DetailRow>
+                {adjustment !== 0 && (
+                  <>
+                    <DetailRow label={t("adjustment")}>
+                      {adjustment > 0 ? "+" : ""}
+                      {formatCurrency(adjustment, baseCurrency)}
+                    </DetailRow>
+                    <DetailRow label={t("adjustedBaseline")}>
+                      {formatCurrency(previousNetWorth, baseCurrency)}
+                    </DetailRow>
+                  </>
+                )}
+                <DetailRow label={t("currentValue")}>
+                  {formatCurrency(netWorth, baseCurrency)}
+                </DetailRow>
+                <DetailRow separated label={t("difference")}>
+                  <span className={deltaColor}>
+                    {deltaSign}
+                    {formatCurrency(delta, baseCurrency)} ({deltaSign}
+                    {pct.toFixed(2)}%)
+                  </span>
+                </DetailRow>
+              </DetailPopover>
             </div>
           )}
           {hasChange && snapshotLabel && (

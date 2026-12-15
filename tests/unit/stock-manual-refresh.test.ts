@@ -6,7 +6,7 @@ describe("stock manual refresh feedback", () => {
     expect(stockManualRefreshFeedback({ updated: 0, outcome: "total_failure" })).toBe("error");
   });
 
-  it("keeps partial provider success on the successful refresh path", () => {
-    expect(stockManualRefreshFeedback({ updated: 1, outcome: "partial_success" })).toBe("success");
+  it("distinguishes partial refresh from success", () => {
+    expect(stockManualRefreshFeedback({ updated: 1, outcome: "partial_success" })).toBe("partial");
   });
 });
