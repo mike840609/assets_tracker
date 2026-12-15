@@ -1,62 +1,111 @@
+<div align="center">
+
+<img src="./public/icons/icon-192.png" alt="" width="68" height="68">
+
 # astt
 
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+**你的所有資產，一目了然，由你掌握。**
+
+用可自行部署的開源工具，整合台幣存款、海外投資和房貸，追蹤多幣別淨資產與投資組合。
+
+**[免登入試用](https://astt.app/login) · [官網](https://astt.app/landing) · [自行部署](#快速開始) · [文件](#文件)**
+
+免註冊 · 180 天範例紀錄 · 獨立試用空間保留 24 小時
+
+[English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
+
 [![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
 [![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-[English](./README.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md)
-
-**開源、可自行部署的淨資產與投資組合追蹤工具。**
-
-支援多幣別，讓你集中追蹤淨資產、投資、現金、不動產、負債與長期財務目標，同時保有自己的資料控制權。
-
-> 原名 Assets Tracker，同一個專案，現以 **astt** 為品牌名。
-
-[線上展示](https://astt.app) · [快速開始](#快速開始) · [用 AI 安裝](#用-ai-安裝) · [文件](#文件) · [安全政策](./.github/SECURITY.md) · [參與貢獻](./.github/CONTRIBUTING.md)
+</div>
 
 ![astt 桌面與行動版儀表板](./public/readme-hero.jpg)
 
 ## 為什麼選擇 astt？
 
-- **資料由你掌握** — 可透過 Docker 與 PostgreSQL 自行部署，或使用 Vercel 與 Neon。
-- **統一財務視圖** — 整合銀行、券商、加密錢包、不動產、負債與選擇權部位。
-- **原生多幣別支援** — 保留原始餘額與幣別，並用偏好的基準幣別查看歷史資料。
-- **即時市場資料** — 從支援的資料來源更新股票、ETF、加密貨幣、選擇權與匯率。
-- **規劃與自動化** — 支援定期收支、定期投資、每日快照、財務目標與 FIRE 推估。
-- **桌面與行動裝置** — 響應式介面、主題、英文、簡體中文與繁體中文，以及可安裝 PWA。
+- **掌握淨資產。** 一起看存款、房產、投資和負債，了解扣除貸款後還有多少資產。
+- **看清投資配置。** 按帳戶和持倉檢視股票、ETF、加密貨幣及選擇權，找出過度集中的部位。
+- **了解資產變動。** 點擊淨資產下方的差額，核對最近一次快照，再從分析頁查看存提款和投資表現。
+- **跨幣別追蹤。** 台幣帳戶和美元持倉各自保留原幣金額，總覽可同時顯示兩種幣別。
+- **規劃財務自由。** 設定目標與定期投資，調整每年儲蓄和支出，試算可能達到財務獨立的時間。
+- **保護財務隱私。** 手機可安裝網頁 App，分享畫面時可隱藏金額，資料存放在自己的 PostgreSQL 資料庫。
 
 ## 操作展示
 
+<details>
+<summary>觀看 14 秒桌面版操作展示</summary>
+
+![astt · 桌面版](./public/readme-demo-desktop.gif)
+
+</details>
+
+### 桌面版
+
 <table>
   <tr>
-    <th width="70%">桌面版</th>
-    <th width="30%">行動版</th>
+    <th>儀表板</th>
+    <th>帳戶</th>
   </tr>
   <tr>
-    <td><img src="./public/readme-demo-desktop.gif" alt="astt 桌面版儀表板操作展示"></td>
-    <td><img src="./public/readme-demo-mobile.png" alt="astt 行動版儀表板"></td>
+    <td width="50%"><a href="./public/landing/desktop-dashboard.png"><img src="./public/landing/desktop-dashboard.png" alt="桌面版 · 儀表板"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-accounts.png"><img src="./public/landing/desktop-accounts.png" alt="桌面版 · 帳戶"></a></td>
+  </tr>
+  <tr>
+    <th>分析</th>
+    <th>歷史紀錄</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./public/landing/desktop-analysis.png"><img src="./public/landing/desktop-analysis.png" alt="桌面版 · 分析"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-history.png"><img src="./public/landing/desktop-history.png" alt="桌面版 · 歷史紀錄"></a></td>
+  </tr>
+  <tr>
+    <th>目標</th>
+    <th>財務自由推估</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./docs/screenshots/desktop-goals.png"><img src="./docs/screenshots/desktop-goals.png" alt="桌面版 · 目標"></a></td>
+    <td width="50%"><a href="./docs/screenshots/desktop-fire.png"><img src="./docs/screenshots/desktop-fire.png" alt="桌面版 · 財務自由推估"></a></td>
   </tr>
 </table>
 
-[線上展示](https://astt.app) 使用 [`src/lib/demo/demo-data.json`](./src/lib/demo/demo-data.json) 這份範例資料。在「設定 → 從備份還原」匯入同一份檔案，就能在自己的站台載入相同的範例投資組合。
+### 手機版
+
+<table>
+  <tr>
+    <th>儀表板</th>
+    <th>帳戶</th>
+    <th>分析</th>
+    <th>歷史紀錄</th>
+  </tr>
+  <tr>
+    <td width="25%"><a href="./public/readme-demo-mobile.png"><img src="./public/readme-demo-mobile.png" alt="手機版 · 儀表板"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-accounts.png"><img src="./docs/screenshots/mobile-accounts.png" alt="手機版 · 帳戶"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-analysis.png"><img src="./docs/screenshots/mobile-analysis.png" alt="手機版 · 分析"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-history.png"><img src="./docs/screenshots/mobile-history.png" alt="手機版 · 歷史紀錄"></a></td>
+  </tr>
+</table>
+
+[開啟線上展示](https://astt.app/login)，選擇免登入試用。先點淨資產下方的變動金額查看比較基準，再到歷史紀錄查看每日快照。試用空間會在 24 小時後到期，請只使用範例資料。
 
 ## 快速開始
 
-正式自行部署可直接使用 Docker Compose：
+本機安裝需要 Git、Docker 與 Compose 外掛。請在支援 POSIX 的終端機執行以下指令，系統會啟動 PostgreSQL、套用資料庫遷移並啟動 astt。
 
 ```bash
-./scripts/setup-env.sh   # 產生 .env 與各項 secret
+git clone https://github.com/mike840609/assets_tracker.git
+cd assets_tracker
+./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
 
-腳本會印出登入用的密碼。它不會覆寫既有的 `.env`；只要任一 secret 仍是
-`.env.example` 的佔位字串，應用就不會啟動。
+開啟 [localhost:3000](http://localhost:3000)，使用設定腳本印出的密碼登入並妥善保存。腳本會產生新的密鑰，已有 `.env` 時會停止，不會覆寫原檔。
 
-環境變數、HTTPS、備份、升級、Vercel + Neon 與其他正式部署細節，請見[部署與自行託管](./docs/DEPLOYMENT.md)。
+部署到伺服器或 NAS 時，請在啟動容器前修改 `.env` 的 `NEXT_PUBLIC_APP_URL`。對外開放前請[設定 HTTPS 與備份](./docs/DEPLOYMENT.md)，並[設定每日快照排程](./docs/DEPLOYMENT.md#scheduled-snapshots)，讓系統累積歷史紀錄並執行定期交易。
 
-想在本機開發 astt？請見[開發流程](./docs/DEVELOPMENT.md)。
+也可選擇 [Vercel + Neon 與 Google 登入](./docs/DEPLOYMENT.md#vercel-and-neon)、[用 AI 安裝](#用-ai-安裝)或[本機開發流程](./docs/DEVELOPMENT.md)。
 
 ## 用 AI 安裝
 
