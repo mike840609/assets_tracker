@@ -24,7 +24,7 @@ export function AccountsNavPanel({
   const liabilities = accounts.filter((a) => a.type === "LIABILITY");
 
   return (
-    <aside className="hidden md:flex flex-col w-44 xl:w-52 shrink-0 gap-1 pt-0.5 sticky top-6 self-start">
+    <aside className="hidden lg:flex flex-col w-44 xl:w-52 shrink-0 gap-1 pt-0.5 sticky top-6 self-start">
       <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground px-2 pb-1">
         Accounts
       </p>

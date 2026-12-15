@@ -8,7 +8,7 @@ describe("StockTrackerView responsive row mounting", () => {
     const rowEnd = source.indexOf("function ReorderStockItem", rowStart);
     const rowSource = source.slice(rowStart, rowEnd);
 
-    expect(rowSource).toContain("const isMobile = useIsMobile();");
+    expect(rowSource).toContain("const isMobile = useIsMobile(1024);");
     expect(rowSource).toContain("isMobile ? (");
     expect(rowSource).toContain("isMobile ? null : (");
   });

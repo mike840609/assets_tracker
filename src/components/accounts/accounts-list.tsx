@@ -1,7 +1,7 @@
 "use client";
 import { useQuickAction } from "./use-quick-action";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -192,6 +192,14 @@ function reinsertByPinState(
   const pinned = nextPinned.map((account) => ({ ...lookup.get(account.id)!, isPinned: true }));
   const unpinned = nextUnpinned.map((account) => ({ ...lookup.get(account.id)!, isPinned: false }));
   return [...pinned, ...unpinned];
+}
+
+// The app scrolls <main>, which a new navigation to /accounts will reset.
+// Keep a one-use offset in this tab only for a drill-down from the list.
+let listOffset: number | null = null;
+
+function rememberListOffset() {
+  listOffset = document.querySelector("main")?.scrollTop ?? null;
 }
 
 export function AccountsList({
@@ -451,6 +459,16 @@ export function AccountsList({
     const setDraft = type === "ASSET" ? setDraftAssets : setDraftLiabilities;
     setDraft((prev) => reinsertByPinState(prev, getPinned(prev), nextUnpinned));
   }
+
+  useLayoutEffect(() => {
+    if (listOffset === null) return;
+    const frame = requestAnimationFrame(() => {
+      if (listOffset === null) return;
+      document.querySelector("main")?.scrollTo({ top: listOffset, behavior: "instant" });
+      listOffset = null;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const netWorth = totalAssets - totalLiabilities;
   const { privacyMode } = usePrivacyMode();
@@ -1223,7 +1241,12 @@ function MobileAccountRow({
       className="relative group motion-safe:stagger-rise"
       style={{ "--i": Math.min(index, STAGGER_CAP) } as React.CSSProperties}
     >
-      <Link href={`/accounts/${account.id}`} prefetch={false} transitionTypes={["nav-forward"]}>
+      <Link
+        onNavigate={rememberListOffset}
+        href={`/accounts/${account.id}`}
+        prefetch={false}
+        transitionTypes={["nav-forward"]}
+      >
         <div
           className={`flex items-center gap-3 ${isCompact ? "px-4 py-2.5" : "px-4 py-3.5"} bg-card hover:bg-muted/40 active:bg-muted/60 transition-colors`}
         >

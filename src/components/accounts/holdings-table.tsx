@@ -143,7 +143,7 @@ export function HoldingsTable({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={t("common.holdingActionsFor", { name: symbolLabel })}
-              className="inline-flex items-center justify-center rounded-md h-7 w-7 text-muted-foreground hover:bg-accent hover:text-accent-foreground opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:opacity-100"
+              className="inline-flex items-center justify-center rounded-md h-7 w-7 text-muted-foreground hover:bg-accent hover:text-accent-foreground opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:opacity-100"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </DropdownMenuTrigger>
@@ -160,7 +160,7 @@ export function HoldingsTable({
   }
 
   return (
-    <div className="rounded-xl border border-border/40 overflow-hidden bg-card">
+    <div className="rounded-xl border border-border/40 overflow-x-auto bg-card">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-muted/70 backdrop-blur-sm border-b border-border/40">
           <tr>

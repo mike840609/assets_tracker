@@ -86,7 +86,7 @@ async function AccountDetailContent({ params }: { params: Promise<{ id: string }
       <DocumentTitle title={serialized.name} />
       <div className="md:flex md:gap-6 md:items-start">
         <AccountsNavPanel accounts={allAccounts} currentId={id} />
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="@container/account flex-1 min-w-0 space-y-6">
           <AccountDetail
             account={serialized}
             priceMap={priceMap}

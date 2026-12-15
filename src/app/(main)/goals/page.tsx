@@ -145,8 +145,14 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
       <DocumentTitle navKey="goals" />
       <div className="space-y-4 md:space-y-8 animate-in fade-in duration-200">
         <LargeTitleHeading>
-          <span className="md:hidden">{navT("plan")}</span>
-          <span className="hidden md:inline">{t("title")}</span>
+          {isMobile ? (
+            navT("plan")
+          ) : (
+            <>
+              <span className="md:hidden">{navT("plan")}</span>
+              <span className="hidden md:inline">{t("title")}</span>
+            </>
+          )}
         </LargeTitleHeading>
         <Suspense fallback={<PanelSkeleton />}>
           <GoalsDeferredData
