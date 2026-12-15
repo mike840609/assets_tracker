@@ -602,6 +602,7 @@
     "assumptions": "Projection Assumptions",
     "annualExpenses": "Annual Expenses",
     "annualSavings": "Annual Savings",
+    "privateAssumption": "Turn off privacy mode to edit amounts.",
     "annualSavingsHint": "Pre-filled from trailing 12-month deposits",
     "expectedReturn": "Expected Annual Return",
     "withdrawalRate": "Withdrawal Rate",

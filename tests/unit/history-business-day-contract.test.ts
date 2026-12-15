@@ -10,6 +10,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // the right calendar day, so the default has to be west for these assertions to
 // notice a component that drops the option. A component-supplied `timeZone`
 // wins via spread order, which is what every call here passes.
+// Date and arithmetic checks below exercise the unlocked view.
+vi.mock("@/components/layout/privacy-mode-context", () => ({
+  usePrivacyMode: () => ({ privacyMode: false }),
+}));
+
 vi.mock("next-intl", () => ({
   // Mirror the one message whose output the assertions read (en-US "{label}, today").
   useTranslations: () => (key: string, values?: { label?: string }) =>
