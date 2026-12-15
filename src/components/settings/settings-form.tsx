@@ -418,36 +418,20 @@ export function MarketDataSettings({
   const t = useTranslations();
   const [refreshing, setRefreshing] = useState(false);
   const { coolingDown, secondsLeft } = useRefreshCooldown();
-  const [clientPriceRefreshAt, setClientPriceRefreshAt] = useState<string | null>(null);
-  const [clientRatesRefreshAt, setClientRatesRefreshAt] = useState<string | null>(null);
-
-  const effectiveLastPriceUpdate =
-    clientPriceRefreshAt && (!lastPriceUpdate || clientPriceRefreshAt > lastPriceUpdate)
-      ? clientPriceRefreshAt
-      : lastPriceUpdate;
-  const effectiveLastRatesUpdate =
-    clientRatesRefreshAt &&
-    (!lastExchangeRateUpdate || clientRatesRefreshAt > lastExchangeRateUpdate)
-      ? clientRatesRefreshAt
-      : lastExchangeRateUpdate;
-
   async function refreshMarketData() {
     setRefreshing(true);
     try {
       const outcome = await requestMarketDataRefresh();
       switch (outcome.status) {
         case "updated": {
-          const refreshedAt = new Date().toISOString();
-          setClientPriceRefreshAt(refreshedAt);
-          // Don't stamp the rates badge when the FX fetch failed — the badge
-          // would claim freshness the DB doesn't have.
-          if (!outcome.ratesFetchFailed) setClientRatesRefreshAt(refreshedAt);
-          toast.success(
-            t("toast.marketDataUpdated", {
-              prices: outcome.prices,
-              rates: outcome.rates,
-            }),
-          );
+          if (outcome.failed !== 0) toast.warning(t("freshness.partial"));
+          else if (!outcome.ratesFetchFailed)
+            toast.success(
+              t("toast.marketDataUpdated", {
+                prices: outcome.prices,
+                rates: outcome.rates,
+              }),
+            );
           if (outcome.ratesFetchFailed) toast.warning(t("toast.ratesRefreshFailed"));
           router.refresh();
           break;
@@ -485,16 +469,16 @@ export function MarketDataSettings({
                 <p className="text-sm text-muted-foreground">{t("settings.syncMarketDataDesc")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {effectiveLastPriceUpdate ? (
-                  <FreshnessBadge kind="price" timestamp={effectiveLastPriceUpdate} />
+                {lastPriceUpdate ? (
+                  <FreshnessBadge kind="price" timestamp={lastPriceUpdate} />
                 ) : (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3" aria-hidden="true" />
                     {t("settings.noPriceUpdate")}
                   </span>
                 )}
-                {effectiveLastRatesUpdate ? (
-                  <FreshnessBadge kind="rates" timestamp={effectiveLastRatesUpdate} />
+                {lastExchangeRateUpdate ? (
+                  <FreshnessBadge kind="rates" timestamp={lastExchangeRateUpdate} />
                 ) : (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3" aria-hidden="true" />

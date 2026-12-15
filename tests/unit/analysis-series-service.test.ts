@@ -227,7 +227,8 @@ describe("computeAnalysisRangeSeries — empty history", () => {
       best: null,
       worst: null,
       avgMonthlyDelta: 0,
-      ytdDelta: 0,
+      ytdDelta: null,
+      ytdBaselineDate: null,
       ytdPct: null,
     });
     expect(s.categoryHistory).toHaveLength(7);

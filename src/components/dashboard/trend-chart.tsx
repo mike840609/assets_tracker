@@ -18,7 +18,7 @@ import {
   usePlotArea,
 } from "recharts";
 import { useContainerSize } from "@/hooks/use-container-size";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { formatCurrency, getCurrencySymbol } from "@/lib/currencies";
 import { formatChartTick, niceTicks } from "@/lib/chart-formatters";
@@ -66,13 +66,14 @@ function TrendTooltip({
   privacyMode: boolean;
   isPercentMode: boolean;
 }) {
+  const locale = useLocale();
   if (!active || !payload?.length || !label) return null;
 
   // `label` is a snapshot date: the UTC-midnight marker of a Taiwan business
   // day. Read it in UTC or every viewer west of UTC is shown the day before —
   // and the linked HistoryHeatmap in this same card would disagree with it.
   const date = new Date(label);
-  const formattedDate = date.toLocaleDateString(undefined, {
+  const formattedDate = date.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

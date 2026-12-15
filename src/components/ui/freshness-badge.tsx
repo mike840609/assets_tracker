@@ -57,9 +57,9 @@ export function FreshnessBadge({
 
   if (!timestamp) return null;
 
-  const displayNow = now ?? new Date(timestamp).getTime();
-  const age = formatRelativeTime(timestamp, locale, displayNow);
-  const shortAge = formatRelativeTimeShort(timestamp, locale, displayNow);
+  // The server has no client clock yet. Never describe stale data as "now".
+  const age = now === null ? "—" : formatRelativeTime(timestamp, locale, now);
+  const shortAge = now === null ? "—" : formatRelativeTimeShort(timestamp, locale, now);
   // Prices refresh daily; older than 3 days reads as a trust caution (the 72h
   // window clears normal weekend gaps). FX rates use the shared 48h policy
   // threshold (two missed daily crons — Friday ECB rates stay stamped over
@@ -70,7 +70,7 @@ export function FreshnessBadge({
       : kind === "snapshot"
         ? SNAPSHOT_STALE_MS
         : 72 * 60 * 60 * 1000;
-  const isStale = displayNow - new Date(timestamp).getTime() > STALE_MS;
+  const isStale = now !== null && now - new Date(timestamp).getTime() > STALE_MS;
   if (showOnlyWhenStale && !isStale) return null;
   const Icon = isStale
     ? TriangleAlert

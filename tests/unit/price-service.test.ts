@@ -542,6 +542,7 @@ describe("refreshPricesForStockSymbols — claim deduplication", () => {
 
     expect(result.updated).toBe(1);
     expect(result.outcome).toBe("partial_success");
+    expect(result.failed).toBe(1);
 
     // The release call must target MSFT only, never AAPL (whose claim the
     // upsert already cleared).

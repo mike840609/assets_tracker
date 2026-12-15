@@ -79,8 +79,10 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
       if (last && last.monthKey === monthKey) {
         last.items.push(row);
       } else {
-        const d = new Date(row.date + "T00:00:00");
-        const label = format.dateTime(d, { year: "numeric", month: "long" }).toUpperCase();
+        const d = new Date(row.date);
+        const label = format
+          .dateTime(d, { timeZone: "UTC", year: "numeric", month: "long" })
+          .toUpperCase();
         groups.push({ monthKey, label, items: [row] });
       }
     }
@@ -134,7 +136,8 @@ export function HistoryTable({ snapshots, baseCurrency }: Props) {
                 </div>
 
                 {items.map((row, index) => {
-                  const dayLabel = format.dateTime(new Date(row.date + "T00:00:00"), {
+                  const dayLabel = format.dateTime(new Date(row.date), {
+                    timeZone: "UTC",
                     month: "short",
                     day: "numeric",
                   });
