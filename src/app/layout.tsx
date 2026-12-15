@@ -48,7 +48,14 @@ export const metadata: Metadata = {
     description: appDescription,
     url: appUrl,
     siteName: "astt",
-    images: [{ url: "/opengraph-image.png", width: 1024, height: 682, alt: "astt dashboard" }],
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "astt net worth dashboard on desktop and mobile",
+      },
+    ],
     type: "website",
   },
   twitter: {

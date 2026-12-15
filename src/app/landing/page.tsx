@@ -52,7 +52,10 @@ async function LandingDocumentMetadata() {
       <meta property="og:image" content={socialPreviewUrl} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="astt landing page" />
+      <meta
+        property="og:image:alt"
+        content="astt self-hosted portfolio tracker on desktop and mobile"
+      />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
