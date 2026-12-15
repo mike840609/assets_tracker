@@ -223,6 +223,51 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
     return result;
   }, [gridDays, weeksToShow]);
 
+  // One Tab stop for the calendar. Start at the newest reading and remember
+  // the last focus while the user moves between the chart and the ledger.
+  const [focusDate, setFocusDate] = useState<string | null>(null);
+  const readings = useMemo(
+    () => gridDays.filter((d) => d.hasSnapshot && !d.isFuture && !d.isOutsideYear),
+    [gridDays],
+  );
+  const entryDate =
+    readings.find((d) => d.dateString === focusDate)?.dateString ?? readings.at(-1)?.dateString;
+
+  function navigateGrid(event: React.KeyboardEvent<HTMLDivElement>, index: number) {
+    const { key, currentTarget } = event;
+    if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      currentTarget.click();
+      return;
+    }
+    if (key === "Escape") {
+      setTooltip(null);
+      setSelectedDate(null);
+      return;
+    }
+    let next: GridDay | undefined;
+    if (key === "Home" || key === "End") {
+      next = key === "Home" ? readings[0] : readings.at(-1);
+    } else {
+      const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[key];
+      if (!step) return;
+      // The grid is column-major. Skip gaps, preserving weekday for horizontal moves.
+      for (let i = index + step; i >= 0 && i < gridDays.length; i += step) {
+        const candidate = gridDays[i];
+        if (candidate.hasSnapshot && !candidate.isFuture && !candidate.isOutsideYear) {
+          next = candidate;
+          break;
+        }
+      }
+    }
+    event.preventDefault();
+    if (next)
+      currentTarget
+        .closest('[role="grid"]')
+        ?.querySelector<HTMLElement>(`[data-date="${next.dateString}"]`)
+        ?.focus();
+  }
+
   const selectedDay = useMemo(
     () =>
       gridDays.find((day) => day.dateString === selectedDate && day.hasSnapshot && !day.isFuture),
@@ -423,24 +468,30 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                       dateStyle: "medium",
                       timeZone: CALENDAR_TIME_ZONE,
                     });
-                    const cellLabel = day.isFuture
-                      ? `${dateLabel}, no data yet`
-                      : day.hasSnapshot
-                        ? `${dateLabel}, net worth ${
-                            privacyMode ? "hidden" : formatCurrency(day.netWorth!, baseCurrency)
-                          }${
-                            day.change !== null
-                              ? `, change ${
-                                  privacyMode
-                                    ? "hidden"
-                                    : (day.change >= 0 ? "+" : "") +
-                                      formatCurrency(day.change, baseCurrency)
-                                }`
-                              : ""
-                          }${
-                            !privacyMode && day.label ? `, label ${day.label}` : ""
-                          }${!privacyMode && day.note ? `, note ${day.note}` : ""}`
-                        : `${dateLabel}, no snapshot`;
+                    const parts = [dateLabel];
+                    if (day.isFuture) parts.push(t("cellFuture"));
+                    else if (!day.hasSnapshot) parts.push(t("cellEmpty"));
+                    else {
+                      parts.push(
+                        t("cellWorth", {
+                          value: privacyMode
+                            ? t("cellHidden")
+                            : formatCurrency(day.netWorth!, baseCurrency),
+                        }),
+                      );
+                      if (day.change !== null)
+                        parts.push(
+                          t("cellChange", {
+                            value: privacyMode
+                              ? t("cellHidden")
+                              : (day.change >= 0 ? "+" : "") +
+                                formatCurrency(day.change, baseCurrency),
+                          }),
+                        );
+                      if (!privacyMode && day.label) parts.push(t("cellTag", { value: day.label }));
+                      if (!privacyMode && day.note) parts.push(t("cellNote", { value: day.note }));
+                    }
+                    const cellLabel = parts.join(", ");
 
                     // Future days sit fainter than past days with no snapshot, so the grid
                     // visibly bounds how far the tracking history actually reaches.
@@ -474,7 +525,11 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                         aria-colindex={cIdx + 1}
                         aria-label={isToday ? t("cellToday", { label: cellLabel }) : cellLabel}
                         aria-selected={isSelected}
-                        tabIndex={canShowDetails ? 0 : -1}
+                        data-date={canShowDetails ? day.dateString : undefined}
+                        tabIndex={canShowDetails && entryDate === day.dateString ? 0 : -1}
+                        onKeyDown={
+                          canShowDetails ? (e) => navigateGrid(e, cIdx * 7 + rIdx) : undefined
+                        }
                         onPointerDown={
                           canShowDetails
                             ? (e) => {
@@ -534,6 +589,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                         onFocus={
                           canShowDetails
                             ? (e) => {
+                                setFocusDate(day.dateString);
                                 // Touch focus is followed by the persistent mobile detail
                                 // panel. Keep the floating tooltip for keyboard navigation.
                                 if (!activePointerType.current)
@@ -548,7 +604,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                           // Only the year-to-date fills in; the blank future months stay put.
                           !day.isFuture && "history-cell-in",
                           canShowDetails &&
-                            "cursor-pointer transition-[transform,box-shadow] duration-150 ease-[var(--ease-out-expo)] hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1 motion-reduce:transition-none",
+                            "relative after:absolute after:-inset-[2px] cursor-pointer transition-[transform,box-shadow] duration-150 ease-[var(--ease-out-expo)] hover:scale-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1 motion-reduce:transition-none",
                           bgClass,
                           isSelected &&
                             "relative z-10 scale-150 ring-2 ring-primary ring-offset-2 ring-offset-card",

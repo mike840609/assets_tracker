@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { SerializedAccountWithHoldings } from "@/lib/types";
 
@@ -20,18 +21,19 @@ export function AccountsNavPanel({
   accounts: SerializedAccountWithHoldings[];
   currentId: string;
 }) {
+  const t = useTranslations();
   const assets = accounts.filter((a) => a.type === "ASSET");
   const liabilities = accounts.filter((a) => a.type === "LIABILITY");
 
   return (
     <aside className="hidden lg:flex flex-col w-44 xl:w-52 shrink-0 gap-1 pt-0.5 sticky top-6 self-start">
       <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground px-2 pb-1">
-        Accounts
+        {t("nav.accounts")}
       </p>
       {assets.length > 0 && (
         <div className="space-y-0.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 px-2 pt-1 pb-0.5">
-            Assets
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-1 pb-0.5">
+            {t("accountsList.assets")}
           </p>
           {assets.map((account) => (
             <NavItem key={account.id} account={account} isActive={account.id === currentId} />
@@ -40,8 +42,8 @@ export function AccountsNavPanel({
       )}
       {liabilities.length > 0 && (
         <div className="space-y-0.5 mt-2">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 px-2 pt-1 pb-0.5">
-            Liabilities
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground px-2 pt-1 pb-0.5">
+            {t("accountsList.liabilities")}
           </p>
           {liabilities.map((account) => (
             <NavItem key={account.id} account={account} isActive={account.id === currentId} />

@@ -1,15 +1,21 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useIsViewportReady } from "@/hooks/use-is-mobile";
 import { useReducedMotion } from "framer-motion";
 
 export function useCountUp(end: number, duration: number = 1000, initialValue = 0) {
-  const shouldReduceMotion = useReducedMotion();
+  // Always hydrate the server's starting value, even when the browser
+  // already knows that animations are disabled.
+  const ready = useIsViewportReady();
+  const reducedMotion = useReducedMotion();
+  const shouldReduceMotion = ready && reducedMotion;
   const [count, setCount] = useState(initialValue);
   // Refreshes always animate from the last displayed value.
   const fromRef = useRef(initialValue);
 
   useEffect(() => {
+    if (!ready) return;
     if (shouldReduceMotion) {
       // The returned value is `end` via the ternary below, so there's nothing to
       // animate or set here; just remember it as the next start point.
@@ -40,7 +46,7 @@ export function useCountUp(end: number, duration: number = 1000, initialValue = 
     return () => {
       cancelled = true;
     };
-  }, [end, duration, shouldReduceMotion]);
+  }, [end, duration, ready, shouldReduceMotion]);
 
   return shouldReduceMotion ? end : count;
 }

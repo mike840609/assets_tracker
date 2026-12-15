@@ -774,6 +774,13 @@
     "legendLoss": "下跌",
     "legendGain": "上涨",
     "activityGridLabel": "{year} 年净资产活动",
+    "cellFuture": "暂无数据",
+    "cellEmpty": "没有快照",
+    "cellWorth": "净资产 {value}",
+    "cellChange": "变化 {value}",
+    "cellHidden": "已隐藏",
+    "cellTag": "标签 {value}",
+    "cellNote": "备注 {value}",
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
@@ -836,6 +843,7 @@
   "trendChart": {
     "title": "净资产趋势",
     "noData": "暂无数据。添加账户后，系统每天自动记录你的净资产。",
+    "seriesChange": "净资产变化",
     "seriesName": "净资产",
     "pctToggleTitle": "切换百分比收益视图",
     "absToggleTitle": "显示绝对值",

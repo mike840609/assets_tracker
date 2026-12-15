@@ -16,9 +16,16 @@ vi.mock("@/components/layout/privacy-mode-context", () => ({
 }));
 
 vi.mock("next-intl", () => ({
-  // Mirror the one message whose output the assertions read (en-US "{label}, today").
-  useTranslations: () => (key: string, values?: { label?: string }) =>
-    key === "cellToday" ? `${values?.label}, today` : key,
+  useTranslations: () => (key: string, values?: { label?: string; value?: string }) =>
+    (
+      ({
+        cellToday: `${values?.label}, today`,
+        cellWorth: `net worth ${values?.value}`,
+        cellChange: `change ${values?.value}`,
+        cellEmpty: "no snapshot",
+        cellFuture: "no data yet",
+      }) as Record<string, string>
+    )[key] ?? key,
   useFormatter: () => ({
     dateTime: (date: Date, options?: Intl.DateTimeFormatOptions) =>
       new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", ...options }).format(
@@ -65,6 +72,8 @@ describe("history heatmap anchors on the Taiwan business day", () => {
 
     const html = renderHeatmap(SNAPSHOTS);
 
+    expect(html.match(/tabindex="0"/gi)).toHaveLength(1);
+    expect(html).toMatch(/data-date="2026-09-04"[^>]*tabindex="0"/i);
     expect(html).toContain("Sep 4, 2026, net worth");
     expect(html).toContain("Sep 4, 2026, net worth $130, change +$10, today");
     expect(html).not.toContain("Sep 4, 2026, no data yet");

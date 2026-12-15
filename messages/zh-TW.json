@@ -774,6 +774,13 @@
     "legendLoss": "下跌",
     "legendGain": "上漲",
     "activityGridLabel": "{year} 年淨資產活動",
+    "cellFuture": "尚無資料",
+    "cellEmpty": "沒有快照",
+    "cellWorth": "淨資產 {value}",
+    "cellChange": "變化 {value}",
+    "cellHidden": "已隱藏",
+    "cellTag": "標籤 {value}",
+    "cellNote": "備註 {value}",
     "cellToday": "{label}，今天"
   },
   "netWorthCard": {
@@ -836,6 +843,7 @@
   "trendChart": {
     "title": "淨資產趨勢",
     "noData": "尚無資料。新增帳戶後，系統每天會自動記錄你的淨資產。",
+    "seriesChange": "淨資產變化",
     "seriesName": "淨資產",
     "pctToggleTitle": "切換百分比報酬視圖",
     "absToggleTitle": "顯示絕對數值",
