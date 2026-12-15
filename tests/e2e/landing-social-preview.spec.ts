@@ -9,7 +9,7 @@ async function openAnonymousPage(browser: Browser) {
   return { context, page };
 }
 
-test("landing uses its own page-style social preview", async ({ browser }) => {
+test("landing uses its own social preview", async ({ browser }) => {
   const { context, page } = await openAnonymousPage(browser);
 
   try {
@@ -47,6 +47,14 @@ test("other public routes keep the default social preview", async ({ browser }) 
 
   try {
     await page.goto("/login");
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      "content",
+      "1200",
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      "content",
+      "630",
+    );
 
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
