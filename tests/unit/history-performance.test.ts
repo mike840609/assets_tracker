@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { dashboardHistory } from "@/components/dashboard/dashboard-history";
 import { HistoryTable } from "@/components/history/history-table";
 
+// Date and arithmetic checks below exercise the unlocked view.
+vi.mock("@/components/layout/privacy-mode-context", () => ({
+  usePrivacyMode: () => ({ privacyMode: false }),
+}));
+
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({ dateTime: (date: Date) => date.toDateString() }),

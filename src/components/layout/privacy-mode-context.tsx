@@ -49,8 +49,10 @@ export function getPrivacyModeSnapshot() {
   return readClientStorage(window.localStorage, PRIVACY_KEY, PRIVACY_VALUES) === "true";
 }
 
+// Until hydration the server cannot know the local preference. All consumers
+// must start masked, including streamed content that arrives after the header.
 export function getPrivacyModeServerSnapshot() {
-  return false;
+  return true;
 }
 
 // Keep the provider as a no-op so we don't need to change layout.tsx
@@ -58,12 +60,11 @@ export function PrivacyModeProvider({ children }: { children: React.ReactNode })
   return <>{children}</>;
 }
 
-// Sensitive views can mask their initial HTML until localStorage is available.
-export function usePrivacyMode({ maskUntilReady = false } = {}) {
+export function usePrivacyMode() {
   const privacyMode = useSyncExternalStore(
     subscribeToPrivacyMode,
     getPrivacyModeSnapshot,
-    maskUntilReady ? () => true : getPrivacyModeServerSnapshot,
+    getPrivacyModeServerSnapshot,
   );
 
   const togglePrivacyMode = useCallback(() => {

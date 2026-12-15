@@ -48,7 +48,7 @@ vi.mock("framer-motion", () => ({
 }));
 
 vi.mock("@/components/layout/privacy-mode-context", () => ({
-  usePrivacyMode: () => ({ privacyMode: false }),
+  usePrivacyMode: vi.fn(() => ({ privacyMode: false })),
 }));
 
 vi.mock("@/components/layout/density-context", () => ({
@@ -174,6 +174,29 @@ describe("account pages use the cached quote currency", () => {
     );
 
     expect(html).toContain("$1,234");
+  });
+
+  it("masks the holding quantity in both mobile rows and desktop cells", async () => {
+    const { usePrivacyMode } = await import("@/components/layout/privacy-mode-context");
+    const { AccountDetail } = await import("@/components/accounts/account-detail");
+    const render = () =>
+      renderToStaticMarkup(
+        React.createElement(AccountDetail, {
+          account: {
+            ...account,
+            holdings: account.holdings.map((h) => ({ ...h, quantity: 789.12 })),
+          },
+          priceMap: quotedInEuros,
+          ratesMap: euroToUsd,
+        }),
+      );
+    expect(render()).toContain("789.12");
+    vi.mocked(usePrivacyMode).mockReturnValue({ privacyMode: true, togglePrivacyMode: vi.fn() });
+    try {
+      expect(render()).not.toContain("789.12");
+    } finally {
+      vi.mocked(usePrivacyMode).mockReset();
+    }
   });
 
   it("keeps detail cash value when a holding has no cached quote", async () => {

@@ -1,4 +1,5 @@
 "use client";
+import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
 import { useRef, useState, useEffect, useCallback, startTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -84,6 +85,7 @@ function SwipeableTxRow({
   onDelete,
   tCommon,
 }: TxRowProps) {
+  const { privacyMode } = usePrivacyMode();
   return (
     <SwipeableRow
       actions={[
@@ -111,11 +113,11 @@ function SwipeableTxRow({
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {[time, tx.note].filter(Boolean).join(" · ")}
+          {[time, privacyMode ? null : tx.note].filter(Boolean).join(" · ")}
         </p>
       </div>
       <div className="text-right shrink-0">
-        <p className="text-sm font-medium tabular-nums">{qty}</p>
+        <p className="text-sm font-medium tabular-nums">{privacyMode ? "***" : qty}</p>
       </div>
       {/* Keyboard / screen-reader path — swipe is the primary touch affordance */}
       <DropdownMenu>

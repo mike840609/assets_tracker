@@ -602,6 +602,7 @@
     "assumptions": "預測假設",
     "annualExpenses": "年支出",
     "annualSavings": "年儲蓄",
+    "privateAssumption": "關閉隱私模式後即可編輯金額",
     "annualSavingsHint": "根據過去 12 個月淨存款預先填入",
     "expectedReturn": "預期年報酬率",
     "withdrawalRate": "提款率",

@@ -87,8 +87,8 @@ export function HoldingRow({
         </div>
         <p className="text-xs text-muted-foreground mt-0.5 truncate">{nameLabel}</p>
         <p className="text-xs text-muted-foreground/70 mt-0.5 tabular-nums">
-          {formatQuantity(h.quantity, h.assetType)}
-          {isOption && <span className="ml-1">contracts</span>}
+          {privacyMode ? HIDDEN : formatQuantity(h.quantity, h.assetType)}
+          {!privacyMode && isOption && <span className="ml-1">contracts</span>}
           {!privacyMode && h.currentPrice !== null && (
             <span className="ml-2">
               @ {formatPrice(h.currentPrice, h.currentPriceCurrency || h.currency || "USD")}

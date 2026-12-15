@@ -1,4 +1,5 @@
 "use client";
+import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -50,6 +51,7 @@ export function RecurringInvestments({
   refreshTrigger?: number;
   onChange?: () => void;
 }) {
+  const { privacyMode } = usePrivacyMode();
   const t = useTranslations("recurringInvest");
   const tCommon = useTranslations("common");
   const isMobile = useIsMobile();
@@ -391,7 +393,7 @@ export function RecurringInvestments({
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className="font-mono font-semibold text-sm">{rule.symbol}</span>
                     <span className="text-sm tabular-nums">
-                      {formatCurrency(rule.amount, currency)}
+                      {privacyMode ? "***" : formatCurrency(rule.amount, currency)}
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {t(`freq${rule.frequency}` as Parameters<typeof t>[0])}
@@ -408,7 +410,7 @@ export function RecurringInvestments({
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5 truncate">
                     {!inactive ? t("nextRun", { date: formatRunDate(rule.nextRunDate) }) : null}
-                    {rule.note ? `${!inactive ? " · " : ""}${rule.note}` : ""}
+                    {!privacyMode && rule.note ? `${!inactive ? " · " : ""}${rule.note}` : ""}
                   </p>
                 </div>
                 <RecurringRowMenu
