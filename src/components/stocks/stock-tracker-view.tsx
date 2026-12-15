@@ -386,7 +386,7 @@ function StockRow({
   const t = useTranslations("stocks");
   const common = useTranslations("common");
   const format = useFormatters();
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(1024);
   const currency = stock.latestPriceCurrency ?? stock.currency;
   const isGain = (stock.change ?? 0) >= 0;
   const hasDirection = stock.changePercent !== null;

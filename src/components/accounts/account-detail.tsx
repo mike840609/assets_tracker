@@ -428,8 +428,8 @@ export function AccountDetail({
 
       {!isBank && (
         <>
-          {/* Mobile: swipeable rows */}
-          <div className="md:hidden mt-8">
+          {/* Use compact rows when the two sidebars leave too little room for a table. */}
+          <div className="@min-[46rem]/account:hidden mt-8">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-medium text-sm">
                 {t("accountDetail.holdingsCount")}
@@ -560,7 +560,7 @@ export function AccountDetail({
           </div>
 
           {/* Desktop: data table */}
-          <div className="hidden md:block">
+          <div className="hidden @min-[46rem]/account:block">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-medium text-sm">
                 {t("accountDetail.holdingsCount")}
