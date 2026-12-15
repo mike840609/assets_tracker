@@ -38,6 +38,8 @@ const COINGECKO_BUDGET_MS = 8_000;
 type RefreshPricesResult = {
   /** Whether no price work was due, some or all due quotes persisted, or the refresh failed. */
   outcome: PriceRefreshOutcome;
+  /** Due symbols with no persisted result. Excludes fresh and unclaimed symbols. */
+  failed?: number;
   updated: number;
   /** Persisted rows whose price/currency changed compared with the previous value. */
   changed: number;
@@ -751,6 +753,7 @@ async function refreshPricesForHoldings(
     }
     return {
       outcome: "total_failure",
+      failed: supportedDueSymbols.size,
       updated: 0,
       changed: 0,
       skippedFresh,
@@ -828,6 +831,7 @@ async function refreshPricesForHoldings(
   }
 
   return {
+    failed: supportedDueSymbols.size - updated,
     outcome: bulkUpsertFailed
       ? "total_failure"
       : entries.length < supportedDueSymbols.size

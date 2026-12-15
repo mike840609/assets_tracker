@@ -47,7 +47,8 @@ export function SnapshotLabelTrigger({
 }) {
   const t = useTranslations("history.snapshotLabel");
   const format = useFormatter();
-  const snapshotDate = format.dateTime(new Date(`${snapshot.date}T00:00:00`), {
+  const snapshotDate = format.dateTime(new Date(snapshot.date), {
+    timeZone: "UTC",
     dateStyle: "medium",
   });
   const hasLabel = Boolean(snapshot?.label);
@@ -147,7 +148,8 @@ function SnapshotLabelEditor({
     }
   }
 
-  const snapshotDate = format.dateTime(new Date(`${snapshot.date}T00:00:00`), {
+  const snapshotDate = format.dateTime(new Date(snapshot.date), {
+    timeZone: "UTC",
     dateStyle: "medium",
   });
   const form = (

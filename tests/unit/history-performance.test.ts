@@ -4,9 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 import { dashboardHistory } from "@/components/dashboard/dashboard-history";
 import { HistoryTable } from "@/components/history/history-table";
 
+// Date and arithmetic checks below exercise the unlocked view.
+vi.mock("@/components/layout/privacy-mode-context", () => ({
+  usePrivacyMode: () => ({ privacyMode: false }),
+}));
+
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
-  useFormatter: () => ({ dateTime: (date: Date) => date.toDateString() }),
+  useTranslations: () => (key: string, values?: { date?: string }) => values?.date ?? key,
+  useFormatter: () => ({
+    dateTime: (date: Date, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", ...options }).format(
+        date,
+      ),
+  }),
   useLocale: () => "en",
 }));
 
@@ -26,6 +36,15 @@ const snapshots = Array.from({ length: 1825 }, (_, i) => {
 });
 
 describe("history payload and ledger", () => {
+  it("keeps a Taiwan New Year row, its month and its note on the same calendar date", () => {
+    const markup = renderToStaticMarkup(
+      createElement(HistoryTable, { snapshots: [snapshots[0]], baseCurrency: "USD" }),
+    );
+    expect(markup).toContain("JANUARY 2022");
+    expect(markup).toContain(">Jan 1<");
+    expect(markup).toContain('aria-label="Jan 1, 2022"');
+  });
+
   it("renders just the latest batch without losing the change across its boundary", () => {
     const markup = renderToStaticMarkup(
       createElement(HistoryTable, { snapshots, baseCurrency: "USD" }),

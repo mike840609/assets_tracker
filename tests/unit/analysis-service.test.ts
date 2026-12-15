@@ -75,6 +75,20 @@ describe("aggregateMonthlyChange", () => {
     expect(buckets[0].deltaPct).toBeNull();
   });
 
+  it("labels a mid-year start and never reports flat performance for a lone snapshot", () => {
+    const first = snap("2026-06-16", 100);
+    expect(computeKpis([], [first])).toMatchObject({
+      ytdDelta: null,
+      ytdPct: null,
+      ytdBaselineDate: null,
+    });
+    expect(computeKpis([], [first, snap("2026-07-01", 110)])).toMatchObject({
+      ytdBaselineDate: "2026-06-16",
+      ytdDelta: 10,
+      ytdPct: 10,
+    });
+  });
+
   it("uses the baseline magnitude for deltaPct when net worth recovers from negative", () => {
     const buckets = aggregateMonthlyChange([snap("2026-01-05", -100), snap("2026-01-20", -50)]);
     expect(buckets[0].deltaPct).toBeCloseTo(50);
@@ -129,7 +143,8 @@ describe("computeKpis", () => {
       best: null,
       worst: null,
       avgMonthlyDelta: 0,
-      ytdDelta: 0,
+      ytdDelta: null,
+      ytdBaselineDate: null,
       ytdPct: null,
     });
   });
@@ -145,6 +160,7 @@ describe("computeKpis", () => {
     expect(kpis.best?.monthKey).toBe("2026-01");
     expect(kpis.worst?.monthKey).toBe("2026-02");
     // YTD baseline = last prior-year snapshot (1000); latest = 1100.
+    expect(kpis.ytdBaselineDate).toBe("2025-12-31");
     expect(kpis.ytdDelta).toBe(100);
     expect(kpis.ytdPct).toBeCloseTo(10);
   });

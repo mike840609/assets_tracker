@@ -17,7 +17,7 @@ import { GitHubMark } from "@/components/layout/github-mark";
 import { REPO_URL } from "@/lib/repo";
 import { signOut } from "@/auth";
 import { getSession } from "@/lib/auth-session";
-import { prisma } from "@/lib/prisma";
+import { getMarketFreshness } from "@/lib/services/market-freshness";
 import { getOrCreateSettings } from "@/lib/services/settings-service";
 import { getTranslations, getMessages } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
@@ -39,19 +39,12 @@ async function SettingsContent() {
   if (!session?.user?.id) return null;
   const userId = session.user.id;
   const isDemo = session.user.isDemo;
-  // Run all independent queries in parallel
-  const [t, allMessages, settings, latestPrice, latestExchangeRate] = await Promise.all([
+  const settingsPromise = getOrCreateSettings(userId);
+  const [t, allMessages, settings, freshness] = await Promise.all([
     getTranslations("settings"),
     getMessages(),
-    getOrCreateSettings(userId),
-    prisma.priceCache.findFirst({
-      orderBy: { updatedAt: "desc" },
-      select: { updatedAt: true },
-    }),
-    prisma.exchangeRate.findFirst({
-      orderBy: { updatedAt: "desc" },
-      select: { updatedAt: true },
-    }),
+    settingsPromise,
+    settingsPromise.then(({ baseCurrency }) => getMarketFreshness(userId, baseCurrency)),
   ]);
 
   return (
@@ -88,8 +81,8 @@ async function SettingsContent() {
           privacy={<PrivacySecurity />}
           sync={
             <MarketDataSettings
-              lastPriceUpdate={latestPrice?.updatedAt?.toISOString() ?? null}
-              lastExchangeRateUpdate={latestExchangeRate?.updatedAt?.toISOString() ?? null}
+              lastPriceUpdate={freshness.lastPriceUpdate}
+              lastExchangeRateUpdate={freshness.lastExchangeRateUpdate}
             />
           }
           backup={<DataManagement isDemo={isDemo} />}
