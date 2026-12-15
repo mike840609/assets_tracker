@@ -772,6 +772,13 @@
     "legendLoss": "Loss",
     "legendGain": "Gain",
     "activityGridLabel": "{year} net worth activity",
+    "cellFuture": "no data yet",
+    "cellEmpty": "no snapshot",
+    "cellWorth": "net worth {value}",
+    "cellChange": "change {value}",
+    "cellHidden": "hidden",
+    "cellTag": "label {value}",
+    "cellNote": "note {value}",
     "cellToday": "{label}, today"
   },
   "netWorthCard": {
@@ -814,6 +821,7 @@
   "trendChart": {
     "title": "Net Worth Trend",
     "noData": "No data to display yet. Add accounts and your net worth will be tracked automatically each day.",
+    "seriesChange": "Net worth change",
     "seriesName": "Net Worth",
     "pctToggleTitle": "Toggle % return view",
     "absToggleTitle": "Show absolute values",

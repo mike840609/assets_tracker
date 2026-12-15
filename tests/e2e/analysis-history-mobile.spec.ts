@@ -18,6 +18,20 @@ test("analysis #history deep link still renders HistoryView on mobile", async ({
     await authenticateAnalysisFixture(page.context(), fixture);
     await page.goto("/analysis#history");
     await expect(page.getByText("All Snapshots")).toBeVisible({ timeout: 20_000 });
+    const grid = page.getByRole("grid");
+    const entry = grid.locator('[role="gridcell"][tabindex="0"]');
+    await expect(entry).toHaveCount(1);
+    const latest = await entry.getAttribute("data-date");
+    await entry.press("Home");
+    await expect(entry).toBeFocused();
+    await entry.press("End");
+    await expect(entry).toHaveAttribute("data-date", latest!);
+    await entry.press("Enter");
+    const selected = page.getByRole("region", { name: "Selected snapshot" });
+    await expect(selected).toBeVisible();
+    await entry.press("Escape");
+    await expect(selected).toHaveCount(0);
+
     const table = page.getByRole("table");
     const rows = table.getByRole("rowheader");
     await expect(rows).toHaveCount(60);

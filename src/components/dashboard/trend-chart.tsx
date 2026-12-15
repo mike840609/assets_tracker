@@ -322,7 +322,7 @@ export function TrendChart({
               aria-label={
                 privacyMode
                   ? undefined
-                  : `${t("seriesName")} change: ${periodChange.delta >= 0 ? "+" : ""}${formatCurrency(periodChange.delta, baseCurrency)}${periodChange.pct !== null ? ` (${periodChange.delta >= 0 ? "+" : ""}${periodChange.pct.toFixed(1)}%)` : ""}`
+                  : `${t("seriesChange")}: ${periodChange.delta >= 0 ? "+" : ""}${formatCurrency(periodChange.delta, baseCurrency)}${periodChange.pct !== null ? ` (${periodChange.delta >= 0 ? "+" : ""}${periodChange.pct.toFixed(1)}%)` : ""}`
               }
               aria-hidden={privacyMode || undefined}
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold tabular-nums ${
@@ -338,7 +338,7 @@ export function TrendChart({
                   {periodChange.delta >= 0 ? "+" : ""}
                   {formatCurrency(periodChange.delta, baseCurrency)}
                   {periodChange.pct !== null && (
-                    <span className="text-[11px] opacity-70">
+                    <span className="text-[11px]">
                       ({periodChange.delta >= 0 ? "+" : ""}
                       {periodChange.pct.toFixed(1)}%)
                     </span>

@@ -385,16 +385,17 @@ export async function LandingContent() {
                   </h3>
                   <dl className="mt-5 grid gap-x-10 gap-y-7 sm:grid-cols-2">
                     {FEATURES.filter((feature) => feature.group === key).map(({ key, Icon }) => (
-                      <div key={key} className="flex gap-3.5">
-                        <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${icon}`} aria-hidden="true" />
-                        <div className="space-y-1">
-                          <dt className="text-base font-semibold text-foreground">
-                            {t(`feature.${key}.title`)}
-                          </dt>
-                          <dd className="text-base leading-relaxed text-muted-foreground">
-                            {t(`feature.${key}.body`)}
-                          </dd>
-                        </div>
+                      <div key={key} className="relative space-y-1 pl-[2.125rem]">
+                        <dt className="text-base font-semibold text-foreground">
+                          <Icon
+                            className={`absolute left-0 top-0.5 h-5 w-5 ${icon}`}
+                            aria-hidden="true"
+                          />
+                          {t(`feature.${key}.title`)}
+                        </dt>
+                        <dd className="text-base leading-relaxed text-muted-foreground">
+                          {t(`feature.${key}.body`)}
+                        </dd>
                       </div>
                     ))}
                   </dl>
@@ -544,7 +545,10 @@ export async function LandingContent() {
                   className="rounded-xl bg-muted/50 p-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <code className="block min-w-0 max-w-full overflow-x-auto whitespace-pre font-mono text-xs leading-relaxed text-foreground">
+                    <code
+                      tabIndex={0}
+                      className="focus-visible:outline-2 focus-visible:outline-ring rounded-sm block min-w-0 max-w-full overflow-x-auto whitespace-pre font-mono text-xs leading-relaxed text-foreground"
+                    >
                       {DOCKER_COMMAND}
                     </code>
                     <LandingCopyButton
