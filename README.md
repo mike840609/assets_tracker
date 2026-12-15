@@ -67,25 +67,87 @@ Prefer to let an AI coding agent handle the setup? Paste this prompt into your a
 
 The guide covers both local development and production self-hosting.
 
+## Privacy and data ownership
+
+**Your instance stores your financial records in PostgreSQL.** You choose the host and control access and backups. If you use managed hosting or Google sign-in, those providers also take part in running your instance.
+
+**Price lookups contact external services.** The server requests quotes by symbol from Yahoo Finance and can fall back to CoinGecko for crypto. Quotes and exchange rates are cached and may be delayed. [How pricing works](./docs/ARCHITECTURE.md)
+
+**Privacy mode hides amounts on screen.** Protect the server and exported files separately. Use HTTPS and keep backups in a secure location. [Deployment guide](./docs/DEPLOYMENT.md)
+
 ## How It Compares
 
 <details>
-<summary><b>How astt compares to Ghostfolio, Firefly III and Actual Budget</b></summary>
+<summary>Which tool fits your needs?</summary>
 
-astt focuses on net worth and investments. If you mainly want double-entry bookkeeping or envelope budgeting, [Firefly III](https://github.com/firefly-iii/firefly-iii) and [Actual Budget](https://github.com/actualbudget/actual) are excellent at that — here is where each tool fits:
+Start with the task you do most often. The links below point to each project’s own documentation.
 
-|                                         | astt                    | [Ghostfolio](https://github.com/ghostfolio/ghostfolio) | [Firefly III](https://github.com/firefly-iii/firefly-iii) | [Actual Budget](https://github.com/actualbudget/actual) |
-| --------------------------------------- | ----------------------- | ------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------- |
-| Primary focus                           | Net worth + investments | Investment portfolio                                   | Bookkeeping & budgets                                     | Envelope budgeting                                      |
-| Live market data (stocks, ETFs, crypto) | ✅                      | ✅                                                     | —                                                         | —                                                       |
-| Options positions                       | ✅                      | —                                                      | —                                                         | —                                                       |
-| Multi-currency accounts & history       | ✅                      | ✅                                                     | ✅                                                        | —                                                       |
-| Recurring rules                         | ✅ cash + DCA investing | —                                                      | ✅ cash                                                   | ✅ cash                                                 |
-| Goals & FIRE projections                | ✅                      | ✅                                                     | —                                                         | —                                                       |
-| Budgeting / double-entry ledger         | —                       | —                                                      | ✅                                                        | ✅                                                      |
-| License                                 | MIT                     | AGPL-3.0                                               | AGPL-3.0                                                  | MIT                                                     |
+| Project                                                   | A good starting point for                                                                                            |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **astt**                                                  | Combining assets and debts across currencies, reviewing daily changes and planning for financial independence        |
+| [Ghostfolio](https://github.com/ghostfolio/ghostfolio)    | Tracking investment returns including dividends and checking portfolio risks                                         |
+| [Wealthfolio](https://github.com/wealthfolio/wealthfolio) | Managing a local-first portfolio on desktop or mobile                                                                |
+| [Sure](https://github.com/we-promise/sure)                | Following cash flow, spending and net worth in the community fork of [Maybe](https://github.com/maybe-finance/maybe) |
+| [Firefly III](https://github.com/firefly-iii/firefly-iii) | Keeping double-entry records and categorizing transactions with rules                                                |
+| [Actual Budget](https://github.com/actualbudget/actual)   | Planning spending with envelope budgets                                                                              |
 
-<sub>Summarized from each project's public documentation as of July 2026 — check their sites for the latest.</sub>
+</details>
+
+## FAQ
+
+<details>
+<summary>Is astt free to self-host?</summary>
+
+Yes. The [MIT license](./LICENSE) allows self-hosting without a subscription. Hosting, storage and backups may cost extra.
+
+</details>
+
+<details>
+<summary>Can I run it on a NAS?</summary>
+
+Yes, if it supports Docker Compose and the container image for your CPU. Follow the [Docker guide](./docs/DEPLOYMENT.md#docker-compose) and schedule snapshots separately.
+
+</details>
+
+<details>
+<summary>Do I need to connect a bank or broker?</summary>
+
+No. Enter balances, holdings and transactions yourself. astt does not require banking credentials or automatically sync bank transactions.
+
+</details>
+
+<details>
+<summary>Where does the public demo save my data?</summary>
+
+The demo runs on a hosted server in a temporary workspace that expires after 24 hours. Use sample data only. Use your own instance for personal records.
+
+</details>
+
+<details>
+<summary>Can I track US and Taiwan markets together?</summary>
+
+Yes. You can hold USD and TWD accounts and choose a base and secondary currency. Quote availability for stocks, ETFs, options and crypto varies by symbol and provider.
+
+</details>
+
+<details>
+<summary>Can I install it on my iPhone?</summary>
+
+Open your HTTPS site in Safari, tap Share and choose Add to Home Screen.
+
+</details>
+
+<details>
+<summary>Can I move my data to another instance?</summary>
+
+Export a JSON backup in Settings. Back up the destination first. **Restoring replaces the current user’s data** on that instance. Review the import preview before confirming.
+
+</details>
+
+<details>
+<summary>Does astt handle monthly budgets?</summary>
+
+The focus is net worth, investments and long-term goals. For envelope budgeting, look at [Actual Budget](https://actualbudget.org/).
 
 </details>
 
@@ -111,3 +173,7 @@ astt is personal-tracking software, not financial, tax, or investment advice. Se
 ## License
 
 Licensed under the [MIT License](./LICENSE) © 2026 Mike Tsai.
+
+If astt helps you track your finances, [star the project on GitHub](https://github.com/mike840609/assets_tracker) or [contribute](./.github/CONTRIBUTING.md).
+
+<sub>astt was previously called Assets Tracker.</sub>
