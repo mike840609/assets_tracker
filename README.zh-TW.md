@@ -115,25 +115,87 @@ docker compose --profile full up --no-build -d
 
 指南涵蓋本機開發與正式自行部署。
 
+## 隱私與資料管理
+
+**財務紀錄存放在你部署的 PostgreSQL 資料庫。** 你可以選擇主機、設定存取權限並管理備份。若使用雲端託管或 Google 登入，相關服務商也會參與主機代管或身分驗證。
+
+**查價會連線到外部服務。** 伺服器依代號向 Yahoo Finance 查價，加密貨幣也可能改用 CoinGecko。報價與匯率會快取，可能有延遲。[了解報價機制](./docs/ARCHITECTURE.md)
+
+**隱私模式會遮蔽畫面上的金額。** 主機與匯出檔仍需另外保護。請啟用 HTTPS，並妥善保管備份。[部署指南](./docs/DEPLOYMENT.md)
+
 ## 工具比較
 
 <details>
-<summary><b>astt 與 Ghostfolio、Firefly III、Actual Budget 的比較</b></summary>
+<summary>哪個工具適合我？</summary>
 
-astt 專注於淨值與投資追蹤。若你主要需要複式記帳或信封預算，[Firefly III](https://github.com/firefly-iii/firefly-iii) 與 [Actual Budget](https://github.com/actualbudget/actual) 是很好的選擇——以下是各工具的定位：
+可以從最常做的事開始選。下方連結可查看各專案的官方說明。
 
-|                                     | astt               | [Ghostfolio](https://github.com/ghostfolio/ghostfolio) | [Firefly III](https://github.com/firefly-iii/firefly-iii) | [Actual Budget](https://github.com/actualbudget/actual) |
-| ----------------------------------- | ------------------ | ------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------- |
-| 主要定位                            | 淨值 + 投資        | 投資組合                                               | 記帳與預算                                                | 信封預算                                                |
-| 即時市場資料（股票、ETF、加密貨幣） | ✅                 | ✅                                                     | —                                                         | —                                                       |
-| 選擇權部位                          | ✅                 | —                                                      | —                                                         | —                                                       |
-| 多幣別帳戶與歷史                    | ✅                 | ✅                                                     | ✅                                                        | —                                                       |
-| 定期規則                            | ✅ 現金 + 定期定額 | —                                                      | ✅ 現金                                                   | ✅ 現金                                                 |
-| 目標與 FIRE 推估                    | ✅                 | ✅                                                     | —                                                         | —                                                       |
-| 預算／複式記帳                      | —                  | —                                                      | ✅                                                        | ✅                                                      |
-| 授權條款                            | MIT                | AGPL-3.0                                               | AGPL-3.0                                                  | MIT                                                     |
+| 工具                                                      | 適合的使用情境                                                                          |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **astt**                                                  | 整合多幣別資產與負債、查看每日變動、推估財務自由時間                                    |
+| [Ghostfolio](https://github.com/ghostfolio/ghostfolio)    | 追蹤含股息的投資報酬，檢視投資組合風險                                                  |
+| [Wealthfolio](https://github.com/wealthfolio/wealthfolio) | 在電腦或手機上管理投資組合，以本機儲存為主                                              |
+| [Sure](https://github.com/we-promise/sure)                | 在 [Maybe](https://github.com/maybe-finance/maybe) 的社群延續版追蹤現金流、支出與淨資產 |
+| [Firefly III](https://github.com/firefly-iii/firefly-iii) | 採用複式記帳，透過規則分類交易                                                          |
+| [Actual Budget](https://github.com/actualbudget/actual)   | 以信封預算法分配可用資金                                                                |
 
-<sub>整理自各專案 2026 年 7 月的公開文件——最新功能請以各專案官網為準。</sub>
+</details>
+
+## 常見問題
+
+<details>
+<summary>自行部署需要付費嗎？</summary>
+
+採用 [MIT 授權](./LICENSE)，自行部署免訂閱費。主機、儲存空間與備份可能另有費用。
+
+</details>
+
+<details>
+<summary>可以裝在 NAS 上嗎？</summary>
+
+可以，請先確認 NAS 支援 Docker Compose，且容器映像檔支援你的處理器架構。依照 [Docker 指南](./docs/DEPLOYMENT.md#docker-compose)部署後，另行設定快照排程。
+
+</details>
+
+<details>
+<summary>需要綁定銀行或券商嗎？</summary>
+
+不用。你可以自行輸入餘額、持倉與交易。astt 不要求銀行密碼，也不會自動同步銀行交易。
+
+</details>
+
+<details>
+<summary>線上試用的資料存在哪裡？</summary>
+
+試用空間位於展示站的伺服器，24 小時後到期。請只用範例資料，個人財務紀錄請存放在自己部署的站台。
+
+</details>
+
+<details>
+<summary>可以一起追蹤美股和台股嗎？</summary>
+
+可以同時持有美元與新台幣帳戶，並設定主要與次要幣別。股票、ETF、選擇權及加密貨幣的報價支援依代號與資料來源而異。
+
+</details>
+
+<details>
+<summary>可以裝在 iPhone 上嗎？</summary>
+
+用 Safari 開啟已啟用 HTTPS 的站台，點「分享」，再選「加入主畫面」。
+
+</details>
+
+<details>
+<summary>如何搬到另一台主機？</summary>
+
+在「設定」匯出 JSON 備份。請先備份目的站台的資料，**還原會取代目前使用者的資料**，確認前請核對匯入預覽。
+
+</details>
+
+<details>
+<summary>可以規劃每月預算嗎？</summary>
+
+astt 著重淨資產、投資與長期目標。若主要需要信封預算，可參考 [Actual Budget](https://actualbudget.org/)。
 
 </details>
 
@@ -159,3 +221,7 @@ astt 是個人財務追蹤軟體，不構成財務、稅務或投資建議。自
 ## 授權
 
 本專案採用 [MIT License](./LICENSE)，© 2026 Mike Tsai。
+
+如果 astt 對你有幫助，歡迎[在 GitHub 上給一顆星](https://github.com/mike840609/assets_tracker)或[參與貢獻](./.github/CONTRIBUTING.md)。
+
+<sub>astt 的前身為 Assets Tracker。</sub>
