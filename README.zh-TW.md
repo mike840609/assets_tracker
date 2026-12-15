@@ -29,14 +29,56 @@
 
 ## 操作展示
 
+<details>
+<summary>觀看 14 秒桌面版操作展示</summary>
+
+![astt · 桌面版](./public/readme-demo-desktop.gif)
+
+</details>
+
+### 桌面版
+
 <table>
   <tr>
-    <th width="70%">桌面版</th>
-    <th width="30%">行動版</th>
+    <th>儀表板</th>
+    <th>帳戶</th>
   </tr>
   <tr>
-    <td><img src="./public/readme-demo-desktop.gif" alt="astt 桌面版儀表板操作展示"></td>
-    <td><img src="./public/readme-demo-mobile.png" alt="astt 行動版儀表板"></td>
+    <td width="50%"><a href="./public/landing/desktop-dashboard.png"><img src="./public/landing/desktop-dashboard.png" alt="桌面版 · 儀表板"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-accounts.png"><img src="./public/landing/desktop-accounts.png" alt="桌面版 · 帳戶"></a></td>
+  </tr>
+  <tr>
+    <th>分析</th>
+    <th>歷史紀錄</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./public/landing/desktop-analysis.png"><img src="./public/landing/desktop-analysis.png" alt="桌面版 · 分析"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-history.png"><img src="./public/landing/desktop-history.png" alt="桌面版 · 歷史紀錄"></a></td>
+  </tr>
+  <tr>
+    <th>目標</th>
+    <th>財務自由推估</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./docs/screenshots/desktop-goals.png"><img src="./docs/screenshots/desktop-goals.png" alt="桌面版 · 目標"></a></td>
+    <td width="50%"><a href="./docs/screenshots/desktop-fire.png"><img src="./docs/screenshots/desktop-fire.png" alt="桌面版 · 財務自由推估"></a></td>
+  </tr>
+</table>
+
+### 手機版
+
+<table>
+  <tr>
+    <th>儀表板</th>
+    <th>帳戶</th>
+    <th>分析</th>
+    <th>歷史紀錄</th>
+  </tr>
+  <tr>
+    <td width="25%"><a href="./public/readme-demo-mobile.png"><img src="./public/readme-demo-mobile.png" alt="手機版 · 儀表板"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-accounts.png"><img src="./docs/screenshots/mobile-accounts.png" alt="手機版 · 帳戶"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-analysis.png"><img src="./docs/screenshots/mobile-analysis.png" alt="手機版 · 分析"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-history.png"><img src="./docs/screenshots/mobile-history.png" alt="手機版 · 歷史紀錄"></a></td>
   </tr>
 </table>
 

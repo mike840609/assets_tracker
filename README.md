@@ -29,14 +29,56 @@ A private, multi-currency home for tracking your net worth, investments, cash, p
 
 ## Demo
 
+<details>
+<summary>Watch a 14-second tour of the desktop app</summary>
+
+![astt · Desktop](./public/readme-demo-desktop.gif)
+
+</details>
+
+### Desktop
+
 <table>
   <tr>
-    <th width="70%">Desktop</th>
-    <th width="30%">Mobile</th>
+    <th>Dashboard</th>
+    <th>Accounts</th>
   </tr>
   <tr>
-    <td><img src="./public/readme-demo-desktop.gif" alt="astt desktop dashboard demo"></td>
-    <td><img src="./public/readme-demo-mobile.png" alt="astt mobile dashboard"></td>
+    <td width="50%"><a href="./public/landing/desktop-dashboard.png"><img src="./public/landing/desktop-dashboard.png" alt="Desktop · Dashboard"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-accounts.png"><img src="./public/landing/desktop-accounts.png" alt="Desktop · Accounts"></a></td>
+  </tr>
+  <tr>
+    <th>Analysis</th>
+    <th>History</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./public/landing/desktop-analysis.png"><img src="./public/landing/desktop-analysis.png" alt="Desktop · Analysis"></a></td>
+    <td width="50%"><a href="./public/landing/desktop-history.png"><img src="./public/landing/desktop-history.png" alt="Desktop · History"></a></td>
+  </tr>
+  <tr>
+    <th>Goals</th>
+    <th>FIRE projections</th>
+  </tr>
+  <tr>
+    <td width="50%"><a href="./docs/screenshots/desktop-goals.png"><img src="./docs/screenshots/desktop-goals.png" alt="Desktop · Goals"></a></td>
+    <td width="50%"><a href="./docs/screenshots/desktop-fire.png"><img src="./docs/screenshots/desktop-fire.png" alt="Desktop · FIRE projections"></a></td>
+  </tr>
+</table>
+
+### Mobile
+
+<table>
+  <tr>
+    <th>Dashboard</th>
+    <th>Accounts</th>
+    <th>Analysis</th>
+    <th>History</th>
+  </tr>
+  <tr>
+    <td width="25%"><a href="./public/readme-demo-mobile.png"><img src="./public/readme-demo-mobile.png" alt="Mobile · Dashboard"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-accounts.png"><img src="./docs/screenshots/mobile-accounts.png" alt="Mobile · Accounts"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-analysis.png"><img src="./docs/screenshots/mobile-analysis.png" alt="Mobile · Analysis"></a></td>
+    <td width="25%"><a href="./docs/screenshots/mobile-history.png"><img src="./docs/screenshots/mobile-history.png" alt="Mobile · History"></a></td>
   </tr>
 </table>
 
