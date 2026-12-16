@@ -73,18 +73,18 @@ export const CHANGELOG: Release[] = [
         type: "fixed",
         text: {
           "en-US":
-            "Unrealized gains now exclude units without a recorded cost, while total market value is unchanged. Thanks to @dhyabi2.",
-          "zh-CN": "未实现盈亏不再计入未记录成本的持仓单位，持仓总市值不变。感谢 @dhyabi2。",
-          "zh-TW": "未實現損益不再計入未記錄成本的持倉單位，持倉總市值不變。感謝 @dhyabi2。",
+            "Unrealized gains now exclude units without a recorded cost, while total market value is unchanged. Thanks to dhyabi2.",
+          "zh-CN": "未实现盈亏不再计入未记录成本的持仓单位，持仓总市值不变。感谢 dhyabi2。",
+          "zh-TW": "未實現損益不再計入未記錄成本的持倉單位，持倉總市值不變。感謝 dhyabi2。",
         },
       },
       {
         type: "fixed",
         text: {
           "en-US":
-            "Normalize Tel Aviv quotes reported in agorot to Israeli shekels. Thanks to @dhyabi2.",
-          "zh-CN": "将以阿戈拉为单位的特拉维夫报价换算为以色列新谢克尔。感谢 @dhyabi2。",
-          "zh-TW": "將以阿戈拉為單位的特拉維夫報價換算成以色列新謝克爾。感謝 @dhyabi2。",
+            "Normalize Tel Aviv quotes reported in agorot to Israeli shekels. Thanks to dhyabi2.",
+          "zh-CN": "将以阿戈拉为单位的特拉维夫报价换算为以色列新谢克尔。感谢 dhyabi2。",
+          "zh-TW": "將以阿戈拉為單位的特拉維夫報價換算成以色列新謝克爾。感謝 dhyabi2。",
         },
       },
       {
