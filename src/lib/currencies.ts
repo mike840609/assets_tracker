@@ -89,6 +89,11 @@ export function formatPrice(
   if (absPrice === 0) {
     minDecimals = 2;
     maxDecimals = 2;
+  } else if (absPrice < 0.01) {
+    // Sub-cent crypto quotes (BTT, SHIB, PEPE) need all 8 decimals PriceCache
+    // stores; 6 rounds a $0.0000004 price to "$0.00".
+    minDecimals = 2;
+    maxDecimals = options?.maxDecimals ?? 8;
   } else if (absPrice < 1) {
     minDecimals = 2;
     maxDecimals = options?.maxDecimals ?? 6;
