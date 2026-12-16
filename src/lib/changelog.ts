@@ -38,6 +38,89 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "2.0.0",
+    date: "2026-12-16",
+    summary: {
+      "en-US":
+        "A new portfolio timeline replaces the legacy calendar, with clearer net-worth comparisons and improved mobile privacy.",
+      "zh-CN": "新的投资组合时间线取代旧日历，净资产对比更清楚，移动端隐私保护更完善。",
+      "zh-TW": "新的投資組合時間軸取代舊行事曆，淨資產比較更清楚，也加強手機端隱私保護。",
+    },
+    changes: [
+      {
+        type: "added",
+        text: {
+          "en-US":
+            "Breaking change: a 30-day events timeline on Dashboard and Watchlist replaces the standalone calendar and earnings watchlist. The legacy calendar, calendar earnings, and calendar earnings-watch APIs are removed.",
+          "zh-CN":
+            "不兼容变更：仪表板和自选股的 30 天事件时间线取代独立日历和财报关注列表，并移除了旧的日历、财报与财报关注 API。",
+          "zh-TW":
+            "不相容變更：儀表板和自選股的 30 天事件時間軸取代獨立行事曆與財報追蹤清單，並移除舊行事曆、財報與財報追蹤 API。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Migration: existing manual events and earnings-watch entries are no longer shown in the app but remain in Settings → Export Backup. Read them in a local copy of the JSON. Do not restore an old backup just to view them: restore overwrites current data and does not bring back the old interface.",
+          "zh-CN":
+            "迁移说明：原有手动事项和财报关注项目不再显示，但仍可在设置 → 导出备份中找到。请在本地查看 JSON，不要仅为查看旧记录而恢复旧备份；恢复会覆盖当前数据，也不会恢复旧界面。",
+          "zh-TW":
+            "遷移說明：原有手動事項和財報追蹤項目不再顯示，但仍可從設定 → 匯出備份查閱。請在本機查看 JSON，別為了查舊資料而匯入舊備份；匯入會覆寫目前資料，也不會恢復舊介面。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Unrealized gains now exclude units without a recorded cost, while total market value is unchanged. Thanks to @dhyabi2.",
+          "zh-CN": "未实现盈亏不再计入未记录成本的持仓单位，持仓总市值不变。感谢 @dhyabi2。",
+          "zh-TW": "未實現損益不再計入未記錄成本的持倉單位，持倉總市值不變。感謝 @dhyabi2。",
+        },
+      },
+      {
+        type: "fixed",
+        text: {
+          "en-US":
+            "Normalize Tel Aviv quotes reported in agorot to Israeli shekels. Thanks to @dhyabi2.",
+          "zh-CN": "将以阿戈拉为单位的特拉维夫报价换算为以色列新谢克尔。感谢 @dhyabi2。",
+          "zh-TW": "將以阿戈拉為單位的特拉維夫報價換算成以色列新謝克爾。感謝 @dhyabi2。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Net-worth comparisons explain their snapshot date and report stale quotes, FX rates, and partial refresh failures more clearly.",
+          "zh-CN": "净资产对比说明快照日期，更清楚地标示过期报价、汇率及部分刷新失败。",
+          "zh-TW": "淨資產比較說明快照日期，更清楚標示過期報價、匯率及部分重新整理失敗。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Privacy mode masks amounts while loading and covers more holdings, forecasts, and transaction details. Mobile dashboard widgets load in stages, and history loads in batches.",
+          "zh-CN":
+            "隐私模式在加载时遮蔽金额，并覆盖更多持仓、预测和交易明细。移动仪表板分阶段加载组件，历史记录分批加载。",
+          "zh-TW":
+            "隱私模式在載入時遮蔽金額，並涵蓋更多持倉、預測與交易明細。手機儀表板分階段載入元件，歷史紀錄分批載入。",
+        },
+      },
+      {
+        type: "improved",
+        text: {
+          "en-US":
+            "Quick actions are available in mobile search and the desktop sidebar. Improved tablet layouts and phone scroll restoration, and added heatmap keyboard navigation, clearer contrast, and reduced-motion support.",
+          "zh-CN":
+            "移动搜索及桌面侧栏提供快捷操作。改善平板布局与手机滚动位置恢复，并增强热图键盘操作、对比度和减少动态效果支持。",
+          "zh-TW":
+            "手機搜尋與桌面側欄提供快速操作。改善平板版面及手機捲動位置復原，並加強熱圖鍵盤操作、對比與減少動態效果支援。",
+        },
+      },
+    ],
+  },
+  {
     version: "1.8.0",
     date: "2026-12-13",
     summary: {
