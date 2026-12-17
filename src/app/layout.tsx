@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
 import localFont from "next/font/local";
+import { AppLaunch } from "@/components/layout/app-launch";
+import { iosStartupImages, startupColors } from "@/lib/ios-startup";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { ColorSchemaProvider } from "@/components/layout/color-schema-context";
 import { LazyToaster } from "@/components/layout/lazy-toaster";
@@ -42,6 +44,7 @@ export const metadata: Metadata = {
     capable: true,
     title: "astt",
     statusBarStyle: "black-translucent",
+    startupImage: iosStartupImages.map(({ url, media }) => ({ url, media })),
   },
   openGraph: {
     title: "astt — Self-hosted Net Worth & Portfolio Tracker",
@@ -70,9 +73,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  colorScheme: "dark light",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9fafb" },
-    { media: "(prefers-color-scheme: dark)", color: "#000d0e" },
+    { media: "(prefers-color-scheme: light)", color: startupColors.light },
+    { media: "(prefers-color-scheme: dark)", color: startupColors.dark },
   ],
 };
 
@@ -154,7 +158,7 @@ export default function RootLayout({
              * The fallback is a non-null element to avoid the Next.js
              * "empty fallback above document body" anti-pattern.
              */}
-            <Suspense fallback={<span />}>
+            <Suspense fallback={<AppLaunch />}>
               <LocaleProviders>{children}</LocaleProviders>
             </Suspense>
             <LazyToaster />

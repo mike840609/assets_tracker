@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Sidebar, MobileNav } from "@/components/layout/sidebar";
 import type { Profile } from "@/components/layout/profile-menu";
+import { AppLaunch } from "@/components/layout/app-launch";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { MobileMainShell } from "@/components/layout/mobile-main-shell";
 import { PullToRefreshIndicator } from "@/components/layout/pull-to-refresh-indicator";
@@ -47,7 +48,7 @@ export const metadata: Metadata = { title: null };
 
 export default function MainLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AppLaunch />}>
       <AuthenticatedMainLayout>{children}</AuthenticatedMainLayout>
     </Suspense>
   );

@@ -38,9 +38,13 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
       requestAnimationFrame(checkTotal);
     });
     const response = await page.goto("/");
-    expect(await response!.text()).not.toContain('role="gridcell"');
+    const html = await response!.text();
+    expect(html).not.toContain('role="gridcell"');
+    expect(html).toContain("data-app-launch");
+    await expect(page.locator('head link[rel="apple-touch-startup-image"]').first()).toBeAttached();
     const card = page.getByTestId("net-worth-card");
     await expect(card.locator("[title]").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("[data-app-launch]")).toHaveCount(0);
     await expect(page.locator("main .recharts-area-curve").first()).toBeAttached();
     await expect
       .poll(() =>
