@@ -814,16 +814,18 @@
     "cooldownWait": "請稍候 {seconds} 秒後再重新整理",
     "failedCount": "{count} 筆報價未更新",
     "missing": "缺少 {count} 筆報價",
-    "error": "更新失敗",
+    "error": "更新失敗，顯示上次資料",
     "fxWarning": "匯率未更新",
-    "offline": "離線資料",
+    "offline": "離線中，顯示上次資料",
     "freshnessTitle": "資料更新時間（台北）",
-    "prices": "最早報價更新",
+    "prices": "最近持倉報價",
     "rates": "基準幣別匯率",
-    "lastRefresh": "上次手動更新",
+    "lastRefresh": "手動更新（含自選股）",
     "updatedCount": "已更新 {count} 筆報價",
     "partial": "部分報價未更新",
-    "snapshotLabel": "資產快照"
+    "snapshotLabel": "資產快照",
+    "staleQuotes": "{count} 筆持倉報價已超過 72 小時",
+    "watchlistFailed": "自選股報價未全部更新"
   },
   "freshness": {
     "pricesUpdated": "價格更新於 {age}",

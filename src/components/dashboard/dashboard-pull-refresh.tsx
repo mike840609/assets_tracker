@@ -4,13 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { refreshMarketData, type RefreshOutcome } from "@/lib/refresh-client";
+import { refreshMarketData, onlyWatchlistFailed, type RefreshResult } from "@/lib/refresh-client";
 import { PullToRefresh } from "@/components/layout/pull-to-refresh";
 
 type RefreshState = {
   refresh: () => Promise<void>;
   refreshing: boolean;
-  result: Exclude<RefreshOutcome, { status: "cooldown" }> | null;
+  result: RefreshResult | null;
 };
 
 const RefreshContext = createContext<RefreshState | null>(null);
@@ -35,7 +35,8 @@ export function DashboardPullRefresh({ children }: { children: React.ReactNode }
     if (outcome.status !== "cooldown") setResult(outcome);
     switch (outcome.status) {
       case "updated":
-        if (outcome.failed !== 0)
+        if (onlyWatchlistFailed(outcome)) toast.warning(t("watchlistFailed"));
+        else if (outcome.failed !== 0)
           toast.warning(
             outcome.failed === null ? t("partial") : t("failedCount", { count: outcome.failed }),
           );
@@ -52,7 +53,8 @@ export function DashboardPullRefresh({ children }: { children: React.ReactNode }
         toast.info(t("cooldownWait", { seconds: outcome.retryAfterSeconds }));
         break;
       case "error":
-        toast.error(t("refreshFailed"));
+        if (onlyWatchlistFailed(outcome)) toast.warning(t("watchlistFailed"));
+        else toast.error(t("refreshFailed"));
         break;
     }
   }, [router, t, refreshing]);

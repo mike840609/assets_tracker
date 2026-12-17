@@ -4,7 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Camera, Clock, RefreshCw, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { FX_RATES_STALE_MS, SNAPSHOT_STALE_MS } from "@/lib/refresh-policy";
+import { FX_RATES_STALE_MS, PRICE_STALE_MS, SNAPSHOT_STALE_MS } from "@/lib/refresh-policy";
 import { formatRelativeTime, formatRelativeTimeShort } from "@/lib/format-relative-time";
 import {
   getFreshnessClockServerSnapshot,
@@ -21,6 +21,8 @@ interface FreshnessBadgeProps {
   mobileShort?: boolean;
   /** De-emphasize routine timestamps without muting stale warnings. */
   subtle?: boolean;
+  /** A recent timestamp can coexist with missing or stale quotes. */
+  warning?: string;
   /**
    * Render nothing while the timestamp is fresh — the badge becomes a pure
    * warning signal. Hidden on SSR/first paint (`now` starts null) and appears
@@ -35,6 +37,7 @@ export function FreshnessBadge({
   kind,
   mobileShort = false,
   subtle = false,
+  warning,
   showOnlyWhenStale = false,
   className,
 }: FreshnessBadgeProps) {
@@ -65,20 +68,17 @@ export function FreshnessBadge({
   // threshold (two missed daily crons — Friday ECB rates stay stamped over
   // weekends). Snapshots use 48h — two missed daily crons is a real gap.
   const STALE_MS =
-    kind === "rates"
-      ? FX_RATES_STALE_MS
-      : kind === "snapshot"
-        ? SNAPSHOT_STALE_MS
-        : 72 * 60 * 60 * 1000;
+    kind === "rates" ? FX_RATES_STALE_MS : kind === "snapshot" ? SNAPSHOT_STALE_MS : PRICE_STALE_MS;
   const isStale = now !== null && now - new Date(timestamp).getTime() > STALE_MS;
   if (showOnlyWhenStale && !isStale) return null;
-  const Icon = isStale
-    ? TriangleAlert
-    : kind === "snapshot"
-      ? Camera
-      : kind === "rates"
-        ? RefreshCw
-        : Clock;
+  const Icon =
+    isStale || warning
+      ? TriangleAlert
+      : kind === "snapshot"
+        ? Camera
+        : kind === "rates"
+          ? RefreshCw
+          : Clock;
   const longKey =
     kind === "snapshot" ? "snapshot" : kind === "rates" ? "ratesUpdated" : "pricesUpdated";
   const shortKey =
@@ -92,13 +92,14 @@ export function FreshnessBadge({
   // abbreviated to "Prices 3d" on mobile.
   const fullLabel = t(longKey, { age });
   const hint = kind === "snapshot" ? t("snapshotHint") : undefined;
-  const tone = isStale
-    ? "border-warning/35 bg-warning/10 text-warning"
-    : subtle
-      ? "border-transparent bg-transparent text-muted-foreground px-0 sm:px-0"
-      : kind === "snapshot"
-        ? "border-border/70 bg-muted/30"
-        : "border-primary/25 bg-primary/5 text-primary-ink";
+  const tone =
+    isStale || warning
+      ? "border-warning/35 bg-warning/10 text-warning"
+      : subtle
+        ? "border-transparent bg-transparent text-muted-foreground px-0 sm:px-0"
+        : kind === "snapshot"
+          ? "border-border/70 bg-muted/30"
+          : "border-primary/25 bg-primary/5 text-primary-ink";
 
   return (
     <span
@@ -108,7 +109,7 @@ export function FreshnessBadge({
         className,
       )}
       title={hint}
-      aria-label={fullLabel}
+      aria-label={warning ? `${fullLabel} · ${warning}` : fullLabel}
       aria-live="polite"
     >
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />

@@ -81,14 +81,24 @@ describe("unified market refresh route", () => {
   });
 
   it("reports failed symbols independently of provider error messages", async () => {
-    Object.assign(h.priceResult, { outcome: "partial_success", updated: 3, failed: 2 });
+    Object.assign(h.priceResult, {
+      outcome: "partial_success",
+      updated: 3,
+      failed: 2,
+      failedHoldings: 1,
+    });
     const { POST } = await import("@/app/api/refresh/route");
     const response = await POST(
       new Request("http://unit.test/api/refresh", { method: "POST" }),
       undefined,
     );
     const { data } = await response.json();
-    expect(data.prices).toMatchObject({ updated: 3, failed: 2, outcome: "partial_success" });
+    expect(data.prices).toMatchObject({
+      updated: 3,
+      failed: 2,
+      failedHoldings: 1,
+      outcome: "partial_success",
+    });
     expect(data.prices).not.toHaveProperty("errors");
   });
 

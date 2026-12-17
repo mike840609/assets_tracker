@@ -814,16 +814,18 @@
     "cooldownWait": "请等待 {seconds} 秒后刷新",
     "failedCount": "{count} 条报价未更新",
     "missing": "缺少 {count} 条报价",
-    "error": "更新失败",
+    "error": "更新失败，显示上次数据",
     "fxWarning": "汇率未更新",
-    "offline": "离线数据",
+    "offline": "离线中，显示上次数据",
     "freshnessTitle": "数据更新时间（台北）",
-    "prices": "最早报价更新",
+    "prices": "最近持仓报价",
     "rates": "基准货币汇率",
-    "lastRefresh": "上次手动更新",
+    "lastRefresh": "手动更新（含自选股）",
     "updatedCount": "已更新 {count} 条报价",
     "partial": "部分报价未更新",
-    "snapshotLabel": "资产快照"
+    "snapshotLabel": "资产快照",
+    "staleQuotes": "{count} 条持仓报价已超过 72 小时",
+    "watchlistFailed": "自选股报价未全部更新"
   },
   "freshness": {
     "pricesUpdated": "价格更新于 {age}",

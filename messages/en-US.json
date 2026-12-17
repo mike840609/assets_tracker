@@ -814,16 +814,18 @@
     "cooldownWait": "Please wait {seconds}s before refreshing",
     "failedCount": "{count, plural, one {# quote not updated} other {# quotes not updated}}",
     "missing": "{count, plural, one {# missing quote} other {# missing quotes}}",
-    "error": "Refresh failed",
+    "error": "Refresh failed · Last available data",
     "fxWarning": "FX refresh failed",
-    "offline": "Offline data",
+    "offline": "Offline · Last available data",
     "freshnessTitle": "Data updates (Taipei)",
-    "prices": "Oldest quote update",
+    "prices": "Latest holding quote",
     "rates": "Base currency FX",
-    "lastRefresh": "Last refresh",
+    "lastRefresh": "Manual refresh incl. watchlist",
     "updatedCount": "{count, plural, one {# quote updated} other {# quotes updated}}",
     "partial": "Some quotes were not updated",
-    "snapshotLabel": "Snapshot"
+    "snapshotLabel": "Snapshot",
+    "staleQuotes": "{count, plural, one {# holding quote older than 72 hours} other {# holding quotes older than 72 hours}}",
+    "watchlistFailed": "Some watchlist quotes could not be updated"
   },
   "freshness": {
     "pricesUpdated": "Prices updated {age}",

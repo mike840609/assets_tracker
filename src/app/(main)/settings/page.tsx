@@ -30,6 +30,7 @@ const CLIENT_NAMESPACES = [
   "languages",
   "dataManagement",
   "freshness",
+  "dashboardActions",
   "common",
   "demo",
 ];
@@ -79,12 +80,7 @@ async function SettingsContent() {
             />
           }
           privacy={<PrivacySecurity />}
-          sync={
-            <MarketDataSettings
-              lastPriceUpdate={freshness.lastPriceUpdate}
-              lastExchangeRateUpdate={freshness.lastExchangeRateUpdate}
-            />
-          }
+          sync={<MarketDataSettings freshness={freshness} />}
           backup={<DataManagement isDemo={isDemo} />}
           about={<VersionCard />}
           install={<InstallAppCard />}

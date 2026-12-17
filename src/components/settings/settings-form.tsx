@@ -20,7 +20,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FreshnessBadge } from "@/components/ui/freshness-badge";
-import { refreshMarketData as requestMarketDataRefresh } from "@/lib/refresh-client";
+import { MarketStatus, useMarketOnline } from "@/components/dashboard/market-status";
+import type { MarketFreshness } from "@/lib/services/market-freshness";
+import {
+  refreshMarketData as requestMarketDataRefresh,
+  onlyWatchlistFailed,
+  type RefreshResult,
+} from "@/lib/refresh-client";
 import { useRefreshCooldown } from "@/hooks/use-refresh-cooldown";
 import { CURRENCIES, getLocaleDefaultCurrency } from "@/lib/currencies";
 import { toast } from "sonner";
@@ -407,13 +413,10 @@ export function SettingsForm({
   );
 }
 
-export function MarketDataSettings({
-  lastPriceUpdate,
-  lastExchangeRateUpdate,
-}: {
-  lastPriceUpdate?: string | null;
-  lastExchangeRateUpdate?: string | null;
-}) {
+export function MarketDataSettings({ freshness }: { freshness: MarketFreshness }) {
+  const { lastExchangeRateUpdate } = freshness;
+  const online = useMarketOnline();
+  const [result, setResult] = useState<RefreshResult | null>(null);
   const router = useRouter();
   const t = useTranslations();
   const [refreshing, setRefreshing] = useState(false);
@@ -422,9 +425,11 @@ export function MarketDataSettings({
     setRefreshing(true);
     try {
       const outcome = await requestMarketDataRefresh();
+      if (outcome.status !== "cooldown") setResult(outcome);
       switch (outcome.status) {
         case "updated": {
-          if (outcome.failed !== 0) toast.warning(t("freshness.partial"));
+          if (onlyWatchlistFailed(outcome)) toast.warning(t("dashboardActions.watchlistFailed"));
+          else if (outcome.failed !== 0) toast.warning(t("freshness.partial"));
           else if (!outcome.ratesFetchFailed)
             toast.success(
               t("toast.marketDataUpdated", {
@@ -447,7 +452,8 @@ export function MarketDataSettings({
           toast.info(t("toast.refreshCooldown", { seconds: outcome.retryAfterSeconds }));
           break;
         case "error":
-          toast.error(t("toast.marketDataFailed"));
+          if (onlyWatchlistFailed(outcome)) toast.warning(t("dashboardActions.watchlistFailed"));
+          else toast.error(t("toast.marketDataFailed"));
           break;
       }
     } finally {
@@ -469,14 +475,12 @@ export function MarketDataSettings({
                 <p className="text-sm text-muted-foreground">{t("settings.syncMarketDataDesc")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {lastPriceUpdate ? (
-                  <FreshnessBadge kind="price" timestamp={lastPriceUpdate} />
-                ) : (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3" aria-hidden="true" />
-                    {t("settings.noPriceUpdate")}
-                  </span>
-                )}
+                <MarketStatus
+                  freshness={freshness}
+                  online={online}
+                  refreshing={refreshing}
+                  result={result}
+                />
                 {lastExchangeRateUpdate ? (
                   <FreshnessBadge kind="rates" timestamp={lastExchangeRateUpdate} />
                 ) : (
@@ -490,7 +494,7 @@ export function MarketDataSettings({
             <Button
               variant="outline"
               onClick={refreshMarketData}
-              disabled={refreshing || coolingDown}
+              disabled={!online || refreshing || coolingDown}
               title={coolingDown ? t("toast.refreshCooldown", { seconds: secondsLeft }) : undefined}
               className="h-11 md:h-8 w-full sm:w-auto min-w-[150px]"
             >

@@ -43,6 +43,7 @@ const {
   fetchStockPrices,
   fetchCryptoPrices,
   refreshPricesForStockSymbols,
+  refreshPricesForUser,
   refreshAllPrices,
   normalizeMinorCurrencyQuote,
 } = await import("@/lib/services/price-service");
@@ -363,6 +364,40 @@ describe("refreshAllPrices — cron-wide symbol collection", () => {
     expect(result.updated).toBe(1);
     expect(result.outcome).toBe("success");
   });
+});
+
+describe("manual refresh failure scope", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each([
+    { fetched: ["AAPL"], failedHoldings: 0, failed: 1 },
+    { fetched: ["MSFT"], failedHoldings: 1, failed: 1 },
+    { fetched: [], failedHoldings: 1, failed: 2 },
+  ])(
+    "counts failures separately when the provider returns $fetched",
+    async ({ fetched, failedHoldings, failed }) => {
+      vi.mocked(prisma.holding.findMany).mockResolvedValueOnce([
+        { symbol: "AAPL", assetType: "STOCK" },
+      ] as never);
+      vi.mocked(prisma.stockWatchItem.findMany).mockResolvedValueOnce([
+        { symbol: "AAPL" },
+        { symbol: "MSFT" },
+      ] as never);
+      vi.mocked(prisma.priceCache.findMany).mockResolvedValue([]);
+      vi.mocked(getYahooClient).mockResolvedValue({
+        quote: vi
+          .fn()
+          .mockResolvedValue(
+            fetched.map((symbol) => ({ symbol, regularMarketPrice: 100, currency: "USD" })),
+          ),
+      } as never);
+      vi.mocked(prisma.$executeRawUnsafe).mockResolvedValue(1);
+      expect(await refreshPricesForUser("owner", { force: true })).toMatchObject({
+        failed,
+        failedHoldings,
+      });
+    },
+  );
 });
 
 describe("refreshPricesForStockSymbols — claim deduplication", () => {
