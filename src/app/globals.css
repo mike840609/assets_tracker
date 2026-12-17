@@ -128,6 +128,7 @@
      3:1 as a pill fill but dips below 4.5:1 as 11px text on the near-white canvas,
      worst on the lighter schemas (amber, emerald). Re-resolves per theme/schema. */
   --primary-ink: color-mix(in oklab, var(--primary), var(--foreground) 30%);
+  /* Keep the mark in sync with the static favicon and iOS launch images. */
   --app-icon-gradient-start: #34d399;
   --app-icon-gradient-end: #065f46;
 
@@ -857,8 +858,6 @@ html[data-vt-theme]::view-transition-new(root) {
   --chart-3: oklch(0.56 0.08 125);
   --chart-4: oklch(0.68 0.12 55);
   --chart-5: oklch(0.72 0.09 345);
-  --app-icon-gradient-start: #e8916e;
-  --app-icon-gradient-end: #9a3412;
 }
 .dark[data-color-schema="anthropic"] {
   --background: oklch(0.1 0.005 80);
@@ -921,8 +920,6 @@ html[data-vt-theme]::view-transition-new(root) {
      at a glance. A magenta counter-hue keeps positive vs negative unambiguous
      without implying a locale red-up/green-up convention. */
   --loss: oklch(0.58 0.15 345);
-  --app-icon-gradient-start: #60a5fa;
-  --app-icon-gradient-end: #075985;
 }
 .dark[data-color-schema="ocean"] {
   --primary: oklch(0.75 0.16 220);
@@ -976,8 +973,6 @@ html[data-vt-theme]::view-transition-new(root) {
   /* gain (purple 280) vs --chart-2 (blue 240) is only ~40° apart; a teal loss
      restores a clear positive/negative split. */
   --loss: oklch(0.58 0.13 195);
-  --app-icon-gradient-start: #a78bfa;
-  --app-icon-gradient-end: #5b21b6;
 }
 .dark[data-color-schema="violet"] {
   --primary: oklch(0.74 0.18 280);
@@ -1034,8 +1029,6 @@ html[data-vt-theme]::view-transition-new(root) {
   --loss: oklch(0.56 0.14 245);
   /* primary is amber ~65 here, so shift warning toward orange to stay distinct */
   --warning: oklch(0.55 0.15 50);
-  --app-icon-gradient-start: #fbbf24;
-  --app-icon-gradient-end: #92400e;
 }
 .dark[data-color-schema="amber"] {
   --primary: oklch(0.8 0.18 65);
@@ -1090,8 +1083,6 @@ html[data-vt-theme]::view-transition-new(root) {
   /* gain (rose 10) and --chart-2 (pink 350) are ~20° apart; a cool blue loss
      keeps direction legible against the warm schema identity. */
   --loss: oklch(0.58 0.13 218);
-  --app-icon-gradient-start: #fb7185;
-  --app-icon-gradient-end: #9f1239;
 }
 .dark[data-color-schema="rose"] {
   --primary: oklch(0.76 0.18 15);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { CLIENT_STORAGE_KEYS } from "@/lib/client-storage";
 import {
   authenticateAnalysisFixture,
   cleanupAnalysisFixture,
@@ -24,7 +25,8 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
     });
     // Record only a boolean, never the user's balance. Checking after the
     // chart settles would miss a count-up from zero on the first frame.
-    await page.addInitScript(() => {
+    await page.addInitScript((schemaKey) => {
+      localStorage.setItem(schemaKey, "ocean");
       const checkTotal = () => {
         const total = document.querySelector<HTMLElement>('[data-testid="net-worth-card"] [title]');
         if (!total) {
@@ -36,7 +38,7 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
         });
       };
       requestAnimationFrame(checkTotal);
-    });
+    }, CLIENT_STORAGE_KEYS.colorSchema.current);
     const response = await page.goto("/");
     const html = await response!.text();
     expect(html).not.toContain('role="gridcell"');
@@ -45,6 +47,12 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
     const card = page.getByTestId("net-worth-card");
     await expect(card.locator("[title]").first()).toBeVisible({ timeout: 15000 });
     await expect(page.locator("[data-app-launch]")).toHaveCount(0);
+    // Restoring a non-green palette must leave the launch mark and header in sync.
+    await expect(page.locator("html")).toHaveAttribute("data-color-schema", "ocean");
+    const stops = page.locator("#mobile-icon-g stop");
+    await expect(stops.first()).toHaveCSS("stop-color", "rgb(52, 211, 153)");
+    await expect(stops.last()).toHaveCSS("stop-color", "rgb(6, 95, 70)");
+    await expect(page.locator('link[rel="icon"][href^="data:"]')).toHaveCount(0);
     await expect(page.locator("main .recharts-area-curve").first()).toBeAttached();
     await expect
       .poll(() =>

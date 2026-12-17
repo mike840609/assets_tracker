@@ -120,7 +120,7 @@ components:
 
 astt should feel like a private financial instrument that happens to live in the browser: native in motion, calm in color, and exacting with numbers. The system borrows heavily from iOS for mobile behavior, then becomes denser and more keyboard-friendly on desktop.
 
-The visual atmosphere is restrained and breathable. The active color schema supplies the brand accent, chart family, gain/loss semantics, app icon gradient, and net-worth hero wash. Data can carry richer color, but the chrome should stay quiet so financial information remains the center of gravity.
+The visual atmosphere is restrained and breathable. The active color schema supplies the brand accent, chart family, gain/loss semantics, and net-worth hero wash. Data can carry richer color, but the chrome should stay quiet so financial information remains the center of gravity.
 
 The system explicitly rejects generic fintech navy-and-gold dashboards, crypto-neon trading terminals, decorative SaaS glassmorphism, spreadsheet-like clutter on mobile, and web dialogs that break the installed-app illusion.
 
@@ -129,7 +129,7 @@ The system explicitly rejects generic fintech navy-and-gold dashboards, crypto-n
 - Native mobile patterns: large titles, floating tab bar, bottom sheets, swipe actions, haptics, safe areas.
 - Dense but legible desktop patterns: collapsible sidebar, command palette, sticky headers, keyboard shortcuts, compact mode.
 - Data-first restraint: tinted surfaces, thin rings, tabular numbers, soft state color.
-- Schema-aware identity: one color schema controls chart tokens, gain/loss, app icon accents, favicon, and dashboard hero gradients.
+- One color schema controls chart tokens, gain/loss, and dashboard hero gradients. The astt mark stays green.
 - Motion with purpose: pull feedback, route direction, theme reveal, skeleton loading, chart crosshair state.
 
 ## 2. Colors
@@ -138,7 +138,7 @@ The default palette is a cool financial neutral field with emerald as the active
 
 ### Primary
 
-- **Schema Primary**: Used for primary actions, active navigation, chart series 1, focus rings, schema-aware app identity, and default gain styling. Its role is signal, not decoration.
+- **Schema Primary**: Used for primary actions, active navigation, chart series 1, focus rings, and default gain styling. Its role is signal, not decoration.
 
 ### Secondary
 
@@ -161,11 +161,11 @@ The default palette is a cool financial neutral field with emerald as the active
 - `--gain` and `--loss` are semantic tokens controlled by the active color schema. Do not add Taiwan/US red-up or green-up switches.
 - `--gain` always follows the schema identity (`--chart-1`). `--loss` defaults to `--chart-2`, but a schema whose `chart-1`/`chart-2` hues sit too close (Ocean, Violet, Amber, Rose all started within ~20–40°) overrides `--loss` with a distinct counter-hue so direction stays legible. Keep loss off the red/green axis (cool, non-locale) rather than forcing a red down-color.
 - Positive and negative states must remain visually distinct through color, icon direction, labels, and context. The diverging history heatmap (gain and loss tiles in one grid) is the binding constraint: any new schema must keep gain↔loss separated there.
-- App marks use `--app-icon-gradient-start` and `--app-icon-gradient-end`, a dedicated highlight-to-deep pair that preserves the original dimensional icon style while changing hue by schema.
+- App marks use `--app-icon-gradient-start` and `--app-icon-gradient-end`, a fixed emerald gradient shared across all color schemas and both themes.
 
 ### Named Rules
 
-**The Schema Is Color Authority Rule.** Color Schema owns primary, chart, gain/loss, icon, favicon, and hero-gradient colors. Do not create separate color preferences for direction or icons.
+**The Schema Is Color Authority Rule.** Color Schema owns primary, chart, gain/loss, and hero-gradient colors. Do not create separate color preferences for direction or icons.
 
 **The Chart Color Boundary Rule.** High-chroma spectrum colors belong in charts and semantic status only. Product chrome stays neutral.
 
@@ -206,7 +206,7 @@ The system uses tonal layering first, thin rings second, and shadows as state fe
 - **Interactive Lift** (`hover:shadow-lg` with `hover:-translate-y-1`): Dashboard metric cards and premium cards only.
 - **Mobile Dock** (`0 8px 24px -8px rgba(0,0,0,0.3)`): Floating bottom navigation, stronger in dark mode.
 - **Dark Ambient Panel** (`0 4px 24px -4px rgba(0,0,0,0.5)`): Dark-mode glass/premium cards where tonal contrast needs help.
-- **App Icon Shadow**: Preserve existing `drop-shadow-lg` and dark-mode SVG shadow treatment; change only the gradient colors when adapting the mark to a schema.
+- **App Icon Shadow**: Preserve existing `drop-shadow-lg` and dark-mode SVG shadow treatment.
 
 ### Named Rules
 
@@ -248,7 +248,7 @@ The net-worth card may carry a soft animated mesh and bottom accent, but both mu
 
 ### App Icon / Favicon
 
-The app mark is a rounded square with a diagonal gradient and white chart-arrow glyph. Preserve the original shape, radius, white stroke, and shadow treatment. Only recolor the gradient using the active schema's dedicated app-icon gradient tokens. The browser favicon may update through a generated SVG data URL; Apple/PWA icons remain stable because iOS caches them aggressively.
+The app mark is a rounded square with a diagonal gradient and white chart-arrow glyph. Preserve the original shape, radius, white stroke, and shadow treatment. Keep the gradient from `#34d399` to `#065f46` on the launch screen, header, sidebar, and landing page. Use the static green favicon from `src/app/icon.svg` so it matches the installed app icon.
 
 ### Inputs / Fields
 
