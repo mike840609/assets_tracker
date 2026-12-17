@@ -7,13 +7,14 @@ import { useTranslations } from "next-intl";
 import { AlertTriangle } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { purgeNavCache } from "@/lib/nav-cache";
 
 export default function MainError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const t = useTranslations("errors");
 
@@ -24,6 +25,10 @@ export default function MainError({
     });
     // eslint-disable-next-line no-console
     console.error(error);
+    // The service worker may have stored this render as the page's latest copy,
+    // and an in-place refresh never clears an error boundary; it must not answer
+    // a later launch.
+    void purgeNavCache();
   }, [error]);
 
   return (
@@ -36,7 +41,8 @@ export default function MainError({
         <p className="max-w-md text-sm text-muted-foreground">{t("description")}</p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button onClick={reset}>{t("retry")}</Button>
+        {/* retry refetches; reset would re-render the same failed data. */}
+        <Button onClick={() => retry()}>{t("retry")}</Button>
         <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
           {t("backHome")}
         </Link>

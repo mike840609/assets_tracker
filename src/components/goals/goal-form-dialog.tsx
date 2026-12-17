@@ -72,6 +72,17 @@ export function GoalFormDialog({
   const [form, setForm] = useState(() => initialState(editGoal, defaultCurrency));
   type FieldError = "name" | "amount" | "scopeRef";
   const [errors, setErrors] = useState<Partial<Record<FieldError, string>>>({});
+  // Reseed on every open, however it was opened (the card's button sets `open`
+  // directly): the goal may have changed since mount, and saving the old values
+  // would revert that.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setForm(initialState(editGoal, defaultCurrency));
+      setErrors({});
+    }
+  }
   const clearError = (field: FieldError) =>
     setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
 
@@ -103,14 +114,6 @@ export function GoalFormDialog({
   function setScopeRefId(v: string) {
     clearError("scopeRef");
     setForm((f) => ({ ...f, scopeRefId: v }));
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (nextOpen) {
-      setForm(initialState(editGoal, defaultCurrency));
-      setErrors({});
-    }
-    onOpenChange(nextOpen);
   }
 
   const needsScopeRef = scope === "CATEGORY" || scope === "ACCOUNT";
@@ -337,7 +340,7 @@ export function GoalFormDialog({
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={(o) => handleOpenChange(o)}>
+      <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent showCloseButton={false}>
           <DrawerHeader>
             <DrawerTitle>{titleText}</DrawerTitle>
@@ -369,7 +372,7 @@ export function GoalFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => handleOpenChange(o)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{titleText}</DialogTitle>

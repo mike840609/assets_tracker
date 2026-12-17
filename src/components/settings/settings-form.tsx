@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { purgeNavCache } from "@/lib/nav-cache";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -307,8 +308,10 @@ export function SettingsForm({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       toast.success(t("toast.preferencesUpdated"));
       if (payload.locale) {
-        // Delay so the toast is visible before the full reload
-        setTimeout(() => window.location.reload(), 800);
+        // Every cached page is in the old language. Delay so the toast is
+        // visible before the full reload.
+        const purged = purgeNavCache();
+        setTimeout(() => void purged.then(() => window.location.reload()), 800);
       } else {
         router.refresh();
       }

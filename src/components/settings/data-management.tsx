@@ -16,6 +16,7 @@ import {
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { purgeNavCache } from "@/lib/nav-cache";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -264,6 +265,8 @@ function FormalDataManagement() {
         throw new Error(body.error?.message || "Import failed");
       }
 
+      // Every cached page shows the replaced data; none may answer a later load.
+      await purgeNavCache();
       setShowSuccessDialog(true);
     } catch (error: unknown) {
       setImportError((error instanceof Error ? error.message : null) || t("importFailed"));

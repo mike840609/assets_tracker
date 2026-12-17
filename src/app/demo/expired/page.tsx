@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clock3 } from "lucide-react";
 import { DemoLoginButton } from "@/components/demo/demo-login-button";
+import { PurgeNavCache } from "@/components/layout/purge-nav-cache";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { getAuthContext } from "@/lib/auth-session";
@@ -58,8 +59,13 @@ async function DemoExpiredContent() {
 // cacheComponents it must sit inside <Suspense> or the route blocks prerendering.
 export default function DemoExpiredPage() {
   return (
-    <Suspense fallback={<main className="min-h-dvh bg-background" />}>
-      <DemoExpiredContent />
-    </Suspense>
+    <>
+      {/* Restarting a demo from here never visits /login, so the expired
+          workspace's cached pages would otherwise answer later launches. */}
+      <PurgeNavCache />
+      <Suspense fallback={<main className="min-h-dvh bg-background" />}>
+        <DemoExpiredContent />
+      </Suspense>
+    </>
   );
 }

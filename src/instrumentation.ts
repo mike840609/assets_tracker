@@ -16,7 +16,7 @@ import {
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { log } = await import("@/lib/logger");
-    log.info("instrumentation.register", { env: process.env.NODE_ENV });
+    const sentryStarted = performance.now();
 
     if (process.env.SENTRY_DSN) {
       Sentry.init({
@@ -35,6 +35,14 @@ export async function register() {
         enabled: true,
       });
     }
+
+    // One line per cold boot. `fn` tells the proxy function from the page
+    // function on Vercel; `sentryInitMs` is what Sentry adds to each boot.
+    log.info("instrumentation.register", {
+      env: process.env.NODE_ENV,
+      fn: process.env.AWS_LAMBDA_FUNCTION_NAME,
+      sentryInitMs: Math.round(performance.now() - sentryStarted),
+    });
   }
 
   if (process.env.NEXT_RUNTIME === "edge" && process.env.SENTRY_DSN) {

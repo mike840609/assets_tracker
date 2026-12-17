@@ -19,7 +19,7 @@ import { REPO_URL } from "@/lib/repo";
 import { GitHubMark } from "@/components/layout/github-mark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PurgeNavCache } from "./purge-nav-cache";
+import { PurgeNavCache } from "@/components/layout/purge-nav-cache";
 
 type LoginPageProps = {
   searchParams: Promise<{

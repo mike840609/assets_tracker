@@ -2,17 +2,12 @@
 
 import { useEffect } from "react";
 import { captureException } from "../instrumentation-client";
+import { purgeNavCache } from "@/lib/nav-cache";
 
 // Renders when the root layout itself throws. It replaces the entire document,
 // so it must supply its own <html>/<body> and cannot rely on global styles,
 // providers, or i18n being available — keep it self-contained and in English.
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     captureException(error, {
       tags: { boundary: "global" },
@@ -20,6 +15,9 @@ export default function GlobalError({
     });
     // eslint-disable-next-line no-console
     console.error(error);
+    // The service worker may have stored this document as the page's latest
+    // copy; it cannot refresh itself, so it must never answer a later launch.
+    void purgeNavCache();
   }, [error]);
 
   return (
@@ -46,7 +44,9 @@ export default function GlobalError({
           The app ran into an unexpected error. Please try reloading.
         </p>
         <button
-          onClick={reset}
+          // A real reload: the cached copies are gone, so it reaches the server
+          // (an installed app has no browser reload button).
+          onClick={() => void purgeNavCache().then(() => window.location.reload())}
           style={{
             cursor: "pointer",
             borderRadius: "0.5rem",
