@@ -83,6 +83,13 @@ export function AnalysisView({
     ANALYSIS_RANGE_LABELS,
   );
   const [seriesCache, setSeriesCache] = useState(seriesByRange);
+  // A refresh brings new server data; ranges fetched for the old data are stale
+  // too, so drop them and let the active range refetch.
+  const [prevSeriesByRange, setPrevSeriesByRange] = useState(seriesByRange);
+  if (seriesByRange !== prevSeriesByRange) {
+    setPrevSeriesByRange(seriesByRange);
+    setSeriesCache(seriesByRange);
+  }
   const [failedRange, setFailedRange] = useState<RangeLabel | null>(null);
   const [retryToken, setRetryToken] = useState(0);
   const [deferredSentinelNode, setDeferredSentinelNode] = useState<HTMLDivElement | null>(null);

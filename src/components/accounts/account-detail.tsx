@@ -238,6 +238,13 @@ export function AccountDetail({
     }
   }
 
+  // Seed from the current name, not the one at mount: a refresh may have
+  // renamed the account since, and saving the old name would revert that.
+  function startEditingName() {
+    setTempName(account.name);
+    setIsEditingName(true);
+  }
+
   async function handleNameSave() {
     if (tempName.trim() === "" || tempName === account.name) {
       setIsEditingName(false);
@@ -377,14 +384,14 @@ export function AccountDetail({
           ) : (
             <h2
               className="group inline-flex items-center gap-1.5 text-2xl font-bold tracking-tight cursor-pointer hover:text-primary hover:bg-accent/50 rounded-md px-1.5 -mx-1.5 py-0.5 transition-colors"
-              onClick={() => setIsEditingName(true)}
+              onClick={startEditingName}
               role="button"
               tabIndex={0}
               aria-label={t("accountDetail.editName")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setIsEditingName(true);
+                  startEditingName();
                 }
               }}
             >

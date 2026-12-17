@@ -272,7 +272,9 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
 
   // A signed-in request is about to query PostgreSQL: wake a scaled-to-zero
   // compute now, while NextAuth and (on a cold start) the page function boot.
-  wakeDatabase();
+  // waitUntil, because the proxy answers long before the wake completes.
+  const wake = wakeDatabase();
+  if (wake) event.waitUntil(wake);
   // NextAuth types the wrapped handler for route-handler contexts too, so the
   // middleware NextFetchEvent needs a cast — it's what auth() receives when
   // exported as middleware directly.

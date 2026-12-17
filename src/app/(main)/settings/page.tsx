@@ -74,6 +74,10 @@ async function SettingsContent() {
           appearance={<AppearanceSettings />}
           preferences={
             <SettingsForm
+              // The form copies these into state; a refresh that changes them
+              // (a cached launch, another device) must not leave stale values
+              // that the next save would write back.
+              key={`${settings.baseCurrency}|${settings.secondaryCurrency ?? ""}|${settings.locale ?? ""}`}
               currentCurrency={settings.baseCurrency}
               currentSecondaryCurrency={settings.secondaryCurrency}
               currentLocale={settings.locale}

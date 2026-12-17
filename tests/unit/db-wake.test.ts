@@ -13,7 +13,7 @@ async function settle() {
 }
 
 // Each test gets a fresh module: the wake interval is per process.
-let wakeDatabase: (url?: string) => void;
+let wakeDatabase: (typeof import("@/lib/db-wake"))["wakeDatabase"];
 beforeEach(async () => {
   vi.resetModules();
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -27,20 +27,28 @@ afterEach(() => {
 });
 
 describe("wakeDatabase", () => {
-  it("sends one SELECT 1 to a Neon database without waiting for it", async () => {
-    query.mockReturnValueOnce(new Promise(() => {}));
+  it("sends one SELECT 1 to a Neon database and hands back the wake to keep alive", async () => {
+    let answer: (rows: unknown[]) => void = () => {};
+    query.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
 
-    expect(wakeDatabase(NEON_URL)).toBeUndefined();
+    const wake = wakeDatabase(NEON_URL);
+    let done = false;
+    void wake?.then(() => (done = true));
     await settle();
 
     expect(neon).toHaveBeenCalledWith(NEON_URL);
     expect(query).toHaveBeenCalledOnce();
     expect(query.mock.calls[0][0].join("")).toBe("SELECT 1");
+    // The caller keeps the instance alive until the database has answered.
+    expect(done).toBe(false);
+    answer([]);
+    await settle();
+    expect(done).toBe(true);
   });
 
   it("does nothing for a database that is not on Neon", async () => {
-    wakeDatabase();
-    wakeDatabase("postgresql://u:p@db.internal:5432/app");
+    expect(wakeDatabase()).toBeUndefined();
+    expect(wakeDatabase("postgresql://u:p@db.internal:5432/app")).toBeUndefined();
     await settle();
 
     expect(neon).not.toHaveBeenCalled();
@@ -50,12 +58,12 @@ describe("wakeDatabase", () => {
     query.mockResolvedValue([]);
     // Settle between calls: concurrent dynamic imports of a vi.mock'ed module do
     // not all resolve, which would hide a missing throttle.
-    wakeDatabase(NEON_URL);
+    expect(wakeDatabase(NEON_URL)).toBeInstanceOf(Promise);
     await settle();
-    wakeDatabase(NEON_URL);
+    expect(wakeDatabase(NEON_URL)).toBeUndefined();
     await settle();
     vi.setSystemTime(new Date("2026-12-17T00:00:59Z"));
-    wakeDatabase(NEON_URL);
+    expect(wakeDatabase(NEON_URL)).toBeUndefined();
     await settle();
     expect(query).toHaveBeenCalledOnce();
 
@@ -65,16 +73,9 @@ describe("wakeDatabase", () => {
     expect(query).toHaveBeenCalledTimes(2);
   });
 
-  it("swallows a failed wake-up", async () => {
+  it("swallows a failed wake-up, so keeping it alive can never fail the request", async () => {
     query.mockRejectedValueOnce(new Error("compute unavailable"));
-    const unhandled = vi.fn();
-    process.on("unhandledRejection", unhandled);
-    try {
-      expect(() => wakeDatabase(NEON_URL)).not.toThrow();
-      await settle();
-      expect(unhandled).not.toHaveBeenCalled();
-    } finally {
-      process.off("unhandledRejection", unhandled);
-    }
+
+    await expect(wakeDatabase(NEON_URL)).resolves.toBeUndefined();
   });
 });

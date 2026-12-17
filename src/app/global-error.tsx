@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { captureException } from "../instrumentation-client";
+import { purgeNavCache } from "@/lib/nav-cache";
 
 // Renders when the root layout itself throws. It replaces the entire document,
 // so it must supply its own <html>/<body> and cannot rely on global styles,
@@ -20,6 +21,9 @@ export default function GlobalError({
     });
     // eslint-disable-next-line no-console
     console.error(error);
+    // The service worker may have stored this document as the page's latest
+    // copy; it cannot refresh itself, so it must never answer a later launch.
+    void purgeNavCache();
   }, [error]);
 
   return (

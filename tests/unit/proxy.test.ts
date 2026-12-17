@@ -49,6 +49,7 @@ function executeAuthenticatedRequest(
   pathname: string,
   isDemo: boolean,
   userAgent?: string,
+  event: Partial<NextFetchEvent> = {},
 ): Response {
   const request = new NextRequest(`https://astt.app${pathname}`, {
     headers: {
@@ -65,7 +66,7 @@ function executeAuthenticatedRequest(
       },
     },
   });
-  const response = proxy(request, {} as NextFetchEvent);
+  const response = proxy(request, event as NextFetchEvent);
 
   if (!(response instanceof Response)) {
     throw new Error("Proxy did not return a response for an authenticated request");
@@ -339,9 +340,23 @@ describe("cached launch marker", () => {
 });
 
 describe("database wake-up", () => {
-  it("wakes the database for a request with a session cookie", () => {
-    executeAuthenticatedRequest("/", false);
+  it("wakes the database for a request with a session cookie and keeps the wake alive", () => {
+    const wake = Promise.resolve();
+    mocks.wakeDatabaseMock.mockReturnValueOnce(wake);
+    const waitUntil = vi.fn();
+
+    executeAuthenticatedRequest("/", false, undefined, { waitUntil });
+
     expect(mocks.wakeDatabaseMock).toHaveBeenCalledOnce();
+    // The proxy answers long before the wake completes; without this the
+    // platform may freeze the instance with the query still unsent.
+    expect(waitUntil).toHaveBeenCalledWith(wake);
+  });
+
+  it("registers nothing when no wake was needed", () => {
+    const waitUntil = vi.fn();
+    executeAuthenticatedRequest("/", false, undefined, { waitUntil });
+    expect(waitUntil).not.toHaveBeenCalled();
   });
 
   it.each(["/", "/landing", "/accounts", "/wp-admin"])(
