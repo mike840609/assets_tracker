@@ -8,7 +8,11 @@ import { getMarketFreshness } from "@/lib/services/market-freshness";
 import { prisma } from "@/lib/prisma";
 import { LargeTitleHeading } from "@/components/layout/large-title-heading";
 import { NetWorthCard } from "@/components/dashboard/net-worth-card";
-import { LazyAllocationChart, LazyCurrencyExposureChart } from "@/components/dashboard/lazy-charts";
+import {
+  LazyAllocationChart,
+  LazyCurrencyExposureChart,
+  LazyPortfolioHeatmap as PortfolioHeatmap,
+} from "@/components/dashboard/lazy-charts";
 import { TrendChartSkeleton } from "@/components/dashboard/trend-chart-skeleton";
 import { AccountsSummary } from "@/components/dashboard/accounts-summary";
 import { DashboardActions } from "@/components/dashboard/dashboard-actions";
@@ -27,7 +31,6 @@ import { dashboardHistory } from "./dashboard-history";
 import { TrendChartSection } from "@/components/dashboard/trend-chart-section";
 import { GoalsMilestoneCard } from "@/components/dashboard/goals-milestone-card";
 import { ProjectionEntryCard } from "@/components/dashboard/projection-entry-card";
-import { PortfolioHeatmap } from "@/components/analysis/portfolio-heatmap";
 import { WatchlistCard } from "@/components/dashboard/watchlist-card";
 import {
   NetWorthSkeleton,
@@ -299,7 +302,15 @@ async function GoalsMilestoneSection({
  * range key. Project only after normalization so historical FX, annotations
  * and every range stay in sync with the History page.
  */
-async function TrendSection({ userId, baseCurrency }: { userId: string; baseCurrency: string }) {
+async function TrendSection({
+  userId,
+  baseCurrency,
+  mobile,
+}: {
+  userId: string;
+  baseCurrency: string;
+  mobile: boolean;
+}) {
   const [history, t] = await Promise.all([
     getFullNormalizedHistory(userId, baseCurrency),
     getTranslations("dashboard"),
@@ -313,7 +324,9 @@ async function TrendSection({ userId, baseCurrency }: { userId: string; baseCurr
         snapshots={snapshots}
         footer={
           <>
-            <HistoryHeatmap snapshots={snapshots} baseCurrency={baseCurrency} />
+            <DeferredDashboardSection mobile={mobile} stage="heatmap">
+              <HistoryHeatmap snapshots={snapshots} baseCurrency={baseCurrency} />
+            </DeferredDashboardSection>
             {/* Mobile-only entry point — the trend chart is the preview; this
               names the History destination inline. Desktop uses the sidebar route. */}
             <Link
@@ -434,7 +447,9 @@ export async function DashboardContent({ userId, title }: { userId: string; titl
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 animate-in fade-in slide-in-from-bottom-8 motion-slow fill-mode-both delay-75">
         <div className="min-w-0 lg:col-span-8">
           <Suspense fallback={<TrendChartSkeleton />}>
-            <TrendSection userId={userId} baseCurrency={baseCurrency} />
+            <DeferredDashboardSection mobile={mobile} stage="trend">
+              <TrendSection userId={userId} baseCurrency={baseCurrency} mobile={mobile} />
+            </DeferredDashboardSection>
           </Suspense>
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:gap-6 lg:col-span-4">

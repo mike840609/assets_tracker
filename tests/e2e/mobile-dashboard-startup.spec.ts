@@ -22,14 +22,47 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
         json: { data: [{ symbol: "MSFT", kind: "dividend", date: "2027-01-02" }] },
       });
     });
-    await page.goto("/");
+    // Record only a boolean, never the user's balance. Checking after the
+    // chart settles would miss a count-up from zero on the first frame.
+    await page.addInitScript(() => {
+      const checkTotal = () => {
+        const total = document.querySelector<HTMLElement>('[data-testid="net-worth-card"] [title]');
+        if (!total) {
+          if (performance.now() < 15000) requestAnimationFrame(checkTotal);
+          return;
+        }
+        performance.mark("first-total", {
+          detail: total.firstElementChild?.textContent === total.title,
+        });
+      };
+      requestAnimationFrame(checkTotal);
+    });
+    const response = await page.goto("/");
+    const html = await response!.text();
+    expect(html).not.toContain('role="gridcell"');
+    expect(html).toContain("data-app-launch");
+    await expect(page.locator('head link[rel="apple-touch-startup-image"]').first()).toBeAttached();
     const card = page.getByTestId("net-worth-card");
     await expect(card.locator("[title]").first()).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("[data-app-launch]")).toHaveCount(0);
     await expect(page.locator("main .recharts-area-curve").first()).toBeAttached();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (performance.getEntriesByName("first-total")[0] as PerformanceMark | undefined)?.detail,
+        ),
+      )
+      .toBe(true);
     const overview = page.getByTestId("portfolio-overview-row");
     await expect(overview).toHaveCount(0);
     expect(requests).toBe(0);
     const main = page.getByRole("main");
+    await main.evaluate((el) => {
+      el.scrollTop = 400;
+    });
+    const grid = main.getByRole("grid");
+    await expect(grid).toBeInViewport();
     await main.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
@@ -40,6 +73,7 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
       el.scrollTop = 0;
     });
     await expect(card).toBeInViewport();
+    await expect(grid).toBeAttached();
     await expect(overview).toBeAttached();
     await overview.scrollIntoViewIfNeeded();
     await expect(overview).toBeInViewport();
