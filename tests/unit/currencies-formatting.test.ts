@@ -61,6 +61,12 @@ describe("currencies formatting", () => {
       expect(formatPrice(0.001234, "USD")).toBe("$0.001234");
     });
 
+    it("keeps sub-cent crypto prices visible up to the 8 decimals PriceCache stores", () => {
+      expect(formatPrice(0.0000004, "USD")).toBe("$0.0000004");
+      expect(formatPrice(0.00001234, "USD")).toBe("$0.00001234");
+      expect(formatPrice(0.00000001, "USD")).toBe("$0.00000001");
+    });
+
     it("handles zero, null, and undefined values cleanly", () => {
       expect(formatPrice(0, "USD")).toBe("$0.00");
       expect(formatPrice(null, "USD")).toBe("—");
