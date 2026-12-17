@@ -2,8 +2,10 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
-// Match the refresh universe. A recent write for someone else's symbol says
-// nothing about this portfolio. Report the oldest available quote conservatively.
+export type MarketFreshness = Awaited<ReturnType<typeof getMarketFreshness>>;
+
+// The watchlist has its own indicator. A refresh may update both lists, but
+// only quotes for held symbols describe the value of this portfolio.
 export async function getMarketFreshness(userId: string, baseCurrency: string) {
   const [prices, rates] = await Promise.all([
     getPortfolioPrices(userId),
@@ -19,33 +21,28 @@ export async function getMarketFreshness(userId: string, baseCurrency: string) {
 // can advance the persisted quote times without expiring the prices tag.
 async function getSymbols(userId: string) {
   "use cache";
-  cacheTag(`accounts:${userId}`, `stocks:${userId}`);
+  cacheTag(`accounts:${userId}`);
   cacheLife("minutes");
-  const [holdings, stocks] = await Promise.all([
-    prisma.holding.findMany({
-      where: { account: { userId }, assetType: { not: "OTHER" } },
-      select: { symbol: true },
-      distinct: ["symbol"],
-    }),
-    prisma.stockWatchItem.findMany({
-      where: { userId },
-      select: { symbol: true },
-      distinct: ["symbol"],
-    }),
-  ]);
-  return [...new Set([...holdings, ...stocks].map((item) => item.symbol))];
+  const holdings = await prisma.holding.findMany({
+    where: { account: { userId }, assetType: { not: "OTHER" } },
+    select: { symbol: true },
+    distinct: ["symbol"],
+  });
+  return holdings.map(({ symbol }) => symbol);
 }
 
 async function getPortfolioPrices(userId: string) {
   const symbols = await getSymbols(userId);
-  if (!symbols.length) return { lastPriceUpdate: null, missing: 0 };
-  const quotes = await prisma.priceCache.aggregate({
+  if (!symbols.length) return { lastPriceUpdate: null, quotes: [], missing: 0 };
+  const quotes = await prisma.priceCache.findMany({
     where: { symbol: { in: symbols } },
-    _min: { updatedAt: true },
-    _count: true,
+    select: { symbol: true, updatedAt: true },
+    orderBy: { updatedAt: "desc" },
   });
   return {
-    lastPriceUpdate: quotes._min.updatedAt?.toISOString() ?? null,
-    missing: symbols.length - quotes._count,
+    lastPriceUpdate: quotes[0]?.updatedAt.toISOString() ?? null,
+    // The shared client clock can flag a quote that ages past 72h while open.
+    quotes: quotes.map(({ symbol, updatedAt }) => ({ symbol, updatedAt: updatedAt.toISOString() })),
+    missing: symbols.length - quotes.length,
   };
 }

@@ -27,6 +27,34 @@ describe("refreshMarketData", () => {
     await expect(refreshMarketData()).resolves.toEqual({ status: "error" });
   });
 
+  it.each(["partial_success", "total_failure"])(
+    "keeps a watchlist-only %s separate from holdings",
+    async (outcome) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () =>
+          Response.json({
+            data: {
+              prices: {
+                updated: outcome === "total_failure" ? 0 : 1,
+                failed: 1,
+                failedHoldings: 0,
+                outcome,
+              },
+              rates: { updated: 0 },
+            },
+          }),
+        ),
+      );
+      const { refreshMarketData } = await import("@/lib/refresh-client");
+      const result = await refreshMarketData();
+      expect(result).toMatchObject({
+        status: outcome === "total_failure" ? "error" : "updated",
+        failedHoldings: 0,
+      });
+    },
+  );
+
   it.each([2, undefined])(
     "retains partial refresh counts (%s) without treating unchanged prices as failures",
     async (failed) => {

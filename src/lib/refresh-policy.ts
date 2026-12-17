@@ -40,3 +40,14 @@ export const DCA_PRICE_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
 /** Minimum client-side cooldown after any manual refresh attempt. */
 export const CLIENT_REFRESH_COOLDOWN_MS = 15_000;
+
+// Allow for a normal weekend between price updates.
+export const PRICE_STALE_MS = 72 * 60 * 60 * 1000;
+
+export function getStaleQuotes(
+  quotes: { symbol: string; updatedAt: string }[],
+  now: number | null,
+) {
+  if (now === null) return [];
+  return quotes.filter(({ updatedAt }) => now - Date.parse(updatedAt) > PRICE_STALE_MS);
+}

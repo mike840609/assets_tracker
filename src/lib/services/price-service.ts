@@ -40,6 +40,8 @@ type RefreshPricesResult = {
   outcome: PriceRefreshOutcome;
   /** Due symbols with no persisted result. Excludes fresh and unclaimed symbols. */
   failed?: number;
+  /** Excludes failures of symbols that only appear on the user's watchlist. */
+  failedHoldings?: number;
   updated: number;
   /** Persisted rows whose price/currency changed compared with the previous value. */
   changed: number;
@@ -537,7 +539,7 @@ export async function refreshPricesForUser(
     .filter((stock) => !holdingKeys.has(stock.symbol))
     .map((stock) => ({ symbol: stock.symbol, assetType: "STOCK" }));
 
-  return refreshPricesForHoldings([...holdings, ...stockWatchHoldings], opts);
+  return refreshPricesForHoldings([...holdings, ...stockWatchHoldings], opts, holdingKeys);
 }
 
 export async function refreshPricesForStockSymbols(
@@ -586,6 +588,7 @@ async function releaseClaims(symbols: string[], options: RefreshPricesOptions = 
 async function refreshPricesForHoldings(
   holdings: { symbol: string; assetType: string }[],
   opts: RefreshPricesOptions = {},
+  holdingKeys?: Set<string>,
 ): Promise<RefreshPricesResult> {
   if (holdings.length === 0) {
     return {
@@ -744,6 +747,14 @@ async function refreshPricesForHoldings(
   const allPrices = new Map([...stockPrices, ...cryptoPrices]);
 
   const entries = [...allPrices].filter(([symbol]) => supportedDueSymbols.has(symbol));
+  // Only the per-user refresh combines two independent UI surfaces. Preserve
+  // the total failure count for refresh feedback and report holdings separately.
+  function countFailedHoldings(writeFailed: boolean) {
+    if (!holdingKeys) return undefined;
+    return [...supportedDueSymbols].filter(
+      (symbol) => holdingKeys.has(symbol) && (writeFailed || !allPrices.has(symbol)),
+    ).length;
+  }
   if (entries.length === 0) {
     // No prices came back (all fetches failed). Release claims so the next
     // request can retry rather than waiting for the 30s dead-instance TTL.
@@ -754,6 +765,7 @@ async function refreshPricesForHoldings(
     return {
       outcome: "total_failure",
       failed: supportedDueSymbols.size,
+      failedHoldings: countFailedHoldings(true),
       updated: 0,
       changed: 0,
       skippedFresh,
@@ -832,6 +844,7 @@ async function refreshPricesForHoldings(
 
   return {
     failed: supportedDueSymbols.size - updated,
+    failedHoldings: countFailedHoldings(bulkUpsertFailed),
     outcome: bulkUpsertFailed
       ? "total_failure"
       : entries.length < supportedDueSymbols.size

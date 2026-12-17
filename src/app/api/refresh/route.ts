@@ -94,6 +94,7 @@ export const POST = withAuth(
         fetchFailed: priceResult.outcome === "total_failure",
         updated: priceResult.updated,
         failed: priceResult.failed,
+        failedHoldings: priceResult.failedHoldings,
         changed: priceResult.changed,
         skippedFresh: priceResult.skippedFresh,
         retryAfterSeconds: priceResult.retryAfterSeconds,

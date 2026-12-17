@@ -20,13 +20,24 @@ export type RefreshOutcome =
       status: "updated";
       prices: number;
       failed: number | null;
+      failedHoldings?: number;
       rates: number;
       changed: number;
       ratesFetchFailed: boolean;
     }
   | { status: "fresh"; retryAfterSeconds: number; ratesFetchFailed: boolean }
   | { status: "cooldown"; retryAfterSeconds: number }
-  | { status: "error" };
+  | { status: "error"; failedHoldings?: number; ratesFetchFailed?: boolean };
+
+export type RefreshResult = Exclude<RefreshOutcome, { status: "cooldown" }>;
+
+// A watchlist-only failure belongs in refresh feedback, not the portfolio badge.
+export function onlyWatchlistFailed(result: RefreshResult) {
+  return (
+    (result.status === "error" || (result.status === "updated" && result.failed !== 0)) &&
+    result.failedHoldings === 0
+  );
+}
 
 export const REFRESH_COOLDOWN_EVENT = "refresh:cooldown";
 
@@ -52,6 +63,7 @@ function parseRetryAfterSeconds(res: Response): number {
 type RefreshPayload = {
   updated?: number;
   failed?: number;
+  failedHoldings?: number;
   changed?: number;
   skippedFresh?: number | boolean;
   retryAfterSeconds?: number | null;
@@ -85,7 +97,12 @@ export async function refreshMarketData(): Promise<RefreshOutcome> {
 
     const pricesUpdated = priceData.updated ?? 0;
     const ratesUpdated = ratesData.updated ?? 0;
-    if (isTotalPriceRefreshFailure(priceData.outcome)) return { status: "error" };
+    if (isTotalPriceRefreshFailure(priceData.outcome))
+      return {
+        status: "error",
+        failedHoldings: priceData.failedHoldings,
+        ratesFetchFailed: ratesData.fetchFailed || undefined,
+      };
     const changed = (priceData.changed ?? pricesUpdated) + (ratesData.changed ?? ratesUpdated);
     const anySkipped = Boolean(priceData.skippedFresh) || Boolean(ratesData.skippedFresh);
     const ratesFetchFailed = Boolean(ratesData.fetchFailed);
@@ -117,6 +134,7 @@ export async function refreshMarketData(): Promise<RefreshOutcome> {
       prices: pricesUpdated,
       // Older API responses flag a partial refresh without an exact count.
       failed: priceData.outcome === "partial_success" ? (priceData.failed ?? null) : 0,
+      failedHoldings: priceData.failedHoldings,
       rates: ratesUpdated,
       changed,
       ratesFetchFailed,
