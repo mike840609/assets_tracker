@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
+import { NAV_READY_MESSAGE, revalidationAction } from "@/components/layout/cached-page-refresh";
 
 interface RequestStub {
   method: string;
@@ -35,6 +36,12 @@ interface CacheStub {
 
 type FetchListener = (event: FetchEventStub) => void;
 type LifecycleListener = (event: { waitUntil: (promise: Promise<unknown>) => void }) => void;
+type ClientStub = { postMessage: ReturnType<typeof vi.fn> };
+type MessageListener = (event: {
+  data: unknown;
+  source: ClientStub;
+  waitUntil: (promise: Promise<unknown>) => void;
+}) => void;
 
 function makeResponse(
   body: string,
@@ -110,6 +117,7 @@ function createCache(): CacheStub & {
 function loadFetchListener() {
   let fetchListener: FetchListener | undefined;
   let activateListener: LifecycleListener | undefined;
+  let messageListener: MessageListener | undefined;
   const cache = createCache();
   const cacheEvents: string[] = [];
   let cacheOpenCount = 0;
@@ -122,6 +130,7 @@ function loadFetchListener() {
     addEventListener(type: string, listener: unknown) {
       if (type === "fetch") fetchListener = listener as FetchListener;
       if (type === "activate") activateListener = listener as LifecycleListener;
+      if (type === "message") messageListener = listener as MessageListener;
     },
   };
   const caches = {
@@ -146,7 +155,28 @@ function loadFetchListener() {
 
   if (!fetchListener) throw new Error("public/sw.js did not register a fetch listener");
   if (!activateListener) throw new Error("public/sw.js did not register an activate listener");
-  return { fetchListener, activateListener, networkFetch, cache, cacheEvents };
+  if (!messageListener) throw new Error("public/sw.js did not register a message listener");
+  return {
+    fetchListener,
+    activateListener,
+    messageListener,
+    networkFetch,
+    cache,
+    caches,
+    cacheEvents,
+  };
+}
+
+/** A hydrated page announcing itself, as CachedPageRefresh does. */
+function pageAsks(messageListener: MessageListener, url: string): ClientStub {
+  const client = { postMessage: vi.fn() };
+  messageListener({ data: { type: NAV_READY_MESSAGE, url }, source: client, waitUntil: () => {} });
+  return client;
+}
+
+/** What the page does with each message the worker sent it. */
+function actionsOf(client: ClientStub) {
+  return client.postMessage.mock.calls.map(([message]) => revalidationAction(message));
 }
 
 async function dispatchActivate(activateListener: LifecycleListener) {
@@ -581,11 +611,10 @@ describe("service worker fetch boundary", () => {
     await expect(cache.match("/offline")).resolves.toBeDefined();
   });
 
-  it("does not repopulate navigation cache when a slow page resolves after logout", async () => {
+  it("does not repopulate navigation cache when a slow uncached page resolves after logout", async () => {
     const { fetchListener, networkFetch, cache } = loadFetchListener();
     const home = { method: "GET", url: "https://astt.app/", mode: "navigate" } as RequestStub;
     const login = { method: "GET", url: "https://astt.app/login", mode: "navigate" } as RequestStub;
-    await cache.put(home, makeResponse("<html>old dashboard</html>"));
 
     let settleHome: (response: ResponseStub) => void = () => {};
     networkFetch
@@ -653,5 +682,232 @@ describe("service worker fetch boundary", () => {
     expect(cache.get(stale)).toBeUndefined();
     // The last-resort fallback is exempt: it is only refreshed on install/activate.
     expect(cache.get(offline)).toBeDefined();
+  });
+});
+
+describe("cached launch: show the last copy, then refresh behind it", () => {
+  const HOME = "https://astt.app/";
+  const home = () => ({ method: "GET", url: HOME, mode: "navigate" }) as RequestStub;
+  const deferred = () => {
+    let settle: (response: ResponseStub) => void = () => {};
+    const promise = new Promise<ResponseStub>((resolve) => {
+      settle = resolve;
+    });
+    return { promise, settle };
+  };
+  const macrotask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it("serves a fresh cached page without waiting for a slow server", async () => {
+    vi.useFakeTimers();
+    try {
+      const { fetchListener, networkFetch, cache } = loadFetchListener();
+      await cache.put(
+        home(),
+        makeResponse("<html>cached</html>", undefined, { date: hoursAgo(1) }),
+      );
+      networkFetch.mockReturnValueOnce(new Promise(() => {}));
+
+      const ev = dispatchFetch(fetchListener, home());
+
+      // No timer advanced: the cached copy must not wait on any timeout.
+      await expect(ev.body()).resolves.toBe("<html>cached</html>");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("replaces the cached copy with the fresh render in the background", async () => {
+    const { fetchListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    networkFetch.mockResolvedValueOnce(makeResponse("<html>fresh</html>"));
+
+    const ev = dispatchFetch(fetchListener, home());
+    await expect(ev.body()).resolves.toBe("<html>cached</html>");
+    await ev.waitUntilAll();
+
+    expect(cache.get(home())?.body).toBe("<html>fresh</html>");
+  });
+
+  it("waits for the server when the cached copy is older than a day", async () => {
+    const { fetchListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(
+      home(),
+      makeResponse("<html>ancient</html>", undefined, { date: hoursAgo(48) }),
+    );
+    networkFetch.mockResolvedValueOnce(makeResponse("<html>fresh</html>"));
+
+    const ev = dispatchFetch(fetchListener, home());
+
+    await expect(ev.body()).resolves.toBe("<html>fresh</html>");
+  });
+
+  it("tells a page that asks after the fresh copy is stored to refresh", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    networkFetch.mockResolvedValueOnce(makeResponse("<html>fresh</html>"));
+
+    const ev = dispatchFetch(fetchListener, home());
+    // The cached copy is answered first; the background refresh registers with it.
+    await ev.body();
+    await ev.waitUntilAll();
+    const page = pageAsks(messageListener, HOME);
+
+    expect(actionsOf(page)).toEqual(["refresh"]);
+    // Answered once: asking again (a re-mounted listener) gets nothing.
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual([]);
+  });
+
+  it("tells a page that asks early to wait, then to refresh once the copy is stored", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    const network = deferred();
+    networkFetch.mockReturnValueOnce(network.promise);
+
+    const ev = dispatchFetch(fetchListener, home());
+    await ev.body();
+    const page = pageAsks(messageListener, HOME);
+    expect(actionsOf(page)).toEqual(["wait"]);
+
+    network.settle(makeResponse("<html>fresh</html>"));
+    await ev.waitUntilAll();
+
+    expect(actionsOf(page)).toEqual(["wait", "refresh"]);
+    expect(cache.get(home())?.body).toBe("<html>fresh</html>");
+  });
+
+  it("does not answer a page that was served straight from the network", async () => {
+    const { fetchListener, messageListener, networkFetch } = loadFetchListener();
+    networkFetch.mockResolvedValueOnce(makeResponse("<html>fresh</html>"));
+
+    const ev = dispatchFetch(fetchListener, home());
+    await expect(ev.body()).resolves.toBe("<html>fresh</html>");
+    await ev.waitUntilAll();
+
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual([]);
+  });
+
+  it("drops the copy and reloads the page when the server now redirects", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>signed-in dashboard</html>"));
+    networkFetch.mockResolvedValueOnce(
+      makeResponse("", undefined, { status: 0, type: "opaqueredirect", ok: false }),
+    );
+
+    const ev = dispatchFetch(fetchListener, home());
+    // The cached copy is answered first; the background refresh registers with it.
+    await ev.body();
+    await ev.waitUntilAll();
+
+    expect(cache.get(home())).toBeUndefined();
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual(["reload"]);
+  });
+
+  it("keeps showing the copy when the device turns out to be offline", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    networkFetch.mockRejectedValueOnce(new Error("offline"));
+
+    const ev = dispatchFetch(fetchListener, home());
+    // The cached copy is answered first; the background refresh registers with it.
+    await ev.body();
+    await ev.waitUntilAll();
+
+    expect(cache.get(home())?.body).toBe("<html>cached</html>");
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual(["done"]);
+  });
+
+  it("keeps showing the copy when the server errors", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    networkFetch.mockResolvedValueOnce(makeResponse("error", undefined, { status: 500 }));
+
+    const ev = dispatchFetch(fetchListener, home());
+    // The cached copy is answered first; the background refresh registers with it.
+    await ev.body();
+    await ev.waitUntilAll();
+
+    expect(cache.get(home())?.body).toBe("<html>cached</html>");
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual(["done"]);
+  });
+
+  it("does not refresh into a copy it failed to store", async () => {
+    // A refresh across a deploy becomes a full navigation; if the new build was
+    // never stored, that navigation would land on the old copy again and loop.
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    await cache.put(home(), makeResponse("<html>cached</html>"));
+    cache.failNextPut();
+    networkFetch.mockResolvedValueOnce(makeResponse("<html>fresh</html>"));
+
+    const ev = dispatchFetch(fetchListener, home());
+    // The cached copy is answered first; the background refresh registers with it.
+    await ev.body();
+    await ev.waitUntilAll();
+
+    expect(cache.get(home())?.body).toBe("<html>cached</html>");
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual(["done"]);
+  });
+
+  it("neither stores nor announces a fresh copy once a logout started meanwhile", async () => {
+    const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+    const login = { method: "GET", url: "https://astt.app/login", mode: "navigate" } as RequestStub;
+    await cache.put(home(), makeResponse("<html>old dashboard</html>"));
+    const network = deferred();
+    networkFetch
+      .mockReturnValueOnce(network.promise)
+      .mockResolvedValueOnce(makeResponse("<html>login</html>"));
+
+    const homeEvent = dispatchFetch(fetchListener, home());
+    await expect(homeEvent.body()).resolves.toBe("<html>old dashboard</html>");
+    await macrotask();
+    const loginEvent = dispatchFetch(fetchListener, login);
+    await loginEvent.waitUntilAll();
+
+    network.settle(makeResponse("<html>private dashboard</html>"));
+    await homeEvent.waitUntilAll();
+
+    expect(cache.get(home())).toBeUndefined();
+    expect(actionsOf(pageAsks(messageListener, HOME))).toEqual(["done"]);
+  });
+
+  it("stops the indicator when the server hangs, yet still stores the late copy", async () => {
+    vi.useFakeTimers();
+    try {
+      const { fetchListener, messageListener, networkFetch, cache } = loadFetchListener();
+      await cache.put(home(), makeResponse("<html>cached</html>"));
+      const network = deferred();
+      networkFetch.mockReturnValueOnce(network.promise);
+
+      const ev = dispatchFetch(fetchListener, home());
+      await vi.advanceTimersByTimeAsync(0);
+      const page = pageAsks(messageListener, HOME);
+      await vi.advanceTimersByTimeAsync(15000);
+      expect(actionsOf(page)).toEqual(["wait", "done"]);
+
+      network.settle(makeResponse("<html>late</html>"));
+      await ev.waitUntilAll();
+
+      expect(cache.get(home())?.body).toBe("<html>late</html>");
+      expect(actionsOf(page)).toEqual(["wait", "done"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("drops navigation caches from older worker versions on activate", async () => {
+    const { activateListener, caches } = loadFetchListener();
+    caches.keys.mockResolvedValueOnce(["astt-nav-v2", "astt-nav-v3", "astt-static-v1"] as never);
+
+    await dispatchActivate(activateListener);
+
+    expect(caches.delete).toHaveBeenCalledWith("astt-nav-v2");
+    expect(caches.delete).not.toHaveBeenCalledWith("astt-nav-v3");
+    expect(caches.delete).not.toHaveBeenCalledWith("astt-static-v1");
+  });
+
+  it("leaves unrelated messages to the page's other listeners", () => {
+    expect(revalidationAction("astt:purge-nav-cache")).toBeNull();
+    expect(revalidationAction(null)).toBeNull();
+    expect(revalidationAction({ type: "other", state: "fresh" })).toBeNull();
+    expect(revalidationAction({ type: "astt:nav-state", state: "unknown" })).toBeNull();
   });
 });

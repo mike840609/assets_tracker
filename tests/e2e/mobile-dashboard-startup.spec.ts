@@ -14,6 +14,12 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
   const fixture = await seedAnalysisFixture("e2e-dashboard-startup@preview.local");
   try {
     await authenticateAnalysisFixture(page.context(), fixture);
+    // /stocks only redirects to the Plan hub on mobile; nothing on the dashboard
+    // should request it (its prefetch was blocked and cost a CSP report).
+    const stocksRequests: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/stocks") stocksRequests.push(request.url());
+    });
     // A short screen makes the portfolio reliably farther away than the preload margin.
     await page.setViewportSize({ width: 390, height: 600 });
     let requests = 0;
@@ -77,6 +83,11 @@ test("mobile dashboard loads the visible total first and reveals lower cards onc
     await expect(overview).toBeVisible();
     await expect(page.getByRole("heading", { name: "Upcoming events" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "All Accounts" })).toBeVisible();
+    await expect(main.getByRole("link", { name: "View full watchlist" })).toHaveAttribute(
+      "href",
+      "/goals",
+    );
+    expect(stocksRequests).toEqual([]);
     await main.evaluate((el) => {
       el.scrollTop = 0;
     });

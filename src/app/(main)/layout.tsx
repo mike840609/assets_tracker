@@ -10,6 +10,7 @@ import { AppLaunch } from "@/components/layout/app-launch";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { MobileMainShell } from "@/components/layout/mobile-main-shell";
 import { PullToRefreshIndicator } from "@/components/layout/pull-to-refresh-indicator";
+import { CachedPageRefresh } from "@/components/layout/cached-page-refresh";
 import { PrivacyModeProvider } from "@/components/layout/privacy-mode-context";
 import { DensityProvider } from "@/components/layout/density-context";
 import { PullToRefreshProvider } from "@/components/layout/pull-to-refresh-context";
@@ -93,6 +94,7 @@ async function AuthenticatedMainLayout({
                 />
               </Suspense>
               <PullToRefreshIndicator />
+              <CachedPageRefresh />
               <MobileMainShell>
                 <div className={demoExpiry ? "sticky top-0 z-40 md:contents" : "contents"}>
                   <MobileHeader

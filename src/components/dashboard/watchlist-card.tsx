@@ -16,16 +16,21 @@ function HeaderLink({
   href,
   children,
   ariaLabel,
+  className,
 }: {
   href: string;
   children: React.ReactNode;
   ariaLabel: string;
+  className?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className={cn(
+        "flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className,
+      )}
     >
       {children}
       <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -124,7 +129,13 @@ export function WatchlistCard({ stocks }: { stocks: SerializedTrackedStock[] }) 
             <ChartCandlestick className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <CardTitle className="truncate">{t("title")}</CardTitle>
           </div>
-          <HeaderLink href="/stocks" ariaLabel={t("viewAllAria")}>
+          {/* Mobile keeps the watchlist in the Plan hub (/goals). Linking there
+              directly skips the /stocks redirect, whose viewport prefetch the
+              browser blocked; a display:none link is never prefetched. */}
+          <HeaderLink href="/goals" ariaLabel={t("viewAllAria")} className="md:hidden">
+            {t("viewAll")}
+          </HeaderLink>
+          <HeaderLink href="/stocks" ariaLabel={t("viewAllAria")} className="hidden md:flex">
             {t("viewAll")}
           </HeaderLink>
         </div>
