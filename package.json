@@ -95,6 +95,7 @@
     "prettier": "^3.8.3",
     "prisma": "^7.10.0",
     "shadcn": "^4.1.2",
+    "sharp": "0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"
