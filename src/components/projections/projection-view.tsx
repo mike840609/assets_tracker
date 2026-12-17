@@ -336,11 +336,11 @@ export function ProjectionView({ projectionData, baseCurrency, hasAccounts }: Pr
   const savingsEstimate = Math.max(0, Math.round(trailing12mSavings));
   const [annualSavings, setAnnualSavings] = useState(savingsEstimate);
   // A refresh that changes the estimate (a cached launch, another device)
-  // replaces the stale one it was seeded with.
+  // replaces the stale one it was seeded with, but never a value the user typed.
   const [prevSavingsEstimate, setPrevSavingsEstimate] = useState(savingsEstimate);
   if (savingsEstimate !== prevSavingsEstimate) {
     setPrevSavingsEstimate(savingsEstimate);
-    setAnnualSavings(savingsEstimate);
+    if (annualSavings === prevSavingsEstimate) setAnnualSavings(savingsEstimate);
   }
   const [expectedReturn, setExpectedReturn] = useState(7);
   const [withdrawalRate, setWithdrawalRate] = useState(4);
