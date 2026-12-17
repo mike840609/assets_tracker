@@ -12,14 +12,19 @@ describe("dashboard startup", () => {
     expect(html.match(/data-slot="skeleton"/g)?.length).toBeLessThan(10);
   });
 
-  it("delays offscreen mobile children without suppressing desktop HTML", () => {
-    const render = (mobile: boolean) => {
-      const props = { mobile, stage: "portfolio" as const, children: "allocation" };
-      return renderToStaticMarkup(createElement(DeferredDashboardSection, props));
-    };
-    expect(render(true)).not.toContain("allocation");
-    expect(render(false)).toContain("allocation");
-  });
+  it.each(["trend", "heatmap", "planning", "portfolio", "accounts"] as const)(
+    "reserves space for %s on phones and preserves desktop HTML",
+    (stage) => {
+      const render = (mobile: boolean) => {
+        const props = { mobile, stage, children: "section content" };
+        return renderToStaticMarkup(createElement(DeferredDashboardSection, props));
+      };
+      const phone = render(true);
+      expect(phone).not.toContain("section content");
+      expect(phone).toContain('data-slot="skeleton"');
+      expect(render(false)).toBe("section content");
+    },
+  );
 });
 
 describe("mobile route prefetch", () => {

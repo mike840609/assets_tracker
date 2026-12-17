@@ -93,8 +93,9 @@ function AnimatedTotal({
   compact: boolean;
 }) {
   const mobile = useIsMobile();
-  const [skipIntro] = useState(() => mobile && shownOnMobile);
-  const value = useCountUp(amount, mobile ? 400 : 600, skipIntro ? amount : 0);
+  // After the privacy check, show the real total on the first mobile frame.
+  // Subsequent balance changes still animate from the previous value.
+  const value = useCountUp(amount, mobile ? 400 : 600, mobile ? amount : 0);
   const text = useRef<HTMLSpanElement>(null);
 
   // Next.js may restore the same hidden page. Layout effects reconnect in

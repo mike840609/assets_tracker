@@ -31,3 +31,9 @@ export const LazyCurrencyExposureChart = dynamic(
   () => import("./currency-exposure-chart").then((m) => m.CurrencyExposureChart),
   { loading: () => <ChartSkeleton /> },
 );
+
+// An eager Treemap import would bring Recharts into the initial mobile bundle
+// even while the portfolio is offscreen. The parent Suspense owns its fallback.
+export const LazyPortfolioHeatmap = dynamic(() =>
+  import("@/components/analysis/portfolio-heatmap").then((m) => m.PortfolioHeatmap),
+);
