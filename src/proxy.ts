@@ -7,6 +7,7 @@ import {
   isValidDemoVisitorToken,
 } from "@/lib/demo/demo-policy";
 import { AUTH_SECRET, isPublicDemoEnabled } from "@/lib/env";
+import { wakeDatabase } from "@/lib/db-wake";
 import { getClientIp } from "@/lib/client-ip";
 import { getMobileHubRedirectUrl } from "@/lib/mobile-hub-route";
 import { detectLocaleFromAcceptLanguage } from "./i18n/config";
@@ -17,6 +18,9 @@ const { auth } = NextAuth(authConfig);
 
 const LANDING_PATH = "/landing";
 const PUBLIC_ROUTES = ["/login", "/privacy", "/terms", "/demo/expired", LANDING_PATH, "/offline"];
+// Marks signed-in app pages, whose layout mounts CachedPageRefresh: public/sw.js
+// only shows a cached copy first when the page can refresh it in place.
+const REFRESHABLE_HEADER = "x-astt-refreshable";
 
 function hasSessionCookie(req: NextRequest): boolean {
   return SESSION_COOKIE_NAMES.some((name) => req.cookies.has(name));
@@ -230,7 +234,9 @@ const authMiddleware = auth((req) => {
     return Response.redirect(new URL(mobileHubUrl, req.nextUrl.origin));
   }
 
-  return nextResponse(req);
+  const response = nextResponse(req);
+  if (!isPublicRoute) response.headers.set(REFRESHABLE_HEADER, "1");
+  return response;
 });
 
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
@@ -264,6 +270,9 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
     return nextResponse(req);
   }
 
+  // A signed-in request is about to query PostgreSQL: wake a scaled-to-zero
+  // compute now, while NextAuth and (on a cold start) the page function boot.
+  wakeDatabase();
   // NextAuth types the wrapped handler for route-handler contexts too, so the
   // middleware NextFetchEvent needs a cast — it's what auth() receives when
   // exported as middleware directly.

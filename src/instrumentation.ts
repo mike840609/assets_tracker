@@ -15,8 +15,6 @@ import {
 // dev / CI / `next build` need no Sentry account.
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    // Unawaited on purpose: the database wakes while this cold instance boots.
-    void import("@/lib/db-wake").then(({ wakeDatabase }) => wakeDatabase()).catch(() => {});
     const { log } = await import("@/lib/logger");
     const sentryStarted = performance.now();
 

@@ -5,6 +5,9 @@ const STATIC_CACHE_PREFIX = "astt-static-";
 const NAV_CACHE = "astt-nav-v3";
 const NAV_CACHE_PREFIX = "astt-nav-";
 const OFFLINE_URL = "/offline";
+// Network first, then the cached copy: for reloads and for pages that cannot
+// refresh a cached copy in place (see canRefreshInPlace).
+const NAV_TIMEOUT_MS = 3000;
 // With no cached copy of the route, the only stand-in is the offline page, which
 // tells the user they are disconnected. Wait long before claiming that, so a slow
 // but working response (cold start, heavy query) is not replaced by it, while a
@@ -12,6 +15,9 @@ const OFFLINE_URL = "/offline";
 // background revalidation from spinning the page's refresh indicator forever.
 const NAV_OFFLINE_TIMEOUT_MS = 15000;
 const NAV_STATE_MESSAGE = "astt:nav-state";
+// Set by src/proxy.ts on signed-in app pages, whose layout mounts
+// CachedPageRefresh: only those can refresh a cached copy in place.
+const REFRESHABLE_HEADER = "x-astt-refreshable";
 // ponytail: age bound stands in for build-id cache busting. Cached HTML points at
 // build-specific /_next chunks, so a very old copy is worse than the offline page.
 // Swap for the real build id in the cache name if deploys get more frequent.
@@ -25,29 +31,31 @@ function enqueueNavCacheOperation(operation) {
   return next;
 }
 
-// Pages answered from the cache while a fresh copy is fetched, keyed by URL. The
-// page asks once it has hydrated and whichever side is ready second replies, so
-// the outcome is never lost to a page that has not mounted its listener yet.
+// Pages answered from the cache while a fresh copy is fetched, keyed by the id of
+// the window each navigation creates, so two tabs on one URL never share an
+// answer. The page asks once it has hydrated and whichever side is ready second
+// replies, so the outcome is never lost to a page that has not mounted its
+// listener yet.
 // ponytail: an entry whose page never asks lives until the worker stops.
 const revalidations = new Map();
 
-function settleRevalidation(url, state) {
-  const entry = revalidations.get(url);
+function settleRevalidation(clientId, state) {
+  const entry = revalidations.get(clientId);
   if (!entry) return;
   if (!entry.client) {
     entry.state = state;
     return;
   }
   entry.client.postMessage({ type: NAV_STATE_MESSAGE, state });
-  revalidations.delete(url);
+  revalidations.delete(clientId);
 }
 
-function answerRevalidation(url, client) {
-  const entry = revalidations.get(url);
-  if (!entry || !client) return;
+function answerRevalidation(client) {
+  const entry = client && revalidations.get(client.id);
+  if (!entry) return;
   if (entry.state) {
     client.postMessage({ type: NAV_STATE_MESSAGE, state: entry.state });
-    revalidations.delete(url);
+    revalidations.delete(client.id);
     return;
   }
   entry.client = client;
@@ -104,9 +112,11 @@ self.addEventListener("activate", (event) =>
 
 self.addEventListener("message", (event) => {
   if (event.data === "astt:purge-nav-cache") {
-    event.waitUntil(caches.open(NAV_CACHE).then(purgeNavCache));
+    // A page about to reload waits for this reply, so answer even on failure.
+    const reply = () => event.ports?.[0]?.postMessage("astt:nav-cache-purged");
+    event.waitUntil(caches.open(NAV_CACHE).then(purgeNavCache).then(reply, reply));
   } else if (event.data?.type === "astt:nav-ready") {
-    answerRevalidation(event.data.url, event.source);
+    answerRevalidation(event.source);
   }
 });
 
@@ -233,17 +243,34 @@ async function storeRevalidated(request, cache, response, generation) {
     return stored ? "fresh" : "kept";
   }
   if (!isRedirect(response)) return "kept";
-  await cache.delete(request).catch(() => {});
-  return "reload";
+  // A copy that cannot be dropped would answer the reload again, and again.
+  const dropped = await cache.delete(request).then(
+    () => true,
+    () => false,
+  );
+  return dropped ? "reload" : "kept";
 }
 
 async function revalidateNavigation(event, cache, response, generation) {
-  const url = event.request.url;
-  const timer = setTimeout(() => settleRevalidation(url, "kept"), NAV_OFFLINE_TIMEOUT_MS);
+  const clientId = event.resultingClientId;
+  const timer = setTimeout(() => settleRevalidation(clientId, "kept"), NAV_OFFLINE_TIMEOUT_MS);
   const fresh = await response.catch(() => undefined);
   const state = await storeRevalidated(event.request, cache, fresh, generation);
   clearTimeout(timer);
-  settleRevalidation(url, state);
+  settleRevalidation(clientId, state);
+}
+
+// Show the last copy first only when the page can refresh it in place (a
+// signed-in app page), the navigation names the window to tell (Safari 16+),
+// and the user did not ask for the network by reloading.
+function canRefreshInPlace(event, cached) {
+  const mode = event.request.cache;
+  return Boolean(
+    event.resultingClientId &&
+    cached.headers?.get?.(REFRESHABLE_HEADER) &&
+    mode !== "reload" &&
+    mode !== "no-cache",
+  );
 }
 
 // Serves `cached` if the network has not answered within `timeoutMs`, but lets
@@ -283,18 +310,19 @@ async function handleNavigation(event) {
       .catch(() => undefined)
       .then((preload) => preload ?? fetch(event.request));
     const cached = isLogin ? undefined : await cache.match(event.request);
-    if (cached && isFresh(cached)) {
+    const usable = cached && isFresh(cached) ? cached : undefined;
+    if (usable && canRefreshInPlace(event, usable)) {
       // Stale-while-revalidate: a cold server start takes seconds, so the page
       // shows its last copy at once and refreshes when the fresh one is stored.
-      const url = event.request.url;
-      if (!revalidations.get(url)?.client) revalidations.set(url, {});
+      revalidations.set(event.resultingClientId, {});
       event.waitUntil(revalidateNavigation(event, cache, response, generation));
-      return cached;
+      return usable;
     }
     const network = response.then((fresh) => {
       if (!isLogin) cacheNavigation(event, cache, fresh, generation);
       return fresh;
     });
+    if (usable) return await raceWithTimeout(event, network, usable, NAV_TIMEOUT_MS);
     const offline = await cache.match(OFFLINE_URL);
     if (!offline) return await network;
     return await raceWithTimeout(event, network, offline, NAV_OFFLINE_TIMEOUT_MS);

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   authMock: vi.fn(),
   resolvePrincipalMock: vi.fn(),
   headersMock: vi.fn(),
+  wakeDatabaseMock: vi.fn(),
   publicDemoEnabled: true,
 }));
 const { authMock, resolvePrincipalMock, headersMock } = mocks;
@@ -20,6 +21,7 @@ vi.mock("../../src/auth.config", () => ({ default: {} }));
 vi.mock("@/auth", () => ({ auth: mocks.authMock }));
 vi.mock("@/lib/auth-principal", () => ({ resolvePrincipal: mocks.resolvePrincipalMock }));
 vi.mock("next/headers", () => ({ headers: mocks.headersMock }));
+vi.mock("@/lib/db-wake", () => ({ wakeDatabase: mocks.wakeDatabaseMock }));
 vi.mock("@/lib/env", () => ({
   AUTH_SECRET: "proxy-unit-secret",
   get isPublicDemoEnabled() {
@@ -74,6 +76,7 @@ function executeAuthenticatedRequest(
 
 afterEach(() => {
   mocks.publicDemoEnabled = true;
+  mocks.wakeDatabaseMock.mockClear();
   vi.unstubAllEnvs();
 });
 
@@ -306,6 +309,48 @@ describe("public Demo proxy lifecycle", () => {
     const response = proxy(request, {} as NextFetchEvent) as Response;
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
+});
+
+describe("cached launch marker", () => {
+  // public/sw.js shows a cached copy first only for pages carrying this header,
+  // because only the signed-in app layout can refresh that copy in place.
+  const MARKER = "x-astt-refreshable";
+
+  it.each(["/", "/accounts", "/settings"])("marks the signed-in app page %s", (pathname) => {
+    expect(executeAuthenticatedRequest(pathname, false).headers.get(MARKER)).toBe("1");
+  });
+
+  it("marks a signed Demo's app pages too", () => {
+    expect(executeAuthenticatedRequest("/", true).headers.get(MARKER)).toBe("1");
+  });
+
+  it("does not mark a public page, even for a signed-in visitor", () => {
+    expect(executeAuthenticatedRequest("/landing", false).headers.get(MARKER)).toBeNull();
+  });
+
+  it("does not mark the anonymous landing page served at the root path", () => {
+    expect(executeAnonymousRequest("/").headers.get(MARKER)).toBeNull();
+    expect(executeAnonymousRequest("/landing").headers.get(MARKER)).toBeNull();
+  });
+
+  it("does not mark a redirect", () => {
+    expect(executeAnonymousRequest("/accounts").headers.get(MARKER)).toBeNull();
+  });
+});
+
+describe("database wake-up", () => {
+  it("wakes the database for a request with a session cookie", () => {
+    executeAuthenticatedRequest("/", false);
+    expect(mocks.wakeDatabaseMock).toHaveBeenCalledOnce();
+  });
+
+  it.each(["/", "/landing", "/accounts", "/wp-admin"])(
+    "leaves it asleep for the anonymous or bot request %s",
+    (pathname) => {
+      executeAnonymousRequest(pathname);
+      expect(mocks.wakeDatabaseMock).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("bot probe filtering inside the middleware", () => {

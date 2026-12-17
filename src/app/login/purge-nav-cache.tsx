@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { purgeNavCache } from "@/lib/nav-cache";
 
 /**
  * Reaching /login means there is no session anymore. The service worker's
@@ -10,9 +11,7 @@ import { useEffect } from "react";
  */
 export function PurgeNavCache() {
   useEffect(() => {
-    navigator.serviceWorker?.ready
-      .then((registration) => registration.active?.postMessage("astt:purge-nav-cache"))
-      .catch(() => {});
+    void purgeNavCache();
   }, []);
 
   return null;

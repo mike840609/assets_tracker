@@ -7,6 +7,9 @@ import { usePullToRefreshContext } from "@/components/layout/pull-to-refresh-con
 // Mirrors public/sw.js: the page announces itself once hydrated, and the worker
 // answers with what became of the background fetch behind a cached launch.
 export const NAV_READY_MESSAGE = "astt:nav-ready";
+// The worker settles a hung fetch itself, but its state dies with it (iOS stops
+// a backgrounded worker); the indicator never spins past this.
+const WAIT_LIMIT_MS = 20_000;
 
 type RevalidationAction = "wait" | "refresh" | "reload" | "done";
 
@@ -22,6 +25,40 @@ export function revalidationAction(data: unknown): RevalidationAction | null {
   const { type, state } = data as { type?: unknown; state?: unknown };
   if (type !== "astt:nav-state" || typeof state !== "string") return null;
   return ACTIONS[state] ?? null;
+}
+
+type CachedLaunchHandlers = {
+  setWaiting: (waiting: boolean) => void;
+  refresh: () => void;
+  reload: () => void;
+};
+
+/** Asks the worker what became of this page's cached launch and follows the answer. */
+export function followCachedLaunch(
+  container: ServiceWorkerContainer | undefined,
+  handlers: CachedLaunchHandlers,
+  waitLimitMs = WAIT_LIMIT_MS,
+): () => void {
+  const controller = container?.controller;
+  if (!container || !controller) return () => {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const onMessage = (event: MessageEvent) => {
+    const action = revalidationAction(event.data);
+    if (!action) return;
+    clearTimeout(timer);
+    handlers.setWaiting(action === "wait");
+    if (action === "wait") timer = setTimeout(() => handlers.setWaiting(false), waitLimitMs);
+    if (action === "refresh") handlers.refresh();
+    if (action === "reload") handlers.reload();
+  };
+  container.addEventListener("message", onMessage);
+  container.startMessages();
+  controller.postMessage({ type: NAV_READY_MESSAGE });
+  return () => {
+    clearTimeout(timer);
+    container.removeEventListener("message", onMessage);
+  };
 }
 
 /**
@@ -42,25 +79,15 @@ export function CachedPageRefresh() {
     return () => setRefreshing(false);
   }, [busy, setRefreshing]);
 
-  useEffect(() => {
-    const container = navigator.serviceWorker;
-    if (!container?.controller) return;
-
-    const onMessage = (event: MessageEvent) => {
-      const action = revalidationAction(event.data);
-      if (!action) return;
-      setWaiting(action === "wait");
-      if (action === "refresh") startTransition(() => router.refresh());
-      if (action === "reload") window.location.reload();
-    };
-    container.addEventListener("message", onMessage);
-    container.startMessages();
-    container.controller.postMessage({
-      type: NAV_READY_MESSAGE,
-      url: window.location.href.split("#")[0],
-    });
-    return () => container.removeEventListener("message", onMessage);
-  }, [router]);
+  useEffect(
+    () =>
+      followCachedLaunch(navigator.serviceWorker, {
+        setWaiting,
+        refresh: () => startTransition(() => router.refresh()),
+        reload: () => window.location.reload(),
+      }),
+    [router],
+  );
 
   return null;
 }

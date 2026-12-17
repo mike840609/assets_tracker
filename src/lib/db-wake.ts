@@ -1,20 +1,22 @@
 import "server-only";
 import { DATABASE_URL } from "@/lib/env";
-import { log } from "@/lib/logger";
+
+// Neon suspends a compute after about five idle minutes. Within a minute of the
+// last wake it is still up: that request's own page queries kept it so.
+const WAKE_INTERVAL_MS = 60_000;
+let lastWakeAt = Number.NEGATIVE_INFINITY;
 
 /**
  * Wakes a scaled-to-zero Neon compute with one HTTP `SELECT 1` and never waits
- * for it. Called while a cold instance is still booting, so the compute is up by
- * the time the first real query (the session principal) opens its WebSocket.
- * The proxy instance boots first and calls this too, giving the head start.
+ * for it. The proxy calls this for signed-in requests only, so anonymous and bot
+ * traffic never keeps the database awake, and a cold start's first query finds
+ * it already up.
+ * ponytail: no logging; the logger would load Sentry into the proxy's cold boot.
+ * A failed wake only means the page's first query wakes the database, as before.
  */
 export function wakeDatabase(url: string = DATABASE_URL): void {
-  if (!url.includes("neon.tech")) return;
-  const started = Date.now();
-  void import("@neondatabase/serverless")
-    .then(({ neon }) => neon(url)`SELECT 1`)
-    .then(
-      () => log.info("db.wake", { durationMs: Date.now() - started }),
-      (error: unknown) => log.warn("db.wake_failed", { durationMs: Date.now() - started, error }),
-    );
+  const now = Date.now();
+  if (!url.includes("neon.tech") || now - lastWakeAt < WAKE_INTERVAL_MS) return;
+  lastWakeAt = now;
+  void import("@neondatabase/serverless").then(({ neon }) => neon(url)`SELECT 1`).catch(() => {});
 }

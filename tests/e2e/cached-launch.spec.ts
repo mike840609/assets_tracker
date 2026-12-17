@@ -47,6 +47,8 @@ test("a relaunch shows the last copy at once, then refreshes it in place", async
     const total = page.getByTestId("net-worth-card").locator("[title]").first();
     const before = await total.getAttribute("title");
     expect(before).toBeTruthy();
+    const firstTotal = () =>
+      page.evaluate(() => (window as Window & { firstTotal?: string }).firstTotal);
 
     // The balance changes elsewhere (another device) while the app is closed.
     const accounts = await page.request.get("/api/accounts");
@@ -54,19 +56,29 @@ test("a relaunch shows the last copy at once, then refreshes it in place", async
       data: { id: string; name: string; cashBalance: string }[];
     };
     const checking = data.find((account) => account.name.endsWith(" Checking"))!;
-    const patched = await page.request.patch(`/api/accounts/${checking.id}`, {
-      data: { cashBalance: Number(checking.cashBalance) + 1000 },
-    });
-    expect(patched.ok()).toBeTruthy();
+    const addCash = async (amount: number) => {
+      const patched = await page.request.patch(`/api/accounts/${checking.id}`, {
+        data: { cashBalance: Number(checking.cashBalance) + amount },
+      });
+      expect(patched.ok()).toBeTruthy();
+    };
+    await addCash(1000);
 
-    await page.reload();
+    // Launching the app is a plain navigation into the page, not a reload.
+    await page.goto("about:blank");
+    await page.goto("/");
 
     // The cached copy painted first, so the old total showed without waiting...
-    await expect
-      .poll(() => page.evaluate(() => (window as Window & { firstTotal?: string }).firstTotal))
-      .toBe(before);
+    await expect.poll(firstTotal).toBe(before);
     // ...and the background refresh replaced it without another navigation.
     await expect(total).not.toHaveAttribute("title", before!, { timeout: 15000 });
+    const launched = await total.getAttribute("title");
+
+    // A reload is the user asking for the network: no cached copy first.
+    await addCash(2000);
+    await page.reload();
+    await expect.poll(firstTotal).toBeTruthy();
+    expect(await firstTotal()).not.toBe(launched);
   } finally {
     await cleanupAnalysisFixture(fixture);
   }
