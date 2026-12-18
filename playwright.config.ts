@@ -26,9 +26,7 @@ export default defineConfig({
     : process.env.CI
       ? [["github"], ["html", { open: "never" }]]
       : [["html", { open: "never" }]],
-  ...(E2E_PUBLIC_DEMO_NO_ARTIFACTS
-    ? { outputDir: "/tmp/asset-tracker-public-demo-test-results" }
-    : {}),
+  ...(E2E_PUBLIC_DEMO_NO_ARTIFACTS ? { outputDir: "/tmp/astt-public-demo-test-results" } : {}),
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
