@@ -21,10 +21,10 @@ portfolio-tracker pwa retirement-planning self-hosted self-hosting
 stock-analysis stock-market stocks typescript wealth-management
 ```
 
-Alternatively, review the existing topics with `gh repo view mike840609/assets_tracker --json repositoryTopics`. The following command updates the live About panel and assumes the original 17 topics are still in place. GitHub allows up to 20.
+Alternatively, review the existing topics with `gh repo view mike840609/astt --json repositoryTopics`. The following command updates the live About panel and assumes the original 17 topics are still in place. GitHub allows up to 20.
 
 ```bash
-gh repo edit mike840609/assets_tracker \
+gh repo edit mike840609/astt \
   --description 'Self-hosted net worth and portfolio tracker for stocks, ETFs, crypto, cash, property and debt. Track multiple currencies, daily snapshots and financial independence goals.' \
   --homepage https://astt.app/landing \
   --remove-topic assets,postgresql,prisma \
@@ -47,7 +47,7 @@ I built astt to answer a simple question. After accounting for my investments, c
 
 astt puts those accounts on one dashboard. You can review daily snapshots, check portfolio concentration and explore how much longer you might need to save for financial independence. It's open source under MIT and you can host it with Docker and PostgreSQL.
 
-[Explore 180 days of sample history without signing up](https://astt.app/login) · [Source and setup](https://github.com/mike840609/assets_tracker)
+[Explore 180 days of sample history without signing up](https://astt.app/login) · [Source and setup](https://github.com/mike840609/astt)
 
 ### 繁體中文
 
@@ -55,7 +55,7 @@ astt puts those accounts on one dashboard. You can review daily snapshots, check
 
 我做了 astt，把不同幣別的資產和負債整理在同一個儀表板。你可以回看每日快照、檢查持倉是否過度集中，也可以試算調整儲蓄和支出後，距離財務自由還有多久。專案採用 MIT 授權，支援用 Docker 和 PostgreSQL 自行部署。
 
-[免註冊體驗 180 天範例紀錄](https://astt.app/login) · [GitHub 原始碼與安裝方式](https://github.com/mike840609/assets_tracker)
+[免註冊體驗 180 天範例紀錄](https://astt.app/login) · [GitHub 原始碼與安裝方式](https://github.com/mike840609/astt)
 
 ### 简体中文
 
@@ -63,4 +63,4 @@ astt puts those accounts on one dashboard. You can review daily snapshots, check
 
 我做了 astt，把多币种资产和负债汇总到同一个仪表板。你可以回看每日快照、检查持仓是否过于集中，还可以试算调整储蓄和支出后，距离财务自由还有多久。项目采用 MIT 许可协议，支持用 Docker 和 PostgreSQL 自行部署。
 
-[免注册体验 180 天示例记录](https://astt.app/login) · [GitHub 源码和安装方式](https://github.com/mike840609/assets_tracker)
+[免注册体验 180 天示例记录](https://astt.app/login) · [GitHub 源码和安装方式](https://github.com/mike840609/astt)

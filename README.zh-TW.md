@@ -14,10 +14,10 @@
 
 [English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
 
-[![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
-[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+[![Release](https://img.shields.io/github/v/release/mike840609/astt)](https://github.com/mike840609/astt/releases/latest)
+[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/astt/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/astt/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/astt/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/astt/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/astt/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 </div>
@@ -94,9 +94,11 @@
 
 本機安裝需要 Git、Docker 與 Compose 外掛。請在支援 POSIX 的終端機執行以下指令，系統會啟動 PostgreSQL、套用資料庫遷移並啟動 astt。
 
+已經自架的使用者請保留原本的安裝目錄與 Compose 專案名稱，讓 Docker 繼續使用原有的資料庫磁碟區。請參閱[升級說明](./docs/DEPLOYMENT.md#upgrades-and-backups)。
+
 ```bash
-git clone https://github.com/mike840609/assets_tracker.git
-cd assets_tracker
+git clone https://github.com/mike840609/astt.git
+cd astt
 ./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
@@ -111,7 +113,7 @@ docker compose --profile full up --no-build -d
 
 想把安裝交給 AI coding agent？把以下 prompt 貼給你的 agent：
 
-> 請依循指南安裝 astt：https://raw.githubusercontent.com/mike840609/assets_tracker/master/docs/INSTALL_WITH_AI.md
+> 請依循指南安裝 astt：https://raw.githubusercontent.com/mike840609/astt/master/docs/INSTALL_WITH_AI.md
 
 指南涵蓋本機開發與正式自行部署。
 
@@ -212,7 +214,7 @@ astt 著重淨資產、投資與長期目標。若主要需要信封預算，可
 
 ## 支援與安全性
 
-可透過 [GitHub Issues](https://github.com/mike840609/assets_tracker/issues) 回報可重現的錯誤或提出功能需求。安全漏洞請依照[安全政策](./.github/SECURITY.md)私下回報。
+可透過 [GitHub Issues](https://github.com/mike840609/astt/issues) 回報可重現的錯誤或提出功能需求。安全漏洞請依照[安全政策](./.github/SECURITY.md)私下回報。
 
 ## 資料責任
 
@@ -222,6 +224,6 @@ astt 是個人財務追蹤軟體，不構成財務、稅務或投資建議。自
 
 本專案採用 [MIT License](./LICENSE)，© 2026 Mike Tsai。
 
-如果 astt 對你有幫助，歡迎[在 GitHub 上給一顆星](https://github.com/mike840609/assets_tracker)或[參與貢獻](./.github/CONTRIBUTING.md)。
+如果 astt 對你有幫助，歡迎[在 GitHub 上給一顆星](https://github.com/mike840609/astt)或[參與貢獻](./.github/CONTRIBUTING.md)。
 
 <sub>astt 的前身為 Assets Tracker。</sub>

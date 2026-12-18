@@ -14,10 +14,10 @@ No sign-up for the demo · 180 days of sample history · 24-hour workspace
 
 [English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
 
-[![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
-[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+[![Release](https://img.shields.io/github/v/release/mike840609/astt)](https://github.com/mike840609/astt/releases/latest)
+[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/astt/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/astt/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/astt/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/astt/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/astt/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 </div>
@@ -94,9 +94,11 @@ No sign-up for the demo · 180 days of sample history · 24-hour workspace
 
 For a local installation, use Git and Docker with the Compose plugin in a POSIX shell. The full profile starts PostgreSQL, runs migrations and launches astt.
 
+Already self-hosting? Keep your existing checkout and Compose project name so Docker reuses your database volume. See [upgrade instructions](./docs/DEPLOYMENT.md#upgrades-and-backups).
+
 ```bash
-git clone https://github.com/mike840609/assets_tracker.git
-cd assets_tracker
+git clone https://github.com/mike840609/astt.git
+cd astt
 ./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
@@ -111,7 +113,7 @@ Other options include [Vercel + Neon with Google sign-in](./docs/DEPLOYMENT.md#v
 
 Prefer to let an AI coding agent handle the setup? Paste this prompt into your agent:
 
-> Install astt by following the guide: https://raw.githubusercontent.com/mike840609/assets_tracker/master/docs/INSTALL_WITH_AI.md
+> Install astt by following the guide: https://raw.githubusercontent.com/mike840609/astt/master/docs/INSTALL_WITH_AI.md
 
 The guide covers both local development and production self-hosting.
 
@@ -212,7 +214,7 @@ The focus is net worth, investments and long-term goals. For envelope budgeting,
 
 ## Support and Security
 
-Use [GitHub Issues](https://github.com/mike840609/assets_tracker/issues) for reproducible bugs and feature requests. Report vulnerabilities privately through the [Security Policy](./.github/SECURITY.md).
+Use [GitHub Issues](https://github.com/mike840609/astt/issues) for reproducible bugs and feature requests. Report vulnerabilities privately through the [Security Policy](./.github/SECURITY.md).
 
 ## Data Responsibility
 
@@ -222,6 +224,6 @@ astt is personal-tracking software, not financial, tax, or investment advice. Se
 
 Licensed under the [MIT License](./LICENSE) © 2026 Mike Tsai.
 
-If astt helps you track your finances, [star the project on GitHub](https://github.com/mike840609/assets_tracker) or [contribute](./.github/CONTRIBUTING.md).
+If astt helps you track your finances, [star the project on GitHub](https://github.com/mike840609/astt) or [contribute](./.github/CONTRIBUTING.md).
 
 <sub>astt was previously called Assets Tracker.</sub>

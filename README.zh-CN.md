@@ -14,10 +14,10 @@
 
 [English](./README.md) · [繁體中文](./README.zh-TW.md) · [简体中文](./README.zh-CN.md)
 
-[![Release](https://img.shields.io/github/v/release/mike840609/assets_tracker)](https://github.com/mike840609/assets_tracker/releases/latest)
-[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/assets_tracker/pkgs/container/assets_tracker)
-[![CI](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/assets_tracker/actions/workflows/ci.yml)
-[![E2E](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/assets_tracker/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
+[![Release](https://img.shields.io/github/v/release/mike840609/astt)](https://github.com/mike840609/astt/releases/latest)
+[![GHCR](https://img.shields.io/badge/GHCR-container-blue?logo=docker)](https://github.com/mike840609/astt/pkgs/container/assets_tracker)
+[![CI](https://github.com/mike840609/astt/actions/workflows/ci.yml/badge.svg)](https://github.com/mike840609/astt/actions/workflows/ci.yml)
+[![E2E](https://github.com/mike840609/astt/actions/workflows/e2e.yml/badge.svg?branch=master&event=push)](https://github.com/mike840609/astt/actions/workflows/e2e.yml?query=branch%3Amaster+event%3Apush)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 </div>
@@ -94,9 +94,11 @@
 
 本地安装需要 Git、Docker 和 Compose 插件。请在支持 POSIX 的终端中执行以下命令，系统会启动 PostgreSQL、应用数据库迁移并启动 astt。
 
+已经自托管的用户请保留原安装目录和 Compose 项目名称，让 Docker 继续使用原有的数据库卷。请参阅[升级说明](./docs/DEPLOYMENT.md#upgrades-and-backups)。
+
 ```bash
-git clone https://github.com/mike840609/assets_tracker.git
-cd assets_tracker
+git clone https://github.com/mike840609/astt.git
+cd astt
 ./scripts/setup-env.sh
 docker compose --profile full up --no-build -d
 ```
@@ -111,7 +113,7 @@ docker compose --profile full up --no-build -d
 
 想交由 AI 代码助手完成安装？将下面的提示词发给你的 AI 助手：
 
-> 请按照指引安装 astt：https://raw.githubusercontent.com/mike840609/assets_tracker/master/docs/INSTALL_WITH_AI.md
+> 请按照指引安装 astt：https://raw.githubusercontent.com/mike840609/astt/master/docs/INSTALL_WITH_AI.md
 
 该指引包含本地开发以及正式自托管两种场景。
 
@@ -212,7 +214,7 @@ astt 侧重净资产、投资和长期目标。如果主要需要信封预算，
 
 ## 支持与安全说明
 
-你可以通过 [GitHub Issues](https://github.com/mike840609/assets_tracker/issues) 提交可复现的错误或功能建议。安全漏洞请按照[安全政策](./.github/SECURITY.md)私下提交。
+你可以通过 [GitHub Issues](https://github.com/mike840609/astt/issues) 提交可复现的错误或功能建议。安全漏洞请按照[安全政策](./.github/SECURITY.md)私下提交。
 
 ## 数据责任声明
 
@@ -222,6 +224,6 @@ astt 属于个人财务追踪软件，不构成财务、税务或投资建议。
 
 本项目基于 [MIT License](./LICENSE) 开源，© 2026 Mike Tsai。
 
-如果 astt 对你有帮助，欢迎[在 GitHub 上点亮星标](https://github.com/mike840609/assets_tracker)或[参与贡献](./.github/CONTRIBUTING.md)。
+如果 astt 对你有帮助，欢迎[在 GitHub 上点亮星标](https://github.com/mike840609/astt)或[参与贡献](./.github/CONTRIBUTING.md)。
 
 <sub>astt 的前身是 Assets Tracker。</sub>

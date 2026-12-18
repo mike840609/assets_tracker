@@ -7,6 +7,8 @@ There are two supported install paths — decide which one the user wants in §2
 - **Path A — Local development**: the app runs on the host with `pnpm dev`; only PostgreSQL runs in a Docker container. Best for trying the app, development, and demo data.
 - **Path B — Production deployment**: the whole stack (app + migrations + database) runs in Docker Compose from prebuilt GHCR images. Best for long-term self-hosting.
 
+For an existing installation, use the original checkout and Compose project name. Follow the [upgrade guide](./DEPLOYMENT.md#upgrades-and-backups) to keep the original database volume.
+
 ## 1. Goal
 
 Bring up a working astt instance — reachable at http://localhost:3000 for a local setup, or at the user's public origin for a production deployment — with secrets generated, migrations applied, and a working sign-in. "Done" = every item in the checklist for your chosen path (§6) passes.
@@ -28,21 +30,21 @@ Ask the user which path they want. If they are unsure, recommend **Path B** — 
 
 ### 3.1 Prerequisites
 
-| Command                                                                               | Expected                               | If it fails                                                                                         |
-| ------------------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `node -v`                                                                             | `v24.x`                                | install Node 24 and retry (engines require Node 24; pnpm dev fails fast via check-node-version.mjs) |
-| `corepack --version`                                                                  | prints a version                       | see Troubleshooting (corepack missing)                                                              |
-| `docker version` and `docker compose version`                                         | both succeed                           | install Docker + Docker Compose                                                                     |
-| `docker info`                                                                         | succeeds (daemon running)              | start Docker Desktop, wait for it to be ready, retry                                                |
-| working directory is a clone of mike840609/assets_tracker with `.env.example` present | `.env.example` exists in the repo root | clone the repository (see Step 1) and run the rest from the repo root                               |
+| Command                                                                     | Expected                               | If it fails                                                                                         |
+| --------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `node -v`                                                                   | `v24.x`                                | install Node 24 and retry (engines require Node 24; pnpm dev fails fast via check-node-version.mjs) |
+| `corepack --version`                                                        | prints a version                       | see Troubleshooting (corepack missing)                                                              |
+| `docker version` and `docker compose version`                               | both succeed                           | install Docker + Docker Compose                                                                     |
+| `docker info`                                                               | succeeds (daemon running)              | start Docker Desktop, wait for it to be ready, retry                                                |
+| working directory is a clone of mike840609/astt with `.env.example` present | `.env.example` exists in the repo root | clone the repository (see Step 1) and run the rest from the repo root                               |
 
 ### 3.2 Installation steps
 
 #### Step 1 — Clone the repository (skip if already present)
 
 ```bash
-git clone https://github.com/mike840609/assets_tracker.git
-cd assets_tracker
+git clone https://github.com/mike840609/astt.git
+cd astt
 ```
 
 Gate: `test -f .env.example` succeeds.
@@ -153,8 +155,8 @@ The whole stack — `db`, the one-shot `migrate` service, and `app` — runs in 
 ### 4.2 Clone the repository (skip if already in a clone)
 
 ```bash
-git clone https://github.com/mike840609/assets_tracker.git
-cd assets_tracker
+git clone https://github.com/mike840609/astt.git
+cd astt
 ```
 
 Gate: `test -f .env.example` succeeds.
