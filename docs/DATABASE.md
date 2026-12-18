@@ -52,8 +52,8 @@ This destroys all rows in the target database and rebuilds the schema from commi
 Create and test a database backup before upgrading. For a standard PostgreSQL instance:
 
 ```bash
-pg_dump --format=custom --file=asset-tracker.dump "${DIRECT_URL:-$DATABASE_URL}"
-pg_restore --clean --if-exists --dbname="${DIRECT_URL:-$DATABASE_URL}" asset-tracker.dump
+pg_dump --format=custom --file=astt.dump "${DIRECT_URL:-$DATABASE_URL}"
+pg_restore --clean --if-exists --dbname="${DIRECT_URL:-$DATABASE_URL}" astt.dump
 ```
 
 Managed providers such as Neon may also offer snapshots or point-in-time restore. A backup is only useful after its restore process has been tested.

@@ -125,8 +125,10 @@ jobs:
         include:
           - name: app
             image: ghcr.io/mike840609/assets_tracker
+            alias: ghcr.io/mike840609/astt
           - name: migrations
             image: ghcr.io/mike840609/assets_tracker-migrate
+            alias: ghcr.io/mike840609/astt-migrate
 
     steps:
       - name: Download digests
@@ -168,3 +170,23 @@ jobs:
 
       - name: Inspect published image
         run: docker buildx imagetools inspect ${{ matrix.image }}:${{ steps.meta.outputs.version }}
+
+      # Keep the working pull paths independent of initial GHCR package setup.
+      # Copy the published index, including both architectures and attestations.
+      - name: Mirror every published tag to astt
+        env:
+          SOURCE: ${{ matrix.image }}
+          DESTINATION: ${{ matrix.alias }}
+        run: |
+          set -euo pipefail
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          tags=$(jq -er '.tags | select(length > 0) | .[]' <<< "$DOCKER_METADATA_OUTPUT_JSON")
+          while IFS= read -r image; do
+            [[ "$image" == "$SOURCE:"* ]] || exit 1
+            tag=${image##*:}
+            skopeo copy --all --preserve-digests --retry-times 3 \
+              "docker://$image" "docker://$DESTINATION:$tag"
+          done <<< "$tags"

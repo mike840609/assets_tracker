@@ -7,6 +7,7 @@ on:
       - ".env.example"
       - "Dockerfile"
       - "docker-compose.yml"
+      - ".github/workflows/publish-container.yml"
       - "next.config.ts"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -21,6 +22,7 @@ on:
       - ".env.example"
       - "Dockerfile"
       - "docker-compose.yml"
+      - ".github/workflows/publish-container.yml"
       - "next.config.ts"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -52,6 +54,20 @@ jobs:
         # path a real self-hoster must not take. stdout is dropped because the
         # script prints the generated sign-in password.
         run: ./scripts/setup-env.sh > /dev/null
+
+      - name: Verify GHCR package names and version pin compatibility
+        run: |
+          check_images() {
+            local expected="ghcr.io/mike840609/$1"
+            local images
+            images=$(docker compose --profile full config --images)
+            grep -Fx "$expected:$2" <<< "$images"
+            grep -Fx "$expected-migrate:$2" <<< "$images"
+          }
+          check_images assets_tracker latest
+          ASSETS_TRACKER_VERSION=1.8.0 check_images assets_tracker 1.8.0
+          ASTT_VERSION=2.0.0 ASSETS_TRACKER_VERSION=1.8.0 check_images assets_tracker 2.0.0
+          ASTT_IMAGE_NAME=astt ASTT_VERSION=sha-abcdef0 check_images astt sha-abcdef0
 
       - name: Build and start the full stack
         run: docker compose --profile full up --build -d

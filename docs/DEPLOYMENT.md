@@ -43,7 +43,11 @@ The `full` profile pulls and starts the published migration and application imag
 docker compose --profile full up --no-build -d
 ```
 
-`up` pulls the published images when they are not present locally, so a first install needs no separate `pull` — see [Upgrades](#upgrades) for refreshing images that are already there. Set `ASSETS_TRACKER_VERSION` in `.env` to pin both images to a release tag. Leave it unset to follow `latest`. To build both images from source, use `docker compose --profile full up --build -d`.
+`up` pulls the published images when they are not present locally, so a first install needs no separate `pull` — see [Upgrades](#upgrades) for refreshing images that are already there. To build both images from source, use `docker compose --profile full up --build -d`.
+
+Set `ASTT_VERSION` in `.env` to pin both images. An empty or missing value falls back to `ASSETS_TRACKER_VERSION`, then `latest`. Existing pins do not need to change.
+
+Compose defaults to `ghcr.io/mike840609/assets_tracker` and `ghcr.io/mike840609/assets_tracker-migrate`. The publishing workflow also copies each new multi-platform tag to `astt` and `astt-migrate` under the same owner. Older tags may exist only under the original names. To opt in, first verify that both new packages are public for your tag, then set `ASTT_IMAGE_NAME=astt` in `.env`. Remove this setting to switch back. The PostgreSQL volume is unchanged.
 
 Services start in this order:
 

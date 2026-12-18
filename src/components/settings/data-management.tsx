@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { backupFilename } from "@/lib/backup-filename";
 import { toast } from "sonner";
 import {
   DownloadIcon,
@@ -541,7 +542,7 @@ function ExportBackupRow() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `assets-tracker-backup-${new Date().toISOString().split("T")[0]}.json`;
+      a.download = backupFilename();
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);

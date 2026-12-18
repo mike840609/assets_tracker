@@ -119,19 +119,18 @@ pnpm exec prisma migrate deploy
 Worktrees allow several isolated branches to share one Git object database and pnpm content-addressable store:
 
 ```bash
-git worktree add ../asset_tracker-<task-name> -b <branch-name>
-cd ../asset_tracker-<task-name>
+git worktree add ../astt-my-task -b my-task
+cd ../astt-my-task
 pnpm setup:worktree
 pnpm dev
 ```
 
-`setup:worktree` copies `.env` and `.env.local` from the main worktree when they are absent, installs with the frozen lockfile, and regenerates the Prisma client. Set `ASSET_TRACKER_SKIP_ENV_COPY=1` to skip environment copying or pass `-- --prune` to clean unreferenced packages from the pnpm store.
+`setup:worktree` copies `.env` and `.env.local` from the main worktree when they are absent, installs with the frozen lockfile, and regenerates the Prisma client. Set `ASTT_SKIP_ENV_COPY=1` to skip environment copying (the older `ASSET_TRACKER_SKIP_ENV_COPY` also works), or pass `-- --prune` to clean unreferenced packages from the pnpm store.
 
-Remove the worktree after merging:
+After merging, run this from the original checkout:
 
 ```bash
-cd ../asset_tracker
-git worktree remove ../asset_tracker-<task-name>
+git worktree remove ../astt-my-task
 ```
 
 ## Useful diagnostics
