@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import {
   indicatorTranslate,
@@ -8,6 +8,8 @@ import {
   INDICATOR_REST_Y,
   usePullToRefreshContext,
 } from "./pull-to-refresh-context";
+
+const TICKS = Array.from({ length: 12 }, (_, index) => index);
 
 export function PullToRefreshIndicator() {
   const { refreshing, registerIndicatorRef } = usePullToRefreshContext();
@@ -27,14 +29,14 @@ export function PullToRefreshIndicator() {
         opacity: refreshing ? 1 : 0,
       }}
       ref={registerIndicatorRef}
+      data-refreshing={refreshing || undefined}
       aria-hidden
     >
-      <RefreshCw
-        className={cn(
-          "h-4 w-4",
-          refreshing ? "motion-safe:animate-spin text-primary" : "text-muted-foreground",
-        )}
-      />
+      <span className="refresh-ticks">
+        {TICKS.map((index) => (
+          <span key={index} style={{ "--i": index } as CSSProperties} />
+        ))}
+      </span>
     </div>
   );
 }

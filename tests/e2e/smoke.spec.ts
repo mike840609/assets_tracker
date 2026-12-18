@@ -201,6 +201,19 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     ).toBeVisible({ timeout: 15_000 });
 
     await expect(netWorthCard).not.toContainText("***");
+    // The total rolls in (from zero on desktop) and every digit settles on its real value.
+    const total = netWorthCard.locator("[title]").first();
+    await expect
+      .poll(() =>
+        total.evaluate((element) => {
+          const digits = [...element.querySelectorAll<HTMLElement>(".rolling-digit")];
+          return (
+            digits.length > 0 &&
+            digits.every((d) => d.style.getPropertyValue("--d") === d.textContent)
+          );
+        }),
+      )
+      .toBe(true);
     const cards = netWorthCard.locator("[data-slot=card-content]");
     await expect(
       cards.nth(1).getByText(isMobile ? "Assets" : "Total Assets", { exact: true }),

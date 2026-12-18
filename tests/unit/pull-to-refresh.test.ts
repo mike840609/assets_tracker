@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { applyPullTransform, dampedPull } from "@/components/layout/pull-to-refresh";
+import {
+  applyPullTransform,
+  dampedPull,
+  setPullProgress,
+  THRESHOLD,
+} from "@/components/layout/pull-to-refresh";
 
 function createElement() {
-  return { style: {} } as unknown as HTMLElement;
+  const props = new Map<string, string>();
+  const style = {
+    setProperty: (name: string, value: string) => props.set(name, value),
+    getPropertyValue: (name: string) => props.get(name) ?? "",
+  };
+  return { style, dataset: {} } as unknown as HTMLElement;
 }
+
+const pull = (element: HTMLElement) => Number(element.style.getPropertyValue("--pull"));
+const armed = (element: HTMLElement) => "armed" in element.dataset;
 
 describe("dampedPull", () => {
   it("returns 0 for negative delta", () => {
@@ -51,5 +64,58 @@ describe("applyPullTransform", () => {
     expect(mainElement.style.transform).toBe("translateY(52px)");
     expect(indicatorElement.style.opacity).toBe("1");
     expect(indicatorElement.style.transform).toBe("translate(-50%, 8px)");
+  });
+});
+
+describe("pull progress on the indicator", () => {
+  it("lights the ring in proportion to the threshold reached", () => {
+    const indicator = createElement();
+
+    setPullProgress(indicator, THRESHOLD / 2);
+
+    expect(pull(indicator)).toBe(0.5);
+    expect(armed(indicator)).toBe(false);
+  });
+
+  it("marks release-to-refresh once the pull reaches the threshold", () => {
+    const indicator = createElement();
+
+    setPullProgress(indicator, THRESHOLD);
+
+    expect(pull(indicator)).toBe(1);
+    expect(armed(indicator)).toBe(true);
+  });
+
+  it("never reports more than a full ring", () => {
+    const indicator = createElement();
+
+    setPullProgress(indicator, THRESHOLD * 3);
+
+    expect(pull(indicator)).toBe(1);
+    expect(armed(indicator)).toBe(true);
+  });
+
+  it("disarms when the finger moves back above the threshold", () => {
+    const indicator = createElement();
+    setPullProgress(indicator, THRESHOLD + 10);
+
+    setPullProgress(indicator, THRESHOLD - 1);
+
+    expect(armed(indicator)).toBe(false);
+    expect(pull(indicator)).toBeCloseTo((THRESHOLD - 1) / THRESHOLD);
+  });
+
+  it("follows the drag through applyPullTransform and clears when idle", () => {
+    const main = createElement();
+    const indicator = createElement();
+
+    applyPullTransform(main, indicator, 35, false);
+    expect(pull(indicator)).toBe(0.5);
+    applyPullTransform(main, indicator, THRESHOLD, false);
+    expect(armed(indicator)).toBe(true);
+    applyPullTransform(main, indicator, 0, false);
+
+    expect(pull(indicator)).toBe(0);
+    expect(armed(indicator)).toBe(false);
   });
 });
