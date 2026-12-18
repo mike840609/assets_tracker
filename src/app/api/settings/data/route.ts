@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { createGunzip, gzip } from "node:zlib";
 import { promisify } from "node:util";
 import type { z } from "zod";
+import { backupFilename } from "@/lib/backup-filename";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { refreshExchangeRates, resolveRate } from "@/lib/services/exchange-rate-service";
@@ -327,7 +328,7 @@ export const GET = withAuth(
         headers: {
           "Content-Encoding": "gzip",
           "Content-Type": "application/json",
-          "Content-Disposition": `attachment; filename="assets-tracker-backup-${new Date().toISOString().split("T")[0]}.json"`,
+          "Content-Disposition": `attachment; filename="${backupFilename()}"`,
         },
       });
     } catch (error) {

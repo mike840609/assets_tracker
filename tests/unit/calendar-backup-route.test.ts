@@ -205,6 +205,9 @@ describe("Calendar whole-app backup", () => {
 
   it("exports calendar entries in backup v1.5", async () => {
     const response = await GET(new Request("http://unit.test/api/settings/data"), undefined);
+    expect(response.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="astt-backup-\d{4}-\d{2}-\d{2}\.json"$/,
+    );
     const { json } = await exportedJson(response);
 
     expect(json.version).toBe("1.5");
