@@ -238,6 +238,9 @@ model PriceCache {
   price        Decimal   @db.Decimal(28, 8)
   currency     String    @default("USD")
   updatedAt    DateTime  @updatedAt
+  // Provider's regular-session time and advertised delay, independent of sync time.
+  quotedAt     DateTime?
+  delayMinutes Int?
   refreshingAt DateTime?
 
   @@index([updatedAt])

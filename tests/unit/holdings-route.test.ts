@@ -176,7 +176,17 @@ describe("holdings route", () => {
     const { fetchStockPrices } = await import("@/lib/services/price-service");
     const { prisma } = await import("@/lib/prisma");
     vi.mocked(fetchStockPrices).mockResolvedValueOnce(
-      new Map([["AAPL", { price: 180.25, currency: "USD" }]]),
+      new Map([
+        [
+          "AAPL",
+          {
+            price: 180.25,
+            currency: "USD",
+            quotedAt: new Date("2026-12-17T21:00:00Z"),
+            delayMinutes: 0,
+          },
+        ],
+      ]),
     );
     const { POST } = await import("@/app/api/accounts/[id]/holdings/route");
 
@@ -200,8 +210,20 @@ describe("holdings route", () => {
     expect(fetchStockPrices).toHaveBeenCalledWith(["AAPL"]);
     expect(prisma.priceCache.upsert).toHaveBeenCalledWith({
       where: { symbol: "AAPL" },
-      update: { price: 180.25, currency: "USD", updatedAt: expect.any(Date) },
-      create: { symbol: "AAPL", price: 180.25, currency: "USD" },
+      update: {
+        price: 180.25,
+        currency: "USD",
+        quotedAt: new Date("2026-12-17T21:00:00Z"),
+        delayMinutes: 0,
+        updatedAt: expect.any(Date),
+      },
+      create: {
+        symbol: "AAPL",
+        price: 180.25,
+        currency: "USD",
+        quotedAt: new Date("2026-12-17T21:00:00Z"),
+        delayMinutes: 0,
+      },
     });
   });
 
@@ -216,7 +238,7 @@ describe("holdings route", () => {
     };
     const { fetchStockPrices } = await import("@/lib/services/price-service");
     vi.mocked(fetchStockPrices).mockResolvedValueOnce(
-      new Map([["NEW", { price: 42, currency: "USD" }]]),
+      new Map([["NEW", { price: 42, currency: "USD", quotedAt: null, delayMinutes: null }]]),
     );
     const { PATCH } = await import("@/app/api/accounts/[id]/holdings/route");
 

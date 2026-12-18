@@ -53,6 +53,11 @@ export function MarketStatus({
     getFreshnessClockServerSnapshot,
   );
   const stale = getStaleQuotes(quotes, now);
+  const marketTimes = quotes
+    .filter(({ quotedAt, delayMinutes }) => quotedAt || delayMinutes)
+    .sort(
+      (a, b) => (b.delayMinutes ?? 0) - (a.delayMinutes ?? 0) || a.symbol.localeCompare(b.symbol),
+    );
   const ratesFailed = result?.ratesFetchFailed;
   const failed = result?.status === "updated" ? (result.failedHoldings ?? result.failed) : 0;
   const error = result?.status === "error" && !onlyWatchlistFailed(result);
@@ -148,6 +153,24 @@ export function MarketStatus({
               <span className="font-medium [overflow-wrap:anywhere]">{symbol}</span>
               <span className="shrink-0 text-muted-foreground">
                 <TaiwanTime value={updatedAt} />
+              </span>
+            </dd>
+          ))}
+        </div>
+      )}
+      {marketTimes.length > 0 && (
+        <div className="space-y-2 border-t pt-2">
+          <dt className="font-medium">{t("quoteTimes")}</dt>
+          {marketTimes.map(({ symbol, quotedAt, delayMinutes }) => (
+            <dd key={symbol} className="flex items-baseline justify-between gap-2">
+              <span className="font-medium [overflow-wrap:anywhere]">{symbol}</span>
+              <span className="shrink-0 text-right">
+                <TaiwanTime value={quotedAt} />
+                {delayMinutes != null && delayMinutes > 0 && (
+                  <span className="block text-muted-foreground">
+                    {t("quoteDelay", { minutes: delayMinutes })}
+                  </span>
+                )}
               </span>
             </dd>
           ))}

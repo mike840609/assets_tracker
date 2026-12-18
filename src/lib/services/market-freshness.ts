@@ -36,13 +36,18 @@ async function getPortfolioPrices(userId: string) {
   if (!symbols.length) return { lastPriceUpdate: null, quotes: [], missing: 0 };
   const quotes = await prisma.priceCache.findMany({
     where: { symbol: { in: symbols } },
-    select: { symbol: true, updatedAt: true },
+    select: { symbol: true, updatedAt: true, quotedAt: true, delayMinutes: true },
     orderBy: { updatedAt: "desc" },
   });
   return {
     lastPriceUpdate: quotes[0]?.updatedAt.toISOString() ?? null,
     // The shared client clock can flag a quote that ages past 72h while open.
-    quotes: quotes.map(({ symbol, updatedAt }) => ({ symbol, updatedAt: updatedAt.toISOString() })),
+    quotes: quotes.map(({ symbol, updatedAt, quotedAt, delayMinutes }) => ({
+      symbol,
+      updatedAt: updatedAt.toISOString(),
+      quotedAt: quotedAt?.toISOString() ?? null,
+      delayMinutes,
+    })),
     missing: symbols.length - quotes.length,
   };
 }

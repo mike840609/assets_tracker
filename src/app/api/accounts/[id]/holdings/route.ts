@@ -34,8 +34,8 @@ async function warmPriceCacheFor(symbol: string, assetType: string) {
     if (result) {
       await prisma.priceCache.upsert({
         where: { symbol },
-        update: { price: result.price, currency: result.currency, updatedAt: new Date() },
-        create: { symbol, price: result.price, currency: result.currency },
+        update: { ...result, updatedAt: new Date() },
+        create: { symbol, ...result },
       });
       revalidateTag("prices", { expire: 0 });
     }

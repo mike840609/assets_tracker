@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
-  normalizeMinorCurrencyQuote,
+  normalizeYahooQuote,
   refreshPricesForStockSymbols,
   type RefreshPricesOptions,
 } from "@/lib/services/price-service";
@@ -15,12 +15,10 @@ import { invalidateScopedTag } from "@/lib/demo/demo-cache";
 
 type MarketLogOptions = { redactIdentifiers?: boolean };
 
-type EquityQuote = {
+type EquityQuote = NonNullable<ReturnType<typeof normalizeYahooQuote>> & {
   symbol: string;
   name: string;
   exchange: string;
-  currency: string;
-  price: number;
 };
 
 export type SerializedStockWatchItem = {
@@ -146,24 +144,21 @@ export async function fetchEquityQuote(
     throw error;
   }
 
-  if (Array.isArray(quote) || quote.quoteType !== "EQUITY" || !quote.regularMarketPrice) {
+  if (Array.isArray(quote) || quote.quoteType !== "EQUITY") {
     return null;
   }
+
+  const marketQuote = normalizeYahooQuote(quote);
+  if (!marketQuote) return null;
 
   // Normalize minor-unit quotes (LSE pence "GBp", JSE cents "ZAc") to the major
   // ISO unit so both the PriceCache write in warmStockPrice and the watch item's
   // stored currency stay consistent with the holdings pipeline.
-  const { price, currency } = normalizeMinorCurrencyQuote(
-    quote.regularMarketPrice,
-    quote.currency || "USD",
-  );
-
   return {
     symbol: quote.symbol || normalized,
     name: quote.longName || quote.shortName || normalized,
     exchange: quote.fullExchangeName || quote.exchange || "",
-    currency,
-    price,
+    ...marketQuote,
   };
 }
 
@@ -173,13 +168,16 @@ export async function cacheEquityQuote(quote: EquityQuote): Promise<{
   currency: string;
   updatedAt: string;
 }> {
+  const { price, currency, quotedAt, delayMinutes } = quote;
   const cached = await prisma.priceCache.upsert({
     where: { symbol: quote.symbol.toUpperCase() },
-    update: { price: quote.price, currency: quote.currency, updatedAt: new Date() },
+    update: { price, currency, quotedAt, delayMinutes, updatedAt: new Date() },
     create: {
       symbol: quote.symbol.toUpperCase(),
-      price: quote.price,
-      currency: quote.currency,
+      price,
+      currency,
+      quotedAt,
+      delayMinutes,
     },
     select: { price: true, currency: true, updatedAt: true },
   });

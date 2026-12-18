@@ -1,4 +1,5 @@
 import "server-only";
+import type { Quote } from "yahoo-finance2/modules/quote";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getYahooClient, getYahooErrorStatus } from "@/lib/services/yahoo-client";
@@ -265,12 +266,37 @@ export function normalizeMinorCurrencyQuote(
   return { price: price / 100, currency: major };
 }
 
+type MarketQuote = {
+  price: number;
+  currency: string;
+  quotedAt: Date | null;
+  delayMinutes: number | null;
+};
+
+export function normalizeYahooQuote(quote: Quote): MarketQuote | null {
+  const { regularMarketPrice, regularMarketTime, exchangeDataDelayedBy } = quote;
+  if (!regularMarketPrice) return null;
+  return {
+    ...normalizeMinorCurrencyQuote(regularMarketPrice, quote.currency || "USD"),
+    quotedAt:
+      regularMarketTime instanceof Date && Number.isFinite(regularMarketTime.getTime())
+        ? regularMarketTime
+        : null,
+    delayMinutes:
+      exchangeDataDelayedBy != null &&
+      Number.isInteger(exchangeDataDelayedBy) &&
+      exchangeDataDelayedBy >= 0
+        ? exchangeDataDelayedBy
+        : null,
+  };
+}
+
 async function fetchYahooQuotes(
   symbols: string[],
   providerErrors?: string[],
   options: { redactIdentifiers?: boolean } = {},
-): Promise<Map<string, { price: number; currency: string }>> {
-  const results = new Map<string, { price: number; currency: string }>();
+): Promise<Map<string, MarketQuote>> {
+  const results = new Map<string, MarketQuote>();
   if (symbols.length === 0) return results;
 
   const yahooFinance = await getYahooClient();
@@ -292,12 +318,9 @@ async function fetchYahooQuotes(
       outOfBudget,
     );
     for (const q of Array.isArray(quotes) ? quotes : [quotes]) {
-      if (q?.regularMarketPrice && q.symbol) {
-        results.set(
-          q.symbol,
-          normalizeMinorCurrencyQuote(q.regularMarketPrice, q.currency || "USD"),
-        );
-      }
+      if (!q?.symbol) continue;
+      const normalized = normalizeYahooQuote(q);
+      if (normalized) results.set(q.symbol, normalized);
     }
   };
 
@@ -369,7 +392,7 @@ export async function fetchStockPrices(
   symbols: string[],
   providerErrors?: string[],
   options: { redactIdentifiers?: boolean } = {},
-): Promise<Map<string, { price: number; currency: string }>> {
+): Promise<Map<string, MarketQuote>> {
   return fetchYahooQuotes(symbols, providerErrors, options);
 }
 
@@ -389,7 +412,7 @@ export async function fetchCryptoPrices(
   symbols: string[],
   providerErrors?: string[],
   options: { redactIdentifiers?: boolean } = {},
-): Promise<Map<string, { price: number; currency: string }>> {
+): Promise<Map<string, MarketQuote>> {
   if (symbols.length === 0) return new Map();
 
   // Primary: Yahoo Finance (handles crypto pairs like BTC-USD)
@@ -474,7 +497,12 @@ export async function fetchCryptoPrices(
       for (const { original, geckoId, quoteCurrency } of symbolMap) {
         const price = data[geckoId]?.[quoteCurrency.toLowerCase()];
         if (price) {
-          results.set(original, { price, currency: quoteCurrency });
+          results.set(original, {
+            price,
+            currency: quoteCurrency,
+            quotedAt: null,
+            delayMinutes: null,
+          });
         }
       }
     }
@@ -730,13 +758,9 @@ async function refreshPricesForHoldings(
     fetchCryptoPrices(cryptoSymbols, errors, opts),
   ]);
   const stockPrices =
-    stockResult.status === "fulfilled"
-      ? stockResult.value
-      : new Map<string, { price: number; currency: string }>();
+    stockResult.status === "fulfilled" ? stockResult.value : new Map<string, MarketQuote>();
   const cryptoPrices =
-    cryptoResult.status === "fulfilled"
-      ? cryptoResult.value
-      : new Map<string, { price: number; currency: string }>();
+    cryptoResult.status === "fulfilled" ? cryptoResult.value : new Map<string, MarketQuote>();
   if (stockResult.status === "rejected") {
     errors.push(`Stock price fetch failed: ${String(stockResult.reason)}`);
   }
@@ -792,17 +816,19 @@ async function refreshPricesForHoldings(
     }, 0);
 
     const params: unknown[] = [];
-    const placeholders = entries.map(([symbol, { price, currency }]) => {
+    const placeholders = entries.map(([symbol, { price, currency, quotedAt, delayMinutes }]) => {
       const base = params.length;
-      params.push(symbol, String(price), currency);
-      return `($${base + 1}, $${base + 2}::numeric, $${base + 3}, NOW())`;
+      params.push(symbol, String(price), currency, quotedAt?.toISOString() ?? null, delayMinutes);
+      return `($${base + 1}, $${base + 2}::numeric, $${base + 3}, $${base + 4}::timestamp, $${base + 5}::integer, NOW())`;
     });
     await prisma.$executeRawUnsafe(
-      `INSERT INTO "PriceCache" (symbol, price, currency, "updatedAt")
+      `INSERT INTO "PriceCache" (symbol, price, currency, "quotedAt", "delayMinutes", "updatedAt")
        VALUES ${placeholders.join(", ")}
        ON CONFLICT (symbol) DO UPDATE SET
          price          = EXCLUDED.price,
          currency       = EXCLUDED.currency,
+         "quotedAt"     = EXCLUDED."quotedAt",
+         "delayMinutes" = EXCLUDED."delayMinutes",
          "updatedAt"    = NOW(),
          "refreshingAt" = NULL`,
       ...params,
