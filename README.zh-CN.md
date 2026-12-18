@@ -22,7 +22,10 @@
 
 </div>
 
-![astt 桌面与移动端仪表盘](./public/readme-hero.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/hero.jpg">
+  <img src="./public/readme-hero.jpg" alt="astt 桌面与移动端仪表盘">
+</picture>
 
 ## 为什么选择 astt？
 
@@ -38,7 +41,10 @@
 <details>
 <summary>观看 14 秒桌面版操作演示</summary>
 
-![astt · 桌面版](./public/readme-demo-desktop.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/tour.gif">
+  <img src="./public/readme-demo-desktop.gif" alt="astt · 桌面版">
+</picture>
 
 </details>
 
@@ -50,24 +56,66 @@
     <th>账户</th>
   </tr>
   <tr>
-    <td width="50%"><a href="./public/landing/desktop-dashboard.png"><img src="./public/landing/desktop-dashboard.png" alt="桌面版 · 仪表板"></a></td>
-    <td width="50%"><a href="./public/landing/desktop-accounts.png"><img src="./public/landing/desktop-accounts.png" alt="桌面版 · 账户"></a></td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-dashboard.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-dashboard.png">
+          <img src="./docs/screenshots/desktop-dashboard.png" alt="桌面版 · 仪表板">
+        </picture>
+      </a>
+    </td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-accounts.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-accounts.png">
+          <img src="./docs/screenshots/desktop-accounts.png" alt="桌面版 · 账户">
+        </picture>
+      </a>
+    </td>
   </tr>
   <tr>
     <th>分析</th>
     <th>历史记录</th>
   </tr>
   <tr>
-    <td width="50%"><a href="./public/landing/desktop-analysis.png"><img src="./public/landing/desktop-analysis.png" alt="桌面版 · 分析"></a></td>
-    <td width="50%"><a href="./public/landing/desktop-history.png"><img src="./public/landing/desktop-history.png" alt="桌面版 · 历史记录"></a></td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-analysis.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-analysis.png">
+          <img src="./docs/screenshots/desktop-analysis.png" alt="桌面版 · 分析">
+        </picture>
+      </a>
+    </td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-history.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-history.png">
+          <img src="./docs/screenshots/desktop-history.png" alt="桌面版 · 历史记录">
+        </picture>
+      </a>
+    </td>
   </tr>
   <tr>
     <th>目标</th>
     <th>财务自由预测</th>
   </tr>
   <tr>
-    <td width="50%"><a href="./docs/screenshots/desktop-goals.png"><img src="./docs/screenshots/desktop-goals.png" alt="桌面版 · 目标"></a></td>
-    <td width="50%"><a href="./docs/screenshots/desktop-fire.png"><img src="./docs/screenshots/desktop-fire.png" alt="桌面版 · 财务自由预测"></a></td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-goals.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-goals.png">
+          <img src="./docs/screenshots/desktop-goals.png" alt="桌面版 · 目标">
+        </picture>
+      </a>
+    </td>
+    <td width="50%">
+      <a href="./docs/screenshots/desktop-fire.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/desktop-fire.png">
+          <img src="./docs/screenshots/desktop-fire.png" alt="桌面版 · 财务自由预测">
+        </picture>
+      </a>
+    </td>
   </tr>
 </table>
 
@@ -81,10 +129,38 @@
     <th>历史记录</th>
   </tr>
   <tr>
-    <td width="25%"><a href="./public/readme-demo-mobile.png"><img src="./public/readme-demo-mobile.png" alt="手机版 · 仪表板"></a></td>
-    <td width="25%"><a href="./docs/screenshots/mobile-accounts.png"><img src="./docs/screenshots/mobile-accounts.png" alt="手机版 · 账户"></a></td>
-    <td width="25%"><a href="./docs/screenshots/mobile-analysis.png"><img src="./docs/screenshots/mobile-analysis.png" alt="手机版 · 分析"></a></td>
-    <td width="25%"><a href="./docs/screenshots/mobile-history.png"><img src="./docs/screenshots/mobile-history.png" alt="手机版 · 历史记录"></a></td>
+    <td width="25%">
+      <a href="./public/readme-demo-mobile.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/mobile-dashboard.png">
+          <img src="./public/readme-demo-mobile.png" alt="手机版 · 仪表板">
+        </picture>
+      </a>
+    </td>
+    <td width="25%">
+      <a href="./docs/screenshots/mobile-accounts.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/mobile-accounts.png">
+          <img src="./docs/screenshots/mobile-accounts.png" alt="手机版 · 账户">
+        </picture>
+      </a>
+    </td>
+    <td width="25%">
+      <a href="./docs/screenshots/mobile-analysis.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/mobile-analysis.png">
+          <img src="./docs/screenshots/mobile-analysis.png" alt="手机版 · 分析">
+        </picture>
+      </a>
+    </td>
+    <td width="25%">
+      <a href="./docs/screenshots/mobile-history.png">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/dark/mobile-history.png">
+          <img src="./docs/screenshots/mobile-history.png" alt="手机版 · 历史记录">
+        </picture>
+      </a>
+    </td>
   </tr>
 </table>
 
