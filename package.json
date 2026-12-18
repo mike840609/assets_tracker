@@ -58,7 +58,7 @@
     "cmdk": "^1.1.1",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.7.0",
-    "next": "16.4.3",
+    "next": "16.5.3",
     "next-auth": "^5.0.0-beta.32",
     "next-intl": "^4.9.2",
     "next-themes": "^0.4.6",
@@ -75,8 +75,8 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^16.4.3",
-    "@next/env": "^16.4.3",
+    "@next/bundle-analyzer": "^16.5.3",
+    "@next/env": "^16.5.3",
     "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -86,7 +86,7 @@
     "@types/ws": "^8.18.1",
     "axe-core": "4.11.3",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "knip": "5.88.1",
