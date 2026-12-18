@@ -18,8 +18,8 @@ function gitRevParse(arg) {
 }
 
 function copyEnvFromMainWorktree() {
-  if (process.env.ASSET_TRACKER_SKIP_ENV_COPY) {
-    console.log("[setup-worktree] ASSET_TRACKER_SKIP_ENV_COPY set; skipping env file copy.");
+  if (process.env.ASTT_SKIP_ENV_COPY || process.env.ASSET_TRACKER_SKIP_ENV_COPY) {
+    console.log("[setup-worktree] Environment file copy disabled.");
     return;
   }
 
@@ -75,7 +75,7 @@ console.log(
   "[setup-worktree] Copying env files from the main worktree, then running pnpm install.",
 );
 console.log(
-  "[setup-worktree] Skip env copy with $ASSET_TRACKER_SKIP_ENV_COPY=1; pass --prune to garbage-collect the pnpm store.",
+  "[setup-worktree] Skip env copy with $ASTT_SKIP_ENV_COPY=1; pass --prune to garbage-collect the pnpm store.",
 );
 
 copyEnvFromMainWorktree();

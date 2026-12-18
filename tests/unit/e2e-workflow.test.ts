@@ -554,7 +554,7 @@ describe("E2E CI contract", () => {
 
     expect(config).toContain('process.env.E2E_PUBLIC_DEMO_NO_ARTIFACTS === "1"');
     expect(config).toContain('[["line"]]');
-    expect(config).toContain('outputDir: "/tmp/asset-tracker-public-demo-test-results"');
+    expect(config).toContain('outputDir: "/tmp/astt-public-demo-test-results"');
     expect(workflow).toContain("- name: Run authenticated E2E tests");
     expect(publicRun).toContain('E2E_PUBLIC_DEMO_NO_ARTIFACTS: "1"');
     expect(publicRun).toContain('--project="Public Demo Desktop"');
