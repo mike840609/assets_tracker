@@ -167,17 +167,23 @@ test("landing provides deployment responsibility and open-source next steps", as
 
   try {
     await expect(page.getByText(/Production self-hosting needs HTTPS/)).toBeVisible();
+    await expect(page.locator("code").filter({ hasText: "git clone" })).toContainText(
+      "git clone https://github.com/mike840609/astt.git && cd astt",
+    );
+    await expect(page.locator("code").filter({ hasText: "INSTALL_WITH_AI.md" })).toContainText(
+      "https://raw.githubusercontent.com/mike840609/astt/master/docs/INSTALL_WITH_AI.md",
+    );
     await expect(page.getByRole("link", { name: "Report an issue" })).toHaveAttribute(
       "href",
-      "https://github.com/mike840609/assets_tracker/issues",
+      "https://github.com/mike840609/astt/issues",
     );
     await expect(page.getByRole("link", { name: "Contribute" })).toHaveAttribute(
       "href",
-      "https://github.com/mike840609/assets_tracker/blob/master/.github/CONTRIBUTING.md",
+      "https://github.com/mike840609/astt/blob/master/.github/CONTRIBUTING.md",
     );
     await expect(page.getByRole("link", { name: "View releases" })).toHaveAttribute(
       "href",
-      "https://github.com/mike840609/assets_tracker/releases",
+      "https://github.com/mike840609/astt/releases",
     );
     for (const linkName of ["Report an issue", "Contribute", "View releases"]) {
       const link = page.getByRole("link", { name: linkName });

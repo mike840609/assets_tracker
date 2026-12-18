@@ -130,6 +130,14 @@ Sentry is optional. Leave every Sentry variable unset for a no-op integration, o
 
 Back up PostgreSQL before upgrading and review the release notes for manual actions.
 
+If you cloned `mike840609/assets_tracker`, keep that directory, your `.env` and your original Compose project name. Docker Compose normally derives its project name from the directory. Starting a new checkout named `astt` can select a different `postgres_data` volume and show an empty database. Check the existing project name with `docker compose ls`. If you move the directory, set `COMPOSE_PROJECT_NAME` in `.env` to the original value before starting the stack.
+
+For a GitHub HTTPS checkout of the upstream repository, update the remote in place. Keep your own origin if you use a fork.
+
+```bash
+git remote set-url origin https://github.com/mike840609/astt.git
+```
+
 For deployments using the published GHCR images:
 
 ```bash

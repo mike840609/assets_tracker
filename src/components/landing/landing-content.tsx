@@ -21,7 +21,7 @@ import { LandingLocaleSwitcher } from "@/components/landing/landing-locale-switc
 import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingScreenshot } from "@/components/landing/landing-screenshot";
 import { isPublicDemoEnabled } from "@/lib/env";
-import { REPO_URL, LICENSE_URL } from "@/lib/repo";
+import { REPO_NAME, REPO_SLUG, REPO_URL, LICENSE_URL } from "@/lib/repo";
 import type { Locale } from "@/i18n/config";
 
 const DOCS_URL = `${REPO_URL}/blob/master/docs/DEPLOYMENT.md`;
@@ -29,13 +29,12 @@ const SECURITY_URL = `${REPO_URL}/security/policy`;
 const ISSUES_URL = `${REPO_URL}/issues`;
 const CONTRIBUTING_URL = `${REPO_URL}/blob/master/.github/CONTRIBUTING.md`;
 const RELEASES_URL = `${REPO_URL}/releases`;
-const AI_DEPLOY_URL =
-  "https://raw.githubusercontent.com/mike840609/assets_tracker/master/docs/INSTALL_WITH_AI.md";
+const AI_DEPLOY_URL = `https://raw.githubusercontent.com/${REPO_SLUG}/master/docs/INSTALL_WITH_AI.md`;
 /* The block a visitor copies has to be the whole sequence. The two compose
    lines alone cannot work from a clean machine: there is no compose file yet,
    and the app refuses to start until .env holds real secrets. */
 const DOCKER_COMMAND = [
-  "git clone https://github.com/mike840609/assets_tracker.git && cd assets_tracker",
+  `git clone ${REPO_URL}.git && cd ${REPO_NAME}`,
   "./scripts/setup-env.sh",
   "docker compose --profile full up --no-build -d",
 ].join("\n");
