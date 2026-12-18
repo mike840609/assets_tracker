@@ -51,3 +51,14 @@ export function getStaleQuotes(
   if (now === null) return [];
   return quotes.filter(({ updatedAt }) => now - Date.parse(updatedAt) > PRICE_STALE_MS);
 }
+
+// A delayed or closed market can keep returning the same trade. Gate network
+// requests by the last successful sync of each holding, never by trade time.
+export const BACKGROUND_REFRESH_MS = 5 * 60 * 1000;
+
+export function needsQuoteRefresh(quotes: { updatedAt: string }[], missing: number, now: number) {
+  return (
+    missing > 0 ||
+    quotes.some(({ updatedAt }) => now - Date.parse(updatedAt) >= BACKGROUND_REFRESH_MS)
+  );
+}

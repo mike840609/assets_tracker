@@ -70,8 +70,8 @@ async function resolvePrice(
     if (!result || !(result.price > 0)) return null;
     await prisma.priceCache.upsert({
       where: { symbol },
-      update: { price: result.price, currency: result.currency, updatedAt: new Date() },
-      create: { symbol, price: result.price, currency: result.currency },
+      update: { ...result, updatedAt: new Date() },
+      create: { symbol, ...result },
     });
     return { price: result.price, currency: result.currency };
   } catch (error) {

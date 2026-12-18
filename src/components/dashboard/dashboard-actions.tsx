@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useEffectEvent, useRef } from "react";
+import { BACKGROUND_REFRESH_MS, needsQuoteRefresh } from "@/lib/refresh-policy";
+import { getCooldownRemainingMs } from "@/lib/refresh-client";
 import type { MarketFreshness } from "@/lib/services/market-freshness";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,8 +19,35 @@ export function DashboardActions({
 }: MarketFreshness & { lastSnapshotDate: string | null }) {
   const t = useTranslations("dashboardActions");
   const { coolingDown, secondsLeft } = useRefreshCooldown();
-  const { refreshing, refresh, result } = useDashboardRefresh();
+  const { refreshing, refresh, backgroundRefresh, result } = useDashboardRefresh();
   const online = useMarketOnline();
+  const lastAttempt = useRef(0);
+  const checkQuotes = useEffectEvent(() => {
+    if (
+      !backgroundRefresh ||
+      refreshing ||
+      document.visibilityState !== "visible" ||
+      !navigator.onLine
+    )
+      return;
+    const now = Date.now();
+    if (now - lastAttempt.current < BACKGROUND_REFRESH_MS || getCooldownRemainingMs() > 0) return;
+    if (!needsQuoteRefresh(freshness.quotes, freshness.missing, now)) return;
+    lastAttempt.current = now;
+    void backgroundRefresh();
+  });
+
+  // Check on entry and resume only. A refresh, including a partial failure,
+  // must never schedule another request just because the server re-rendered.
+  useEffect(() => {
+    checkQuotes();
+    document.addEventListener("visibilitychange", checkQuotes);
+    window.addEventListener("online", checkQuotes);
+    return () => {
+      document.removeEventListener("visibilitychange", checkQuotes);
+      window.removeEventListener("online", checkQuotes);
+    };
+  }, []);
 
   return (
     <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 md:flex-auto md:justify-between">

@@ -21,8 +21,8 @@ vi.mock("@/components/dashboard/detail-popover", async (importOriginal) => ({
 }));
 
 const latest = "2026-12-15T12:33:00.000Z";
-const fresh = { symbol: "AAPL", updatedAt: latest };
-const stale = { symbol: "TSLA", updatedAt: "2026-07-15T12:33:00.000Z" };
+const fresh = { symbol: "AAPL", updatedAt: latest, quotedAt: null, delayMinutes: null };
+const stale = { ...fresh, symbol: "TSLA", updatedAt: "2026-07-15T12:33:00.000Z" };
 function renderStatus(props: Partial<ComponentProps<typeof MarketStatus>> = {}) {
   return renderToStaticMarkup(
     createElement(MarketStatus, {
@@ -60,6 +60,25 @@ describe("holding quote status", () => {
       expect(html).not.toContain("AAPL");
     },
   );
+  it("distinguishes trade times from sync times without inventing a delay", () => {
+    const trade = "2026-12-15T12:13:00.000Z";
+    const html = renderStatus({
+      freshness: {
+        lastPriceUpdate: latest,
+        missing: 0,
+        lastExchangeRateUpdate: null,
+        quotes: [
+          { ...fresh, symbol: "2330.TW", quotedAt: trade, delayMinutes: 20 },
+          { ...fresh, quotedAt: latest, delayMinutes: 0 },
+        ],
+      },
+    });
+    expect(html).toContain(trade);
+    expect(html).toContain(latest);
+    expect(html).toContain("2330.TW");
+    expect(html.match(/quoteDelay/g)).toHaveLength(1);
+    expect(renderStatus()).not.toContain("quoteTimes");
+  });
   it("keeps the holding timestamp clear when only watchlist quotes failed", () => {
     const html = renderStatus({ result: { status: "error", failedHoldings: 0 } });
     expect(html).toContain("1 minute ago");

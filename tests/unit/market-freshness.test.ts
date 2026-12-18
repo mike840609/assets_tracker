@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getMarketFreshness } from "@/lib/services/market-freshness";
-import { getStaleQuotes, PRICE_STALE_MS } from "@/lib/refresh-policy";
+import {
+  getStaleQuotes,
+  PRICE_STALE_MS,
+  needsQuoteRefresh,
+  BACKGROUND_REFRESH_MS,
+} from "@/lib/refresh-policy";
 
 const db = vi.hoisted(() => ({
   holding: { findMany: vi.fn() },
@@ -21,15 +26,16 @@ describe("portfolio freshness", () => {
     const latest = new Date("2026-12-15T12:33:00Z");
     const old = new Date("2026-07-15T12:33:00Z");
     db.priceCache.findMany.mockResolvedValue([
-      { symbol: "A", updatedAt: latest },
-      { symbol: "B", updatedAt: old },
+      { symbol: "A", updatedAt: latest, quotedAt: old, delayMinutes: 20 },
+      { symbol: "B", updatedAt: old, quotedAt: null, delayMinutes: null },
     ]);
     db.exchangeRate.aggregate.mockResolvedValue({ _max: { updatedAt: latest } });
     const result = await getMarketFreshness("owner", "TWD");
     expect(result.lastPriceUpdate).toBe(latest.toISOString());
+    expect(result.quotes[0]).toMatchObject({ quotedAt: old.toISOString(), delayMinutes: 20 });
     expect(result.missing).toBe(1);
     expect(getStaleQuotes(result.quotes, latest.getTime())).toEqual([
-      { symbol: "B", updatedAt: old.toISOString() },
+      { symbol: "B", updatedAt: old.toISOString(), quotedAt: null, delayMinutes: null },
     ]);
     expect(result.lastExchangeRateUpdate).toBe(latest.toISOString());
     expect(db.holding.findMany).toHaveBeenCalledWith(
@@ -40,7 +46,7 @@ describe("portfolio freshness", () => {
     );
     expect(db.priceCache.findMany).toHaveBeenCalledWith({
       where: { symbol: { in: ["A", "B", "C"] } },
-      select: { symbol: true, updatedAt: true },
+      select: { symbol: true, updatedAt: true, quotedAt: true, delayMinutes: true },
       orderBy: { updatedAt: "desc" },
     });
     expect(db.exchangeRate.aggregate).toHaveBeenCalledWith({
@@ -76,5 +82,21 @@ describe("portfolio freshness", () => {
     expect(getStaleQuotes(quotes, null)).toEqual([]);
     expect(getStaleQuotes(quotes, cutoff)).toEqual([]);
     expect(getStaleQuotes(quotes, cutoff + 1)).toEqual(quotes);
+  });
+});
+
+describe("dashboard quote refresh", () => {
+  it("uses each sync time, not the latest sync or the delayed trade time", () => {
+    const now = Date.parse("2026-12-18T01:28:00Z");
+    const recent = {
+      updatedAt: new Date(now - BACKGROUND_REFRESH_MS + 1).toISOString(),
+      quotedAt: "2026-12-18T01:03:00Z",
+    };
+    const due = { updatedAt: new Date(now - BACKGROUND_REFRESH_MS).toISOString() };
+    expect(needsQuoteRefresh([recent], 0, now)).toBe(false);
+    expect(needsQuoteRefresh([recent, due], 0, now)).toBe(true);
+    expect(needsQuoteRefresh([recent], 1, now)).toBe(true);
+    expect(needsQuoteRefresh([], 1, now)).toBe(true);
+    expect(needsQuoteRefresh([], 0, now)).toBe(false);
   });
 });

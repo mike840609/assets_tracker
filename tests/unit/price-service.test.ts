@@ -234,6 +234,36 @@ describe("fetchYahooQuotes — persists normalized minor-unit quotes to PriceCac
     vi.clearAllMocks();
   });
 
+  it("updates trade time and provider delay even when the TWD price is unchanged", async () => {
+    const quotedAt = new Date("2026-12-18T01:07:26Z");
+    const quote = {
+      symbol: "2330.TW",
+      regularMarketPrice: 2150,
+      currency: "TWD",
+      regularMarketTime: quotedAt,
+      exchangeDataDelayedBy: 20,
+      quoteType: "EQUITY",
+    };
+    vi.mocked(prisma.priceCache.findMany)
+      .mockResolvedValueOnce([] as never)
+      .mockResolvedValueOnce([{ symbol: quote.symbol, price: 2150, currency: "TWD" }] as never);
+    vi.mocked(getYahooClient).mockResolvedValue({
+      quote: vi.fn().mockResolvedValueOnce([quote]).mockResolvedValueOnce(quote),
+    } as never);
+    vi.mocked(prisma.$executeRawUnsafe).mockResolvedValue(1 as never);
+    const result = await refreshPricesForStockSymbols([quote.symbol]);
+    expect(result).toMatchObject({ updated: 1, changed: 0 });
+    expect(prisma.$executeRawUnsafe).toHaveBeenCalledWith(
+      expect.stringContaining('"quotedAt"'),
+      quote.symbol,
+      "2150",
+      "TWD",
+      quotedAt.toISOString(),
+      20,
+    );
+    expect(await fetchEquityQuote(quote.symbol)).toMatchObject({ quotedAt, delayMinutes: 20 });
+  });
+
   it("stores a London GBp quote of 7000 as 70 GBP in the upsert params", async () => {
     // AAPL-style existence/fresh gate: LSE.L exists and is stale so it is fetched
     const staleDate = new Date(Date.now() - PRICE_REFRESH_TTL_MS - 5_000);
@@ -282,7 +312,7 @@ describe("fetchYahooQuotes — persists normalized minor-unit quotes to PriceCac
     const upsertCall = vi
       .mocked(prisma.$executeRawUnsafe)
       .mock.calls.find(([sql]) => typeof sql === "string" && /INSERT INTO "PriceCache"/i.test(sql));
-    expect(upsertCall!.slice(1)).toEqual(["TEVA.TA", "50", "ILS"]);
+    expect(upsertCall!.slice(1)).toEqual(["TEVA.TA", "50", "ILS", null, null]);
   });
 });
 

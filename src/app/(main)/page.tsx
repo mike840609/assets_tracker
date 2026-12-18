@@ -34,7 +34,7 @@ async function DashboardPageContent() {
 
   return (
     <NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES)}>
-      <DashboardPullRefresh>
+      <DashboardPullRefresh autoRefresh={!session.user.isDemo}>
         <div className="space-y-4 md:space-y-8 animate-in fade-in duration-200">
           <DashboardContent userId={userId} title={t("title")} />
         </div>
