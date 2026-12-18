@@ -18,7 +18,7 @@ services:
 
   migrate:
     profiles: ["full"]
-    image: ghcr.io/mike840609/assets_tracker-migrate:${ASSETS_TRACKER_VERSION:-latest}
+    image: ghcr.io/mike840609/${ASTT_IMAGE_NAME:-assets_tracker}-migrate:${ASTT_VERSION:-${ASSETS_TRACKER_VERSION:-latest}}
     build:
       context: .
       target: migrate
@@ -32,7 +32,7 @@ services:
 
   app:
     profiles: ["full"]
-    image: ghcr.io/mike840609/assets_tracker:${ASSETS_TRACKER_VERSION:-latest}
+    image: ghcr.io/mike840609/${ASTT_IMAGE_NAME:-assets_tracker}:${ASTT_VERSION:-${ASSETS_TRACKER_VERSION:-latest}}
     build:
       context: .
       target: runner
