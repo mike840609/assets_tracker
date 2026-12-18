@@ -32,7 +32,7 @@ flows are considered stable.
 3. Merge the release PR, then tag the merge commit with the bare SemVer and push the tag:
    `git tag 1.7.1 && git push origin 1.7.1`. The tag triggers
    `.github/workflows/publish-container.yml` and `.github/workflows/release.yml`.
-   Without it the version exists only in the app, and an `ASSETS_TRACKER_VERSION` pin
+   Without it the version exists only in the app, and an `ASTT_VERSION` pin
    has no image to pull.
 
 The changelog edit updates every in-app surface that reads `APP_VERSION` / `CHANGELOG`.
