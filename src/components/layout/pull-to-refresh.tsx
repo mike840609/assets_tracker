@@ -9,7 +9,7 @@ import {
 } from "./pull-to-refresh-context";
 import { hapticTick } from "@/lib/haptics";
 
-const THRESHOLD = 70;
+export const THRESHOLD = 70;
 const MAX_PULL = 120;
 
 interface Props {
@@ -32,17 +32,26 @@ export function applyPullTransform(
     mainElement.style.transform = "";
     indicatorElement.style.opacity = "0";
     indicatorElement.style.transform = "translate(-50%, 0px)";
+    setPullProgress(indicatorElement, 0);
     return;
   }
 
   const clampedOffset = Math.min(offset, HANG_OFFSET);
   mainElement.style.transform = clampedOffset > 0 ? `translateY(${clampedOffset}px)` : "";
   indicatorElement.style.opacity = String(Math.min(offset / THRESHOLD, 1));
+  setPullProgress(indicatorElement, offset);
   // Vertical centre of the gap opened above the page (h-9 = 36px indicator)
   const indicatorRestY = (HANG_OFFSET - 36) / 2;
   indicatorElement.style.transform = `translate(-50%, ${
     isRefreshing ? indicatorRestY : offset - 44
   }px)`;
+}
+
+/** Drives the indicator's ticks: --pull is the share of the threshold reached; data-armed marks release-to-refresh. */
+export function setPullProgress(indicatorElement: HTMLElement, offset: number): void {
+  indicatorElement.style.setProperty("--pull", String(Math.min(offset / THRESHOLD, 1)));
+  if (offset >= THRESHOLD) indicatorElement.dataset.armed = "";
+  else delete indicatorElement.dataset.armed;
 }
 
 export function PullToRefresh({ onRefresh, children }: Props) {
@@ -77,6 +86,7 @@ export function PullToRefresh({ onRefresh, children }: Props) {
       main?.style.removeProperty("transform");
       indicator?.style.setProperty("transform", indicatorTranslate(INDICATOR_HIDDEN_Y));
       indicator?.style.setProperty("opacity", "0");
+      if (indicator) setPullProgress(indicator, 0);
     };
 
     const cancelPull = () => {

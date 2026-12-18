@@ -68,16 +68,16 @@ export function followCachedLaunch(
  */
 export function CachedPageRefresh() {
   const router = useRouter();
-  const { setRefreshing } = usePullToRefreshContext();
+  const { setSyncing } = usePullToRefreshContext();
   const [waiting, setWaiting] = useState(false);
   const [isRefreshing, startTransition] = useTransition();
   const busy = waiting || isRefreshing;
 
   useEffect(() => {
     if (!busy) return;
-    setRefreshing(true);
-    return () => setRefreshing(false);
-  }, [busy, setRefreshing]);
+    setSyncing(true);
+    return () => setSyncing(false);
+  }, [busy, setSyncing]);
 
   useEffect(
     () =>

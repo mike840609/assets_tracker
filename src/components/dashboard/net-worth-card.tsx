@@ -9,7 +9,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { useCountUp } from "@/hooks/use-count-up";
+import { RollingNumber } from "./rolling-number";
 import type { NetWorthSummary } from "@/lib/types";
 import { TrendingUp, TrendingDown, Layers, Wallet } from "lucide-react";
 
@@ -93,9 +93,6 @@ function AnimatedTotal({
   compact: boolean;
 }) {
   const mobile = useIsMobile();
-  // After the privacy check, show the real total on the first mobile frame.
-  // Subsequent balance changes still animate from the previous value.
-  const value = useCountUp(amount, mobile ? 400 : 600, mobile ? amount : 0);
   const text = useRef<HTMLSpanElement>(null);
 
   // Next.js may restore the same hidden page. Layout effects reconnect in
@@ -112,7 +109,13 @@ function AnimatedTotal({
     return () => fade?.cancel();
   }, [mobile]);
 
-  return <span ref={text}>{formatCurrency(value, currency, compact)}</span>;
+  // After the privacy check, show the real total on the first mobile frame;
+  // desktop rolls in from zero. Later changes roll only the digits that differ.
+  return (
+    <span ref={text}>
+      <RollingNumber value={formatCurrency(amount, currency, compact)} rollIn={!mobile} />
+    </span>
+  );
 }
 
 export function NetWorthCard({

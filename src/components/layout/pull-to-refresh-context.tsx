@@ -21,6 +21,9 @@ export const indicatorTranslate = (y: number) => `translate(-50%, ${y}px)`;
 interface PullToRefreshContextValue {
   refreshing: boolean;
   setRefreshing: Dispatch<SetStateAction<boolean>>;
+  /** A page shown from the cache is fetching its fresh copy (see CachedPageRefresh). */
+  syncing: boolean;
+  setSyncing: Dispatch<SetStateAction<boolean>>;
   registerMainRef: (element: HTMLElement | null) => void;
   registerIndicatorRef: (element: HTMLElement | null) => void;
   getMain: () => HTMLElement | null;
@@ -30,6 +33,8 @@ interface PullToRefreshContextValue {
 const PullToRefreshContext = createContext<PullToRefreshContextValue>({
   refreshing: false,
   setRefreshing: () => {},
+  syncing: false,
+  setSyncing: () => {},
   registerMainRef: () => {},
   registerIndicatorRef: () => {},
   getMain: () => null,
@@ -40,6 +45,7 @@ export const usePullToRefreshContext = () => useContext(PullToRefreshContext);
 
 export function PullToRefreshProvider({ children }: { children: React.ReactNode }) {
   const [refreshing, setRefreshing] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const mainElementRef = useRef<HTMLElement | null>(null);
   const indicatorElementRef = useRef<HTMLElement | null>(null);
 
@@ -56,12 +62,14 @@ export function PullToRefreshProvider({ children }: { children: React.ReactNode 
     () => ({
       refreshing,
       setRefreshing,
+      syncing,
+      setSyncing,
       registerMainRef,
       registerIndicatorRef,
       getMain,
       getIndicator,
     }),
-    [refreshing, setRefreshing, registerMainRef, registerIndicatorRef, getMain, getIndicator],
+    [refreshing, syncing, registerMainRef, registerIndicatorRef, getMain, getIndicator],
   );
 
   return (

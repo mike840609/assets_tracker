@@ -1179,3 +1179,112 @@ html[data-vt-theme]::view-transition-new(root) {
   [data-sonner-toast][data-y-position="top"][data-removed="true"][data-swipe-out="false"] {
   --y: translateX(calc(100% + 1rem)) !important;
 }
+
+/* Refresh motion: the pull ring, the launch sync bar and the rolling total.
+   A quieter, deeper take on the schema's primary (deep green by default). */
+:root {
+  --refresh-tone: oklch(0.45 0.085 163);
+}
+.dark {
+  --refresh-tone: oklch(0.68 0.09 163);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --refresh-tone: oklch(from var(--primary) calc(l - 0.04) calc(c * 0.55) h);
+  }
+  .dark {
+    --refresh-tone: oklch(from var(--primary) calc(l - 0.12) calc(c * 0.55) h);
+  }
+}
+
+/* Twelve ticks light up with the pull (--pull = pull / threshold), then chase while refreshing. */
+.refresh-ticks {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+.refresh-ticks > span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--muted-foreground);
+  transform-origin: 50% 10px;
+  transform: rotate(calc(var(--i) * 30deg));
+  opacity: clamp(0.15, calc(var(--pull, 0) * 12 - var(--i)), 1);
+}
+[data-armed] .refresh-ticks > span,
+[data-refreshing] .refresh-ticks > span {
+  background: var(--refresh-tone);
+}
+[data-refreshing] .refresh-ticks > span {
+  opacity: 1;
+  animation: refresh-tick 0.96s linear infinite;
+  animation-delay: calc(var(--i) * 0.08s - 0.96s);
+}
+@keyframes refresh-tick {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+
+.launch-sync-bar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  background: var(--refresh-tone);
+  animation: launch-sync 1s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+@keyframes launch-sync {
+  to {
+    transform: translateX(233%);
+  }
+}
+
+/* Each digit keeps its real character (transparent) for layout and copy; ::after
+   draws a 0–9 strip and --d scrolls it, so only changed digits move. */
+.rolling-number {
+  display: inline-flex;
+  vertical-align: top;
+  transition: color 0.4s ease-out;
+}
+.rolling-number[data-updated] {
+  color: var(--refresh-tone);
+}
+.rolling-digit {
+  position: relative;
+  overflow: hidden;
+  -webkit-text-fill-color: transparent;
+}
+.rolling-digit::after {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  -webkit-text-fill-color: currentColor;
+  transform: translateY(calc(var(--d, 0) * -10%));
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--i, 0) * 30ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-refreshing] .refresh-ticks > span,
+  .launch-sync-bar::before {
+    animation: none;
+  }
+  .launch-sync-bar::before {
+    width: 100%;
+  }
+  .rolling-number,
+  .rolling-digit::after {
+    transition: none;
+  }
+}

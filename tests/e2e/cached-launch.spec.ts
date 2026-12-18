@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   authenticateAnalysisFixture,
   cleanupAnalysisFixture,
@@ -17,6 +17,16 @@ function workerControls(page: Page) {
       () => true,
       () => false,
     );
+}
+
+/** True once every digit strip shows the digit its text holds. */
+function stripsSettled(total: Locator) {
+  return total.evaluate((element) => {
+    const digits = [...element.querySelectorAll<HTMLElement>(".rolling-digit")];
+    return (
+      digits.length > 0 && digits.every((d) => d.style.getPropertyValue("--d") === d.textContent)
+    );
+  });
 }
 
 function isCached(page: Page, path: string) {
@@ -61,6 +71,16 @@ test("a relaunch shows the last copy at once, then refreshes it in place", async
         else if (performance.now() < 15000) requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
+      // Remember whether the sync bar and the rolled total's highlight ever showed.
+      const seen = window as Window & { sawSync?: boolean; sawFlash?: boolean };
+      new MutationObserver(() => {
+        if (document.querySelector(".launch-sync-bar[data-syncing]")) seen.sawSync = true;
+        if (document.querySelector(".rolling-number[data-updated]")) seen.sawFlash = true;
+      }).observe(document, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["data-syncing", "data-updated"],
+      });
     });
 
     await page.goto("/");
@@ -99,6 +119,14 @@ test("a relaunch shows the last copy at once, then refreshes it in place", async
     // ...and the background refresh replaced it without another navigation.
     await expect(total).not.toHaveAttribute("title", before!, { timeout: 15000 });
     const launched = await total.getAttribute("title");
+    // The launch showed the sync bar, and the total rolled to the new value with a brief highlight.
+    const seen = (key: "sawSync" | "sawFlash") =>
+      page.evaluate((name) => Boolean((window as unknown as Record<string, unknown>)[name]), key);
+    await expect.poll(() => seen("sawSync")).toBe(true);
+    await expect.poll(() => seen("sawFlash")).toBe(true);
+    await expect(page.locator(".launch-sync-bar[data-syncing]")).toHaveCount(0);
+    await expect(page.locator(".rolling-number[data-updated]")).toHaveCount(0, { timeout: 3000 });
+    expect(await stripsSettled(total)).toBe(true);
 
     // A reload is the user asking for the network: no cached copy first.
     await addCash(2000);
