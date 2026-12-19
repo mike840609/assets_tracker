@@ -224,10 +224,16 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
     const [net, assets, debts] = await cards.evaluateAll((nodes) =>
       nodes.map((node) => node.getBoundingClientRect().toJSON()),
     );
-    const composition = netWorthCard.getByTestId("mobile-composition");
+    const composition = netWorthCard.getByTestId("balance-composition");
+    await expect(netWorthCard).toHaveAttribute("data-slot", "card");
+    await expect(netWorthCard.locator("[data-slot=card]")).toHaveCount(0);
+    expect(assets.left).toBeGreaterThan(net.right);
+    expect(debts.left).toBe(assets.left);
+    expect(debts.top).toBeGreaterThan(assets.bottom);
+    await expect(composition).toBeVisible();
+    await expect(composition.locator("dd")).toHaveCount(2);
     if (isMobile) {
-      expect(assets.left).toBeGreaterThan(net.right);
-      expect(debts.left).toBe(assets.left);
+      await expect(page.getByTestId("dashboard-highlight")).toBeHidden();
       expect(debts.top - assets.bottom).toBeCloseTo(24);
       const totals = netWorthCard
         .locator(":scope > div")
@@ -235,8 +241,6 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
         .last();
       await expect(totals).toHaveCSS("border-left-width", "0px");
       await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
-      await expect(composition).toBeVisible();
-      await expect(composition.locator("dd")).toHaveCount(2);
       await expect(
         netWorthCard.locator("details, summary, button:not([data-testid=delta-trigger])"),
       ).toHaveCount(0);
@@ -248,10 +252,44 @@ test("3. dashboard renders the net-worth card and trend chart section", async ({
       await expect(netWorthCard).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await page.locator("header").getByRole("button", { name: "Hide values" }).tap();
     } else {
-      expect(debts.left).toBeGreaterThan(assets.right);
-      await expect(cards.nth(2)).toHaveCSS("border-top-width", "0px");
-      await expect(composition).toBeHidden();
+      const highlight = page.getByTestId("dashboard-highlight");
+      const changes = highlight.getByRole("heading", { name: "Net Worth Change" });
+      await expect(highlight.locator("dt")).toHaveCount(4);
+      await expect(changes).toBeVisible();
+      const summary = await netWorthCard.boundingBox();
+      const label = await changes.boundingBox();
+      expect(label!.x).toBeGreaterThan(summary!.x + summary!.width);
+      expect(label!.y).toBeGreaterThanOrEqual(summary!.y);
+      expect(label!.y).toBeLessThan(summary!.y + summary!.height);
+      const menu = highlight.getByRole("heading").getByRole("button");
+      await expect(menu).toHaveAccessibleName("Net Worth Change");
+      await expect(page.getByTitle("Choose top-right card")).toHaveCount(1);
+      await menu.press("Enter");
+      const options = page.getByRole("menuitemradio");
+      await expect(options).toHaveCount(3);
+      await expect(options.first()).toHaveAttribute("aria-checked", "true");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(menu).toHaveAccessibleName("Goal Progress");
+      await expect(menu).toBeFocused();
+      await expect(
+        highlight.getByRole("link", { name: /View all|Projections/i }).first(),
+      ).toBeVisible();
+      const choose = async (name: string) => {
+        await menu.click();
+        await page.getByRole("menuitemradio", { name }).click();
+        await expect(menu).toHaveAccessibleName(name);
+      };
+      await choose("Currency Exposure");
+      await page.reload();
+      await expect(highlight.getByRole("heading", { name: "Currency Exposure" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Currency Exposure" })).toHaveCount(1);
+      await choose("Net Worth Change");
+      await expect(changes).toBeVisible();
       await page.keyboard.press("Control+;");
+      await expect(highlight).toContainText("***");
+      await expect(highlight).not.toContainText("%");
     }
     await expect(netWorthCard).toContainText("***");
     await expect(netWorthCard.locator("[title]")).toHaveCount(0);

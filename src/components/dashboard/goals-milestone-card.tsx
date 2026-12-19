@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
-import { Target, ArrowRight, CheckCircle2, TrendingUp } from "lucide-react";
+import { SummaryTitle, useSummaryHighlight } from "./dashboard-summary";
+import { ArrowRight, CheckCircle2, TrendingUp } from "lucide-react";
 import type { GoalWithProgress } from "@/lib/types";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 
@@ -24,35 +23,27 @@ export function GoalsMilestoneCard({
   baseCurrency,
 }: GoalsMilestoneCardProps) {
   const t = useTranslations("goalsMilestone");
+  const highlighted = useSummaryHighlight("goals");
   const locale = useLocale();
   const { privacyMode } = usePrivacyMode();
-  const reduceMotion = useReducedMotion();
-
-  // Fill the progress bar from 0 → its value the frame after mount so the
-  // milestone reads as advancing. Reduced motion lands at the final width.
-  const [filled, setFilled] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setFilled(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   if (totalGoals === 0) return null;
 
   const progressClamped = featured ? Math.max(0, Math.min(100, featured.progressPercent)) : 0;
 
   return (
-    <Card>
+    <Card className="lg:justify-center lg:rounded-2xl">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <Target className="h-4 w-4 shrink-0 text-primary" />
-            <CardTitle className="truncate">{t("title")}</CardTitle>
-          </div>
+          <SummaryTitle panel="goals">{t("title")}</SummaryTitle>
           <Link
             href="/goals#goals"
-            className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            title={t("viewAll", { count: totalGoals })}
+            className="relative flex shrink-0 items-center gap-1 after:absolute after:-inset-2 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            {t("viewAll", { count: totalGoals })}
+            <span className={highlighted ? "@max-[16rem]/card-header:sr-only" : undefined}>
+              {t("viewAll", { count: totalGoals })}
+            </span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
@@ -62,11 +53,11 @@ export function GoalsMilestoneCard({
         {!featured ? (
           <p className="text-sm text-muted-foreground">{t("allCompleted")}</p>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2 lg:space-y-3">
             <div className="flex items-center gap-2 min-w-0">
               {featured.isCompleted && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
               <p className="font-medium text-sm truncate">{featured.goal.name}</p>
-              <span className="text-xs text-muted-foreground shrink-0">
+              <span className="text-xs text-muted-foreground shrink-0 lg:ml-auto lg:text-sm lg:font-semibold lg:tabular-nums lg:text-foreground">
                 {progressClamped.toFixed(0)}%
               </span>
             </div>
@@ -81,12 +72,12 @@ export function GoalsMilestoneCard({
               className="h-2 w-full rounded-full bg-muted/60 overflow-hidden"
             >
               <div
-                className="h-full rounded-full bg-primary/80 transition-[width] duration-700 ease-out"
-                style={{ width: `${reduceMotion || filled ? progressClamped : 0}%` }}
+                className="h-full origin-left rounded-full bg-primary/80 motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:starting:scale-x-0"
+                style={{ width: `${progressClamped}%` }}
               />
             </div>
 
-            <div className="flex justify-between text-xs text-muted-foreground">
+            <div className="flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground tabular-nums">
               <span>
                 {privacyMode ? HIDDEN : formatCurrency(featured.currentAmount, baseCurrency)}
               </span>

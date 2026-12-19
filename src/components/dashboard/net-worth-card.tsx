@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { DetailPopover, DetailRow, TaiwanTime } from "./detail-popover";
-import { MobileComposition } from "./mobile-composition";
+import { BalanceComposition } from "./balance-composition";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
 import { useTranslations, useLocale } from "next-intl";
@@ -21,10 +21,11 @@ const HIDDEN = "***";
  * An invisible, out-of-flow sibling holds the full string so its natural width
  * can be compared against the container without affecting layout.
  */
-function FitCurrency({
+export function FitCurrency({
   amount,
   animate = false,
   prefix = "",
+  maxDecimals = 0,
   currency,
   privacy,
   className,
@@ -32,11 +33,12 @@ function FitCurrency({
   amount: number;
   animate?: boolean;
   prefix?: string;
+  maxDecimals?: number;
   currency: string;
   privacy: boolean;
   className?: string;
 }) {
-  const full = prefix + formatCurrency(amount, currency);
+  const full = prefix + formatCurrency(amount, currency, { maxDecimals });
   const containerRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const [fits, setFits] = useState(true);
@@ -63,8 +65,10 @@ function FitCurrency({
         HIDDEN
       ) : animate ? (
         <AnimatedTotal amount={amount} currency={currency} compact={!fits} />
+      ) : fits ? (
+        full
       ) : (
-        prefix + formatCurrency(amount, currency, !fits)
+        prefix + formatCurrency(amount, currency, { compact: true, maxDecimals })
       )}
       {!privacy && (
         <span
@@ -183,51 +187,42 @@ export function NetWorthCard({
       />
     );
   };
-  const padding = isCompact ? "p-2.5 sm:p-3" : "p-4 sm:p-6";
 
   return (
-    <div
+    <Card
       data-testid="net-worth-card"
-      className={`net-worth-summary grid grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)] gap-x-3 max-md:relative max-md:overflow-hidden max-md:rounded-xl max-md:ring-1 max-md:ring-foreground/10 md:grid-cols-2 md:p-0 lg:grid-cols-4 ${isCompact ? "px-2.5 py-3 md:gap-3" : "px-4 py-5 md:gap-6"} animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both`}
+      className={`net-worth-summary relative grid min-w-0 grid-cols-[minmax(0,3fr)_minmax(6.5rem,2fr)] gap-x-3 gap-y-0 md:gap-x-6 md:rounded-2xl md:shadow-sm animate-in fade-in slide-in-from-bottom-4 motion-normal fill-mode-both ${isCompact ? "px-2.5 py-3 md:px-4" : "px-4 py-5 md:px-6 md:py-4"}`}
     >
-      {/* Primary Hero Metric: Net Worth — spans half the row on desktop so it
-          leads the hierarchy by footprint, not just styling */}
-      <Card className="max-md:contents max-md:after:hidden md:col-span-2 glass card-gradient rounded-2xl overflow-hidden shadow-sm relative min-w-0">
-        <div className={`max-md:hidden ${privacyMode ? "hero-mesh-neutral" : meshClass}`} />
-        <div className="net-worth-card-accent hidden md:block absolute inset-x-0 bottom-0 h-1 opacity-100 transition-opacity" />
-        <CardContent
-          className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0 relative z-10`}
-        >
-          <div className="flex items-center gap-1 max-[360px]:gap-0.5 md:gap-2.5 mb-[5px] md:mb-1.5 whitespace-nowrap overflow-hidden">
-            <div className="h-8 w-8 max-md:mr-0.5 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <Layers className="h-4 w-4" />
-            </div>
-            <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
-              {t("netWorth")}
-            </p>
-            <span aria-hidden="true" className="md:hidden text-xs text-muted-foreground">
-              ·
-            </span>
-            <span className="md:ml-auto text-xs font-medium text-muted-foreground">
-              {baseCurrency}
-            </span>
+      <div className={`max-md:hidden ${privacyMode ? "hero-mesh-neutral" : meshClass}`} />
+      <CardContent className="relative flex min-w-0 flex-col justify-center px-0">
+        <div className="flex items-center gap-1 max-[360px]:gap-0.5 md:gap-2.5 mb-[5px] md:mb-1.5 whitespace-nowrap overflow-hidden">
+          <div className="h-8 w-8 max-md:mr-0.5 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+            <Layers className="h-4 w-4" />
           </div>
-          <FitCurrency
-            amount={netWorth}
-            animate
-            currency={baseCurrency}
-            privacy={privacyMode}
-            className="relative text-[28px] max-md:leading-9 md:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"
-          />
-          {secondaryValue(netWorth, "mt-1")}
-          {hasChange && privacyMode && (
-            <div className="mt-3.5 md:mt-3 flex items-center gap-1 md:gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full md:bg-muted md:px-2.5 md:py-1">{HIDDEN}</span>
-              <span>{HIDDEN}</span>
-            </div>
-          )}
-          {hasChange && !privacyMode && (
-            <div className="mt-3.5 md:mt-3">
+          <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
+            {t("netWorth")}
+          </p>
+          <span aria-hidden="true" className="text-xs text-muted-foreground">
+            ·
+          </span>
+          <span className="text-xs font-medium text-muted-foreground">{baseCurrency}</span>
+        </div>
+        <FitCurrency
+          amount={netWorth}
+          animate
+          currency={baseCurrency}
+          privacy={privacyMode}
+          className="relative text-[28px] max-md:leading-9 md:text-3xl lg:text-4xl font-bold text-foreground tracking-[-0.02em] mt-1 whitespace-nowrap tabular-nums truncate"
+        />
+        {secondaryValue(netWorth, "mt-1")}
+        {hasChange && (
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 md:mt-3">
+            {privacyMode ? (
+              <div className="flex items-center gap-1 md:gap-2 text-xs text-muted-foreground">
+                <span className="rounded-full md:bg-muted md:px-2.5 md:py-1">{HIDDEN}</span>
+                <span>{HIDDEN}</span>
+              </div>
+            ) : (
               <DetailPopover
                 id="delta"
                 title={t("comparison")}
@@ -286,19 +281,17 @@ export function NetWorthCard({
                   </span>
                 </DetailRow>
               </DetailPopover>
-            </div>
-          )}
-          {hasChange && snapshotLabel && (
-            <p className="max-md:sr-only mt-1.5 text-[11px] text-muted-foreground">
-              {t("sinceSnapshot", { date: snapshotLabel })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+            )}
+            {snapshotLabel && (
+              <p className="max-md:sr-only text-xs text-muted-foreground">
+                {t("sinceSnapshot", { date: snapshotLabel })}
+              </p>
+            )}
+          </div>
+        )}
+      </CardContent>
 
-      {/* On mobile the totals share the right column. At md they
-          participate directly in the original three-card grid. */}
-      <div className="relative grid min-w-0 self-center gap-6 text-right md:contents md:text-left">
+      <div className="relative grid min-w-0 self-center gap-6 text-right md:gap-4">
         {[
           {
             label: t("totalAssets"),
@@ -317,42 +310,33 @@ export function NetWorthCard({
             color: "text-[var(--loss-ink)]",
           },
         ].map(({ label, mobileLabel, amount, count, Icon, color }) => (
-          <Card key={label} className="min-w-0 rounded-2xl bg-muted/30 max-md:contents">
-            <CardContent
-              className={`${padding} max-md:p-0 h-full flex flex-col justify-center min-w-0`}
-            >
-              <div className="flex items-center max-md:justify-end gap-1 md:gap-2 md:mb-1 whitespace-nowrap overflow-hidden">
-                <Icon className={`size-3.5 md:size-4 shrink-0 ${color}`} />
-                <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
-                  <span className="md:hidden">{mobileLabel}</span>
-                  <span className="hidden md:inline">{label}</span>
-                </p>
-                <span className="min-w-4 shrink-0 rounded-[5px] bg-foreground/[0.06] px-1 text-center text-[11px] leading-4 font-medium text-muted-foreground tabular-nums md:hidden">
-                  <span aria-hidden="true">{count}</span>
-                  <span className="sr-only">{t("accountCount", { count })}</span>
-                </span>
-              </div>
-              <FitCurrency
-                amount={amount}
-                currency={baseCurrency}
-                privacy={privacyMode}
-                className={`relative text-base md:text-2xl font-semibold ${color} md:mt-1 whitespace-nowrap tabular-nums truncate`}
-              />
-              {secondaryValue(amount)}
-              {!isCompact && (
-                <p className="hidden md:block mt-2 truncate text-[11px] text-muted-foreground">
-                  {t("accountCount", { count })}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          <CardContent key={label} className="flex min-w-0 flex-col justify-center px-0">
+            <div className="flex items-center justify-end gap-1 md:gap-1.5 whitespace-nowrap overflow-hidden">
+              <Icon className={`size-3.5 md:size-4 shrink-0 ${color}`} />
+              <p className="text-xs md:text-sm font-medium text-muted-foreground truncate">
+                <span className="md:hidden">{mobileLabel}</span>
+                <span className="hidden md:inline">{label}</span>
+              </p>
+              <span className="min-w-4 shrink-0 rounded-[5px] bg-foreground/[0.06] px-1 text-center text-[11px] leading-4 font-medium text-muted-foreground tabular-nums">
+                <span aria-hidden="true">{count}</span>
+                <span className="sr-only">{t("accountCount", { count })}</span>
+              </span>
+            </div>
+            <FitCurrency
+              amount={amount}
+              currency={baseCurrency}
+              privacy={privacyMode}
+              className={`relative text-base md:text-xl font-semibold ${color} whitespace-nowrap tabular-nums truncate`}
+            />
+            {secondaryValue(amount)}
+          </CardContent>
         ))}
       </div>
-      <MobileComposition
+      <BalanceComposition
         assets={totalAssets}
         liabilities={totalLiabilities}
         privacy={privacyMode}
       />
-    </div>
+    </Card>
   );
 }

@@ -13,7 +13,7 @@ export function DetailPopover({
   children,
   className,
 }: {
-  id: "market" | "delta";
+  id: "market" | "delta" | "periods";
   title: string;
   trigger: ReactNode;
   children: ReactNode;

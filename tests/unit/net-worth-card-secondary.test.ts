@@ -14,7 +14,7 @@ vi.mock("@/components/layout/density-context", () => ({
   useDensity: () => ({ density: "comfortable" }),
 }));
 
-import { MobileComposition } from "@/components/dashboard/mobile-composition";
+import { BalanceComposition } from "@/components/dashboard/balance-composition";
 import { NetWorthCard } from "@/components/dashboard/net-worth-card";
 
 const summary = {
@@ -68,7 +68,7 @@ describe("NetWorthCard secondary currency", () => {
   it("labels the static shares and provides account counts on mobile and desktop", () => {
     const html = renderToStaticMarkup(createElement(NetWorthCard, { summary }));
     expect(html).toContain(">USD<");
-    expect(html.match(/accountCount/g)).toHaveLength(4);
+    expect(html.match(/accountCount/g)).toHaveLength(2);
     expect(html).toContain("83.3%");
     expect(html).not.toMatch(/<details|<summary|<button/);
     expect(html).not.toContain("sinceSnapshot");
@@ -93,9 +93,11 @@ describe("NetWorthCard secondary currency", () => {
   );
 });
 
-describe("mobile asset and liability composition", () => {
+describe("asset and liability composition", () => {
   function render(assets: number, liabilities: number, privacy = false) {
-    return renderToStaticMarkup(createElement(MobileComposition, { assets, liabilities, privacy }));
+    return renderToStaticMarkup(
+      createElement(BalanceComposition, { assets, liabilities, privacy }),
+    );
   }
 
   it("shows only the complementary shares with accessible labels", () => {

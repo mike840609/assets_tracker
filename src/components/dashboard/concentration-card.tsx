@@ -1,60 +1,56 @@
 "use client";
 
-import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
-import { computeConcentration } from "@/lib/services/analysis-service";
-import type { NetWorthSummary } from "@/lib/types";
+import type { ConcentrationResult } from "@/lib/services/analysis-service";
 
-export function ConcentrationCard({ summary }: { summary: NetWorthSummary }) {
+export function ConcentrationCard({ top, topHoldingPct, hhi }: ConcentrationResult) {
   const t = useTranslations("concentration");
   const { privacyMode } = usePrivacyMode();
-  const { top, topHoldingPct, hhi } = useMemo(() => computeConcentration(summary), [summary]);
-
-  if (top.length === 0) return null;
-
   const level = hhi >= 0.25 ? "high" : hhi >= 0.15 ? "moderate" : "low";
 
   return (
-    <div data-testid="portfolio-concentration-row">
-      <Card className="flex flex-col">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-medium text-foreground">{t("title")}</CardTitle>
-          <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
-        </CardHeader>
-        <CardContent className="grid flex-1 gap-4 lg:grid-cols-[minmax(12rem,0.3fr)_minmax(0,1fr)] lg:gap-6">
-          <div className="flex items-baseline justify-between gap-3 lg:flex-col lg:items-start lg:justify-start lg:gap-3">
-            <div>
-              <div className="text-2xl font-semibold tabular-nums text-foreground">
-                {privacyMode ? "***" : `${topHoldingPct.toFixed(1)}%`}
-              </div>
-              <div className="text-[11px] text-muted-foreground">{t("largestPosition")}</div>
+    <Card data-testid="portfolio-concentration-row" className="lg:py-5 lg:pb-6">
+      <CardHeader className="pb-2 xl:px-5">
+        <CardTitle className="text-base font-medium text-foreground">{t("title")}</CardTitle>
+        <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
+      </CardHeader>
+      <CardContent className="grid gap-4 lg:gap-6 xl:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-2xl font-semibold tabular-nums text-foreground xl:text-3xl">
+              {privacyMode ? "***" : `${topHoldingPct.toFixed(1)}%`}
             </div>
-            <span className="rounded-full bg-muted px-2 py-1 text-[11px] text-muted-foreground">
-              {t(`level_${level}` as "level_low" | "level_moderate" | "level_high")}
-            </span>
+            <div className="text-[11px] text-muted-foreground xl:text-xs">
+              {t("largestPosition")}
+            </div>
           </div>
-          <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
-            {top.map((position) => (
-              <li key={position.label} className="min-w-0">
-                <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
-                  <span className="min-w-0 truncate text-foreground">{position.label}</span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {privacyMode ? "***" : `${position.pct.toFixed(1)}%`}
-                  </span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${Math.min(100, position.pct)}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-    </div>
+          <span className="rounded-full bg-muted px-2 py-1 text-[11px] text-muted-foreground xl:text-xs">
+            {t(`level_${level}` as "level_low" | "level_moderate" | "level_high")}
+          </span>
+        </div>
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:max-lg:grid-cols-2 lg:gap-y-5">
+          {top.map((position) => (
+            <li key={position.label} className="min-w-0">
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-xs lg:mb-2 xl:text-sm">
+                <span className="min-w-0 truncate text-foreground" title={position.label}>
+                  {position.label}
+                </span>
+                <span className="shrink-0 tabular-nums text-muted-foreground">
+                  {privacyMode ? "***" : `${position.pct.toFixed(1)}%`}
+                </span>
+              </div>
+              <progress
+                aria-hidden="true"
+                max={100}
+                value={privacyMode ? 0 : position.pct}
+                className="block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-muted lg:h-2 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
+              />
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   );
 }

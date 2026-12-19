@@ -3,12 +3,15 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/currencies";
 import { useTranslations } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { useDensity } from "@/components/layout/density-context";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { cn } from "@/lib/utils";
+import { FitCurrency } from "./net-worth-card";
 import { springConfig } from "@/lib/motion";
 import type { NetWorthSummary } from "@/lib/types";
 
@@ -16,6 +19,13 @@ const HIDDEN = "***";
 
 type SortField = "name" | "category" | "value" | "percentage";
 type SortOrder = "asc" | "desc";
+
+type Account = NetWorthSummary["accounts"][number];
+
+function groupShare(account: Account, summary: NetWorthSummary) {
+  const total = account.type === "ASSET" ? summary.totalAssets : summary.totalLiabilities;
+  return total > 0 ? (account.totalValueInBaseCurrency / total) * 100 : 0;
+}
 
 export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
   const [sortField, setSortField] = useState<SortField>("value");
@@ -25,15 +35,17 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
   const { density } = useDensity();
   const isCompact = density === "compact";
   const reduceMotion = useReducedMotion();
+  const showList = useIsMobile(1024);
 
   // Allocation bars grow from 0 → their share once, the frame after mount, so
   // proportion reads as a quick fill (the existing transition-[width] carries it).
   // Skipped under reduced motion: bars render at full width immediately.
   const [barsGrown, setBarsGrown] = useState(false);
   useEffect(() => {
+    if (!showList || reduceMotion) return;
     const id = requestAnimationFrame(() => setBarsGrown(true));
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [showList, reduceMotion]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -41,18 +53,6 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
     } else {
       setSortField(field);
       setSortDirection(field === "value" || field === "percentage" ? "desc" : "asc");
-    }
-  };
-
-  const getPercentage = (account: (typeof summary.accounts)[number]) => {
-    if (account.type === "ASSET") {
-      return summary.totalAssets > 0
-        ? (account.totalValueInBaseCurrency / summary.totalAssets) * 100
-        : 0;
-    } else {
-      return summary.totalLiabilities > 0
-        ? (account.totalValueInBaseCurrency / summary.totalLiabilities) * 100
-        : 0;
     }
   };
 
@@ -69,15 +69,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
         } else if (sortField === "value") {
           comparison = a.totalValueInBaseCurrency - b.totalValueInBaseCurrency;
         } else if (sortField === "percentage") {
-          const getPct = (acc: typeof a) =>
-            acc.type === "ASSET"
-              ? summary.totalAssets > 0
-                ? (acc.totalValueInBaseCurrency / summary.totalAssets) * 100
-                : 0
-              : summary.totalLiabilities > 0
-                ? (acc.totalValueInBaseCurrency / summary.totalLiabilities) * 100
-                : 0;
-          comparison = getPct(a) - getPct(b);
+          comparison = groupShare(a, summary) - groupShare(b, summary);
         }
         return sortDirection === "asc" ? comparison : -comparison;
       });
@@ -102,12 +94,75 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
     );
   }
 
-  const sortOptions: { field: SortField; label: string }[] = [
-    { field: "value", label: t("accountsSummary.colValue", { currency: summary.baseCurrency }) },
-    { field: "name", label: t("accountsSummary.colAccount") },
-    { field: "percentage", label: t("accountsSummary.colPercentage") },
-    { field: "category", label: t("accountsSummary.colCategory") },
-  ];
+  const labels = {
+    name: t("accountsSummary.colAccount"),
+    category: t("accountsSummary.colCategory"),
+    value: t("accountsSummary.colValue", { currency: summary.baseCurrency }),
+    percentage: showList ? t("accountsSummary.colPercentage") : t("accountsSummary.colShare"),
+  };
+
+  if (!showList) {
+    const Direction = sortDirection === "asc" ? ArrowUp : ArrowDown;
+    const columns = ["name", "category", "value", "percentage"] as const;
+
+    return (
+      <section>
+        <Card
+          className={cn("@container gap-2 px-4 xl:px-5", isCompact ? "py-3" : "pt-5 pb-3 xl:pb-4")}
+        >
+          <CardTitle>{t("accountsSummary.title")}</CardTitle>
+          <table
+            aria-label={t("accountsSummary.title")}
+            className="w-full table-fixed text-left tabular-nums"
+          >
+            <thead>
+              <tr>
+                {columns.map((field) => {
+                  const selected = sortField === field;
+                  return (
+                    <th
+                      key={field}
+                      scope="col"
+                      aria-sort={
+                        selected
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                      className={cn(
+                        "font-medium",
+                        field === "category" && "w-[21%]",
+                        field === "value" && "w-[25%] @xl:w-[22%]",
+                        field === "percentage" && "w-[24%] pr-6",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSort(field)}
+                        className={cn(
+                          "flex h-10 w-full cursor-pointer items-center gap-1 rounded-md text-xs whitespace-nowrap hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                          selected ? "text-primary" : "text-muted-foreground",
+                          (field === "value" || field === "percentage") && "justify-end",
+                        )}
+                      >
+                        {labels[field]}
+                        {selected && <Direction aria-hidden className="size-3.5 shrink-0" />}
+                      </button>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            {assets.length > 0 && <AccountRows accounts={assets} summary={summary} />}
+            {liabilities.length > 0 && <AccountRows accounts={liabilities} summary={summary} />}
+          </table>
+        </Card>
+      </section>
+    );
+  }
+
+  const sortOptions: SortField[] = ["value", "name", "percentage", "category"];
 
   const renderGroup = (accounts: typeof summary.accounts, isAsset: boolean) => {
     const totalDisplay = isAsset ? summary.totalAssets : summary.totalLiabilities;
@@ -133,7 +188,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
                   <div
                     className={`absolute inset-y-0 left-0 ${isAsset ? "bg-[var(--gain)]/5" : "bg-[var(--loss)]/5"} transition-[width] duration-500 ease-out`}
                     style={{
-                      width: `${reduceMotion || barsGrown ? Math.max(0, Math.min(100, getPercentage(account))) : 0}%`,
+                      width: `${reduceMotion || barsGrown ? Math.max(0, Math.min(100, groupShare(account, summary))) : 0}%`,
                     }}
                   />
                 )}
@@ -159,7 +214,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
                           : formatCurrency(account.totalValueInBaseCurrency, summary.baseCurrency)}
                       </p>
                       <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
-                        {privacyMode ? "—" : `${getPercentage(account).toFixed(1)}%`}
+                        {privacyMode ? "—" : `${groupShare(account, summary).toFixed(1)}%`}
                       </p>
                     </div>
                     <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
@@ -189,7 +244,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
           {t("accountsSummary.title")}
         </h2>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-0.5">
-          {sortOptions.map(({ field, label }) => (
+          {sortOptions.map((field) => (
             <button
               key={field}
               onClick={() => handleSort(field)}
@@ -200,7 +255,7 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
                   : "text-muted-foreground hover:bg-muted"
               }`}
             >
-              {label}
+              {labels[field]}
               {sortField === field ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}
             </button>
           ))}
@@ -211,5 +266,116 @@ export function AccountsSummary({ summary }: { summary: NetWorthSummary }) {
         {liabilities.length > 0 && renderGroup(liabilities, false)}
       </div>
     </section>
+  );
+}
+
+function AccountRows({ accounts, summary }: { accounts: Account[]; summary: NetWorthSummary }) {
+  const t = useTranslations();
+  const { privacyMode } = usePrivacyMode();
+  const { density } = useDensity();
+  const isAsset = accounts[0].type === "ASSET";
+  const total = isAsset ? summary.totalAssets : summary.totalLiabilities;
+  const money = (amount: number) => (
+    <FitCurrency
+      className="relative truncate"
+      amount={amount}
+      currency={summary.baseCurrency}
+      privacy={privacyMode}
+    />
+  );
+
+  return (
+    <tbody>
+      <tr
+        className={cn(
+          "border-y border-border/70",
+          isAsset ? "text-[var(--gain-ink)]" : "text-[var(--loss-ink)]",
+        )}
+      >
+        <th
+          colSpan={2}
+          scope="rowgroup"
+          className={cn(
+            "text-xs font-semibold tracking-widest uppercase",
+            density === "compact" ? "h-8" : "h-10",
+          )}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 rounded-full",
+                isAsset ? "bg-[var(--gain)]" : "bg-[var(--loss)]",
+              )}
+            />
+            {t(isAsset ? "common.asset" : "common.liability")}
+          </span>
+        </th>
+        <td className="text-right font-semibold">
+          <span className="sr-only">{t("accountsSummary.total")}</span>
+          {money(total)}
+        </td>
+        <td />
+      </tr>
+      {accounts.map((account) => {
+        const share = groupShare(account, summary);
+        const category = t(`categories.${account.category}`, { defaultValue: account.category });
+        return (
+          <tr
+            key={account.id}
+            className={cn(
+              "group relative border-b border-border/50 last:border-b-0 hover:bg-muted/40 focus-within:bg-muted/40",
+              density === "compact" ? "h-10" : "h-13",
+            )}
+          >
+            <th scope="row" className="pr-2 font-medium">
+              <Link
+                href={`/accounts/${account.id}`}
+                prefetch={false}
+                transitionTypes={["nav-forward"]}
+                title={
+                  privacyMode
+                    ? account.name
+                    : [
+                        account.name,
+                        category,
+                        formatCurrency(account.totalValueInBaseCurrency, summary.baseCurrency),
+                      ].join(" · ")
+                }
+                className="block after:absolute after:inset-0 after:z-10 after:rounded-md group-hover:text-primary focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+              >
+                <span className="block truncate">{account.name}</span>
+              </Link>
+            </th>
+            <td className="truncate pr-1 text-xs text-muted-foreground @xl:text-sm">{category}</td>
+            <td className="text-right font-medium">{money(account.totalValueInBaseCurrency)}</td>
+            <td className="pl-2 @xl:pl-4">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground @xl:gap-3">
+                {!privacyMode && (
+                  <progress
+                    aria-hidden="true"
+                    max={100}
+                    value={Math.max(0, Math.min(100, share))}
+                    className={cn(
+                      "h-1.5 min-w-0 flex-1 appearance-none overflow-hidden rounded-full border-0 bg-muted [&::-moz-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full",
+                      isAsset
+                        ? "[&::-webkit-progress-value]:bg-[var(--gain)] [&::-moz-progress-bar]:bg-[var(--gain)]"
+                        : "[&::-webkit-progress-value]:bg-[var(--loss)] [&::-moz-progress-bar]:bg-[var(--loss)]",
+                    )}
+                  />
+                )}
+                <span className="ml-auto min-w-11 text-right">
+                  {privacyMode ? HIDDEN : `${share.toFixed(1)}%`}
+                </span>
+                <ChevronRight
+                  aria-hidden
+                  className="size-3.5 shrink-0 opacity-60 group-hover:text-primary"
+                />
+              </div>
+            </td>
+          </tr>
+        );
+      })}
+    </tbody>
   );
 }

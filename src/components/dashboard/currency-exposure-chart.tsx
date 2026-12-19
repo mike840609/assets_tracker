@@ -2,9 +2,10 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
+import { SummaryTitle, useSummaryHighlight } from "./dashboard-summary";
 import { formatCurrency } from "@/lib/currencies";
 import type { NetWorthSummary } from "@/lib/types";
 
@@ -27,6 +28,7 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
   const t = useTranslations("currencyExposure");
   const { privacyMode } = usePrivacyMode();
   const reduceMotion = useReducedMotion();
+  const highlighted = useSummaryHighlight("currency");
 
   // Wipe the proportion bar in from the left once after mount (a horizontal
   // reveal, distinct from the allocation donut's radial sweep). Reduced motion
@@ -50,13 +52,15 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
   }, [summary.currencyExposure]);
 
   return (
-    <Card>
+    <Card className={highlighted ? "justify-center gap-3 rounded-2xl" : undefined}>
       <CardHeader className="pb-1 px-4">
-        <CardTitle className="text-foreground">{t("title")}</CardTitle>
+        <SummaryTitle panel="currency">{t("title")}</SummaryTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-3">
+      <CardContent className={highlighted ? "px-4" : "px-4 pb-3"}>
         {data.length === 0 ? (
-          <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">
+          <div
+            className={`flex items-center justify-center text-muted-foreground text-sm ${highlighted ? "h-24" : "h-[280px]"}`}
+          >
             {t("noExposure")}
           </div>
         ) : (
@@ -78,7 +82,7 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
                   <button
                     key={item.name}
                     type="button"
-                    aria-label={`${item.name} ${item.percentage}%`}
+                    aria-label={privacyMode ? item.name : `${item.name} ${item.percentage}%`}
                     onMouseEnter={() => setActiveIndex(index)}
                     onMouseLeave={() => setActiveIndex(-1)}
                     onFocus={() => setActiveIndex(index)}
@@ -98,13 +102,15 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
             </div>
 
             {/* Ranked list */}
-            <div className="w-full space-y-1 pt-3">
+            <div
+              className={highlighted ? "mt-2 max-h-24 overflow-y-auto" : "w-full space-y-1 pt-3"}
+            >
               {data.map((item, index) => {
                 const isActive = activeIndex === index;
                 return (
                   <div
                     key={item.name}
-                    className={`group flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer transition-all duration-200 ${
+                    className={`group flex items-center gap-2 ${highlighted ? "h-8 px-1" : "px-2.5 py-1.5"} rounded-lg cursor-pointer transition-all duration-200 ${
                       isActive ? "bg-accent/80 shadow-sm scale-[1.01]" : "hover:bg-accent/50"
                     }`}
                     onMouseEnter={() => setActiveIndex(index)}
@@ -119,7 +125,13 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-xs tabular-nums text-muted-foreground font-medium">
-                        {privacyMode ? "••••" : formatCurrency(item.value, summary.baseCurrency)}
+                        {privacyMode
+                          ? "••••"
+                          : formatCurrency(
+                              item.value,
+                              summary.baseCurrency,
+                              highlighted && item.value >= 1000000,
+                            )}
                       </span>
                       <span
                         className={`text-[11px] tabular-nums font-semibold px-1.5 py-0.5 rounded-full transition-colors duration-200 ${
@@ -128,7 +140,7 @@ export function CurrencyExposureChart({ summary }: { summary: NetWorthSummary })
                             : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {item.percentage}%
+                        {privacyMode ? "••••" : item.percentage + "%"}
                       </span>
                     </div>
                   </div>

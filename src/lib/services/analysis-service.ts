@@ -734,7 +734,7 @@ interface ConcentrationPosition {
 }
 
 /** Point-in-time portfolio concentration. */
-interface ConcentrationResult {
+export interface ConcentrationResult {
   /** Up to 5 largest positions, descending by pct. */
   top: ConcentrationPosition[];
   /** Largest single position as a percent of total assets (0 when empty). */

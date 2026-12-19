@@ -1,5 +1,47 @@
 import { expect, test } from "@playwright/test";
 
+test("dashboard uses a single line for one event and previews four before expanding", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Desktop dashboard layout");
+  const events = ["NVDA", "MSFT", "AAPL", "GOOG", "AMD"].map((symbol, i) => ({
+    symbol,
+    date: "2027-01-0" + (i + 1),
+    kind: "dividend",
+  }));
+  let count = 1;
+  await page.route("**/api/portfolio-events", (route) =>
+    route.fulfill({ json: { data: events.slice(0, count) } }),
+  );
+  await page.goto("/");
+  const heading = page.getByRole("heading", { name: "Upcoming events" });
+  const days = page.getByRole("list", { name: "Upcoming events" }).locator(":scope > li");
+  await expect(days).toHaveCount(1);
+  const title = (await heading.boundingBox())!;
+  const single = (await days.first().boundingBox())!;
+  expect(single.x).toBeGreaterThan(title.x + title.width);
+  expect(single.y).toBeLessThan(title.y + title.height);
+
+  count = 4;
+  await page.reload();
+  await expect(days).toHaveCount(4);
+  const first = (await days.first().boundingBox())!;
+  const last = (await days.last().boundingBox())!;
+  expect(last.y).toBeCloseTo(first.y);
+  expect(last.x).toBeGreaterThan(first.x);
+  await expect(page.getByRole("button", { name: "Show all 4 events" })).toHaveCount(0);
+
+  count = 5;
+  await page.reload();
+  await expect(days).toHaveCount(4);
+  await page.getByRole("button", { name: "Show all 5 events" }).click();
+  await expect(days).toHaveCount(5);
+  await expect(days.last()).toContainText("AMD");
+  await page.getByRole("button", { name: "Show less", exact: true }).click();
+  await expect(days).toHaveCount(4);
+});
+
 test("old calendar links open the watchlist and upcoming events expand in place", async ({
   page,
 }) => {

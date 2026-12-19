@@ -61,10 +61,14 @@ export function DeferredDashboardSection({
           <Skeleton className="h-80 rounded-2xl" />
           <Skeleton className="h-80 rounded-2xl" />
           <Skeleton className="h-96 rounded-2xl" />
+        </>
+      ) : stage === "accounts" ? (
+        <>
           <Skeleton className="h-72 rounded-2xl" />
+          <Skeleton className="h-56 rounded-2xl" />
         </>
       ) : (
-        <Skeleton className={stage === "planning" ? "h-[480px] rounded-2xl" : "h-56 rounded-2xl"} />
+        <Skeleton className="h-[480px] rounded-2xl" />
       )}
     </div>
   );

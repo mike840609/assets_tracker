@@ -75,13 +75,13 @@ function WatchlistRow({ stock }: { stock: SerializedTrackedStock }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border/50 py-2.5 first:border-t-0 first:pt-0 last:pb-0">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <span className="truncate font-mono text-sm font-semibold tracking-normal">
             {stock.symbol}
           </span>
           <Badge
             variant="outline"
-            className="border-primary/20 bg-primary/5 text-[10px] font-medium text-primary"
+            className="border-primary/20 bg-primary/5 px-1.5 text-xs font-medium text-primary"
           >
             {stock.currency}
           </Badge>
@@ -94,7 +94,7 @@ function WatchlistRow({ stock }: { stock: SerializedTrackedStock }) {
           {stock.changePercent !== null ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[13px] font-semibold tabular-nums leading-none",
+                "inline-flex items-center gap-1 rounded-full px-2 py-1 font-mono text-sm font-semibold tabular-nums leading-none",
                 isGain
                   ? "bg-[var(--gain)]/15 text-[var(--gain-ink)]"
                   : "bg-[var(--loss)]/15 text-[var(--loss-ink)]",
@@ -104,13 +104,22 @@ function WatchlistRow({ stock }: { stock: SerializedTrackedStock }) {
               {changePercent}
             </span>
           ) : (
-            <span className="font-mono text-[13px] font-semibold tabular-nums text-muted-foreground">
+            <span className="font-mono text-sm font-semibold tabular-nums text-muted-foreground">
               {t("unavailable")}
             </span>
           )}
         </div>
-        <p className="mt-1 font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
-          {recordPeriodLabel ?? t("unavailable")}
+        <p className="mt-1 text-right font-mono text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">
+          <span className="@max-[16rem]:sr-only">{recordPeriodLabel ?? t("unavailable")}</span>
+          <span
+            aria-hidden
+            className="hidden @max-[16rem]:inline"
+            title={recordPeriodLabel ?? undefined}
+          >
+            {recordPeriodDays === null
+              ? t("unavailable")
+              : t("recordPeriodShort", { days: recordPeriodDays })}
+          </span>
         </p>
       </div>
     </div>
@@ -122,7 +131,7 @@ export function WatchlistCard({ stocks }: { stocks: SerializedTrackedStock[] }) 
   const previewStocks = stocks.slice(0, PREVIEW_LIMIT);
 
   return (
-    <Card>
+    <Card className="lg:grow">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -141,9 +150,9 @@ export function WatchlistCard({ stocks }: { stocks: SerializedTrackedStock[] }) 
         </div>
       </CardHeader>
 
-      <CardContent className="pt-0">
+      <CardContent className="@container pt-0 lg:flex lg:grow lg:flex-col">
         {previewStocks.length > 0 ? (
-          <div>
+          <div className="lg:flex lg:grow lg:flex-col lg:[&>div]:grow">
             {previewStocks.map((stock) => (
               <WatchlistRow key={stock.id} stock={stock} />
             ))}

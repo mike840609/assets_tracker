@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, useRef, useEffect, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { taiwanCalendarDay } from "@/lib/app-day";
 import { useActiveDayStore } from "@/components/history/active-day-context";
@@ -73,13 +73,19 @@ type GridDay = {
 type Props = {
   snapshots: SnapshotRow[];
   baseCurrency: string;
+  showWeekControls?: boolean;
   labels?: {
     netWorth: string;
     change: string;
   };
 };
 
-export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
+export function HistoryHeatmap({
+  snapshots,
+  baseCurrency,
+  labels,
+  showWeekControls = false,
+}: Props) {
   const format = useFormatter();
   const t = useTranslations("history");
   const { privacyMode } = usePrivacyMode();
@@ -285,32 +291,48 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const dismissTooltip = useCallback(() => setTooltip(null), []);
 
-  // Track which scroll edges are reachable so the mask fades only the sides that
-  // have hidden content. On initial render the right fade is shown; once the
-  // scroll-to-today effect fires and the listener measures the new position both
-  // sides update in a single frame.
-  const [scrollEdges, setScrollEdges] = useState<{ left: boolean; right: boolean }>({
+  const [scrollEdges, setScrollEdges] = useState({
     left: false,
-    right: true,
+    right: false,
   });
 
-  // Position the scroll so today sits ~8 weeks from the left edge, then attach
-  // a scroll listener that keeps the edge-fade state in sync.
+  // Anchor recent weeks when the card changes width, including sidebar toggles.
+  // Ordinary scrolling stays under the user's control.
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    el.scrollLeft = Math.max(0, (todayColIndex - 8) * COL_WIDTH);
     const measure = () => {
       const { scrollLeft, scrollWidth, clientWidth } = el;
-      setScrollEdges({
-        left: scrollLeft > 4,
-        right: scrollLeft + clientWidth < scrollWidth - 4,
-      });
+      const left = scrollLeft > 4;
+      const right = scrollLeft + clientWidth < scrollWidth - 4;
+      setScrollEdges((prev) =>
+        prev.left === left && prev.right === right ? prev : { left, right },
+      );
     };
-    measure();
+    const observer = new ResizeObserver(() => {
+      const focused = el.querySelector('[role="gridcell"]:focus');
+      if (focused) {
+        focused.scrollIntoView({ block: "nearest", inline: "nearest" });
+      } else {
+        const offset = showWeekControls ? el.clientWidth * 0.75 - 24 : 8 * COL_WIDTH;
+        el.scrollLeft = Math.max(0, todayColIndex * COL_WIDTH - offset);
+      }
+      measure();
+    });
+    observer.observe(el);
     el.addEventListener("scroll", measure, { passive: true });
-    return () => el.removeEventListener("scroll", measure);
-  }, [todayColIndex]);
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", measure);
+    };
+  }, [todayColIndex, showWeekControls]);
+
+  function scrollWeeks(direction: number) {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const weeks = Math.max(1, Math.floor((el.clientWidth / COL_WIDTH) * 0.8));
+    el.scrollBy({ left: direction * weeks * COL_WIDTH });
+  }
 
   const showTooltipAtElement = (day: GridDay, element: HTMLElement) => {
     const rect = element.getBoundingClientRect();
@@ -369,12 +391,34 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
           above the grid (not overlaid) so it never collides with the month
           labels, and gives the heatmap a visible title. */}
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-muted-foreground">
-          {t("activityYear", { year: currentYear })}
-        </span>
+        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <span>{t("activityYear", { year: currentYear })}</span>
+          {showWeekControls && !privacyMode && (scrollEdges.left || scrollEdges.right) && (
+            <div className="-my-2 hidden md:flex">
+              {(["left", "right"] as const).map((side) => {
+                const earlier = side === "left";
+                const Icon = earlier ? ChevronLeft : ChevronRight;
+                const label = t(earlier ? "earlierWeeks" : "laterWeeks");
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    aria-label={label}
+                    title={label}
+                    disabled={!scrollEdges[side]}
+                    onClick={() => scrollWeeks(earlier ? -1 : 1)}
+                    className="grid size-8 cursor-pointer place-items-center rounded-md enabled:hover:bg-muted enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-35"
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
         <div
           role="img"
-          className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
           aria-label={`${t("legendLoss")} – ${t("legendGain")}`}
         >
           <span aria-hidden="true">{t("legendLoss")}</span>
@@ -734,15 +778,15 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                 timeZone: CALENDAR_TIME_ZONE,
               })}
             </p>
-            <div className="mt-1.5 space-y-1">
-              <div className="flex items-center justify-between gap-6 text-[11px] leading-relaxed">
+            <div className="mt-1.5 space-y-1 text-xs leading-relaxed">
+              <div className="flex items-center justify-between gap-6">
                 <span className="text-muted-foreground">{tooltipLabels.netWorth}</span>
                 <span className="font-medium tabular-nums whitespace-nowrap text-foreground">
                   {privacyMode ? "***" : formatCurrency(tooltip.day.netWorth!, baseCurrency)}
                 </span>
               </div>
               {tooltip.day.change !== null && (
-                <div className="flex items-center justify-between gap-6 text-[11px] leading-relaxed">
+                <div className="flex items-center justify-between gap-6">
                   <span className="text-muted-foreground">{tooltipLabels.change}</span>
                   <span
                     className={cn(
@@ -764,7 +808,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
               {!privacyMode && (tooltip.day.label || tooltip.day.note) && (
                 <div className="mt-1.5 space-y-1 border-t border-border/40 pt-1.5">
                   {tooltip.day.label && (
-                    <div className="flex items-start justify-between gap-4 text-[11px] leading-relaxed">
+                    <div className="flex items-start justify-between gap-4">
                       <span className="shrink-0 text-muted-foreground">
                         {t("snapshotLabel.label")}
                       </span>
@@ -774,7 +818,7 @@ export function HistoryHeatmap({ snapshots, baseCurrency, labels }: Props) {
                     </div>
                   )}
                   {tooltip.day.note && (
-                    <div className="space-y-0.5 text-[11px] leading-relaxed">
+                    <div className="space-y-0.5">
                       <span className="text-muted-foreground">{t("snapshotLabel.note")}</span>
                       <p className="max-w-[16rem] whitespace-pre-wrap text-foreground">
                         {tooltip.day.note}
