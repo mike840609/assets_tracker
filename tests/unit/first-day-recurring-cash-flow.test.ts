@@ -144,7 +144,7 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     recurringCashTransaction: {
-      findMany: vi.fn(async () => h.dueRules),
+      findMany: vi.fn(async () => h.dueRules.map((r) => ({ account: { isActive: true }, ...r }))),
       update: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },

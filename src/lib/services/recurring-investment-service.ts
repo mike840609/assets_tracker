@@ -104,7 +104,7 @@ export async function materializeDueInvestments(
       account: { user: { demoWorkspace: null } },
       ...(ruleId ? { id: ruleId } : {}),
     },
-    include: { account: { select: { currency: true } } },
+    include: { account: { select: { currency: true, isActive: true } } },
   });
   if (dueRules.length === 0) return { created: 0, rulesProcessed: 0 };
 
@@ -116,7 +116,12 @@ export async function materializeDueInvestments(
     const endUtc = rule.endDate ? utcDateOnly(rule.endDate) : null;
     const stillActive = !endUtc || nextRunDate.getTime() <= endUtc.getTime();
 
-    if (occurrences.length === 0) {
+    // An archived account is closed and hidden (no detail page to pause the
+    // rule from), so its due occurrences are skipped, not posted. The schedule
+    // still advances: unarchiving resumes at the next date instead of
+    // back-filling every period it spent archived.
+    if (!rule.account.isActive) log.info("cron.investment.skip_archived", { ruleId: rule.id });
+    if (occurrences.length === 0 || !rule.account.isActive) {
       await prisma.recurringInvestment.updateMany({
         where: {
           id: rule.id,

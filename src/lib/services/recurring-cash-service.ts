@@ -154,6 +154,7 @@ export async function materializeDueRecurringTransactions(
       account: { user: { demoWorkspace: null } },
       ...(ruleId ? { id: ruleId } : {}),
     },
+    include: { account: { select: { isActive: true } } },
   });
 
   let created = 0;
@@ -162,9 +163,14 @@ export async function materializeDueRecurringTransactions(
     const endUtc = rule.endDate ? utcDateOnly(rule.endDate) : null;
     const stillActive = !endUtc || nextRunDate.getTime() <= endUtc.getTime();
 
+    // An archived account is closed and hidden (no detail page to pause the
+    // rule from), so its due occurrences are skipped, not posted. The schedule
+    // still advances: unarchiving resumes at the next date instead of
+    // back-filling every period it spent archived.
+    if (!rule.account.isActive) log.info("cron.recurring.skip_archived", { ruleId: rule.id });
     // Expired rule that was still flagged active (e.g. endDate < nextRunDate):
     // nothing to post, just advance + deactivate.
-    if (occurrences.length === 0) {
+    if (occurrences.length === 0 || !rule.account.isActive) {
       await prisma.recurringCashTransaction.updateMany({
         where: {
           id: rule.id,

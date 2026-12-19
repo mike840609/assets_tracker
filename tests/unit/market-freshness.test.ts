@@ -40,7 +40,11 @@ describe("portfolio freshness", () => {
     expect(result.lastExchangeRateUpdate).toBe(latest.toISOString());
     expect(db.holding.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { account: { userId: "owner" }, assetType: { not: "OTHER" }, quantity: { gt: 0 } },
+        where: {
+          account: { userId: "owner", isActive: true },
+          assetType: { not: "OTHER" },
+          quantity: { gt: 0 },
+        },
         distinct: ["symbol"],
       }),
     );

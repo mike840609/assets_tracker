@@ -123,6 +123,8 @@ vi.mock("@/lib/prisma", () => ({
 import { materializeDueInvestments } from "@/lib/services/recurring-investment-service";
 import { DCA_PRICE_MAX_AGE_MS } from "@/lib/refresh-policy";
 
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+
 const d = (s: string) => new Date(`${s}T00:00:00.000Z`);
 
 /** The clock every rule below is materialized against. */
@@ -157,7 +159,7 @@ function rule(over: Record<string, unknown> = {}) {
     startDate: d("2026-06-10"),
     endDate: null,
     nextRunDate: d("2026-06-10"),
-    account: { currency: "USD" },
+    account: { currency: "USD", isActive: true },
     ...over,
   };
 }
@@ -211,11 +213,67 @@ describe("materializeDueInvestments", () => {
     ]);
   });
 
+  it("posts nothing for an archived account but still advances its schedule", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.priceCache.findUnique).mockClear();
+    const updatedAt = d("2026-06-01");
+    h.dueRules = [rule({ updatedAt, account: { currency: "USD", isActive: false } })];
+
+    const result = await materializeDueInvestments(d("2026-06-14"));
+
+    expect(result).toEqual({ created: 0, rulesProcessed: 1 });
+    expect(h.createManyCalls).toEqual([]);
+    expect(h.upserts).toEqual([]);
+    expect(h.holdingUpdates).toEqual([]);
+    expect(h.accountUpdates).toEqual([]);
+    // No price lookup for a buy that will not happen.
+    expect(vi.mocked(prisma.priceCache.findUnique)).not.toHaveBeenCalled();
+    expect(iso(h.ruleUpdates[0].data.nextRunDate as Date)).toBe("2026-07-10");
+    // The rule itself stays enabled, so unarchiving resumes it.
+    expect(h.ruleUpdates[0].data.isActive).toBe(true);
+    // Guarded like every other advance: a rule edited meanwhile loses the CAS.
+    expect(h.ruleUpdates[0].where).toEqual({
+      id: "r1",
+      isActive: true,
+      nextRunDate: d("2026-06-10"),
+      updatedAt,
+    });
+  });
+
+  it("still ends a rule past its end date while the account is archived", async () => {
+    h.dueRules = [
+      rule({ endDate: d("2026-06-30"), account: { currency: "USD", isActive: false } }),
+    ];
+
+    await materializeDueInvestments(d("2026-06-14"));
+
+    expect(h.createManyCalls).toEqual([]);
+    expect(h.ruleUpdates[0].data.isActive).toBe(false);
+  });
+
+  it("does not back-fill the periods an account spent archived", async () => {
+    // Archived since April: three monthly buys came due and were skipped.
+    h.dueRules = [
+      rule({
+        startDate: d("2026-04-10"),
+        nextRunDate: d("2026-04-10"),
+        account: { currency: "USD", isActive: false },
+      }),
+    ];
+
+    await materializeDueInvestments(d("2026-06-14"));
+
+    expect(h.createManyCalls).toEqual([]);
+    expect(h.accountUpdates).toEqual([]);
+    // Unarchiving after this run resumes at the next date, July 10.
+    expect(iso(h.ruleUpdates[0].data.nextRunDate as Date)).toBe("2026-07-10");
+  });
+
   it("converts the amount when account and price currencies differ", async () => {
     // Account in TWD, NVDA priced in USD. 30000 TWD * (USD per TWD) ÷ price.
     h.rates = new Map([["USD_TWD", 30]]); // resolveRate(TWD→USD) = 1/30
     h.prices = [freshPrice()];
-    h.dueRules = [rule({ amount: 30000, account: { currency: "TWD" } })];
+    h.dueRules = [rule({ amount: 30000, account: { currency: "TWD", isActive: true } })];
 
     await materializeDueInvestments(d("2026-06-14"));
 
@@ -310,7 +368,7 @@ describe("materializeDueInvestments", () => {
     // TWD account buying a USD-priced stock, but the rate map is empty.
     h.rates = new Map();
     h.prices = [freshPrice()];
-    h.dueRules = [rule({ amount: 30000, account: { currency: "TWD" } })];
+    h.dueRules = [rule({ amount: 30000, account: { currency: "TWD", isActive: true } })];
     const result = await materializeDueInvestments(d("2026-06-14"));
 
     // Must NOT fall back to rate 1 (which would mint ~150 shares instead of ~5).
@@ -413,7 +471,7 @@ describe("materializeDueInvestments — cutoff & filtering", () => {
         account: { user: { demoWorkspace: null } },
         id: "rule-7",
       },
-      include: { account: { select: { currency: true } } },
+      include: { account: { select: { currency: true, isActive: true } } },
     });
   });
 

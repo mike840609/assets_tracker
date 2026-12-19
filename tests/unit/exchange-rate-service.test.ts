@@ -141,6 +141,18 @@ describe("getUnresolvedRatePairs", () => {
     await expect(getUnresolvedRatePairs("user-1", "TWD")).resolves.toEqual([]);
   });
 
+  it("asks only for open positions, so a closed one cannot raise a missing-rate warning", async () => {
+    await getUnresolvedRatePairs("user-1", "USD");
+
+    expect(vi.mocked(prisma.account.findMany)).toHaveBeenCalledWith({
+      where: { userId: "user-1", isActive: true },
+      select: {
+        currency: true,
+        holdings: { where: { quantity: { gt: 0 } }, select: { currency: true, symbol: true } },
+      },
+    });
+  });
+
   it("ignores the base currency itself", async () => {
     db.accounts = [{ currency: "USD", holdings: [] }];
 

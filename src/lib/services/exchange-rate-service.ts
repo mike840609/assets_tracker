@@ -475,6 +475,7 @@ export async function getUnresolvedRatePairs(
 ): Promise<string[]> {
   "use cache";
   cacheTag("exchange-rates");
+  cacheTag("accounts");
   cacheTag(`accounts:${userId}`);
   cacheTag("goals");
   cacheTag(`goals:${userId}`);
@@ -485,7 +486,11 @@ export async function getUnresolvedRatePairs(
   const [accounts, goals, snapshotCurrencies, allRatesMap] = await Promise.all([
     prisma.account.findMany({
       where: { userId, isActive: true },
-      select: { currency: true, holdings: { select: { currency: true, symbol: true } } },
+      // Open positions only: a closed one is worth zero, so its rate converts nothing.
+      select: {
+        currency: true,
+        holdings: { where: { quantity: { gt: 0 } }, select: { currency: true, symbol: true } },
+      },
     }),
     prisma.goal.findMany({ where: { userId }, select: { targetCurrency: true } }),
     // Prisma's in-memory distinct otherwise transfers every historical row

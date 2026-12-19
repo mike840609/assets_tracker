@@ -350,7 +350,7 @@ describe("refreshAllPrices — cron-wide symbol collection", () => {
     await refreshAllPrices();
 
     expect(prisma.holding.findMany).toHaveBeenCalledWith({
-      where: { quantity: { gt: 0 }, account: { user: { demoWorkspace: null } } },
+      where: { quantity: { gt: 0 }, account: { isActive: true, user: { demoWorkspace: null } } },
       select: { symbol: true, assetType: true },
       distinct: ["symbol"],
     });
@@ -433,14 +433,14 @@ describe("manual refresh failure scope", () => {
 describe("manual refresh symbol collection", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("skips closed positions, such as an option the cron settled at expiry", async () => {
+  it("skips closed positions and archived accounts, neither of which is valued", async () => {
     vi.mocked(prisma.holding.findMany).mockResolvedValueOnce([] as never);
     vi.mocked(prisma.stockWatchItem.findMany).mockResolvedValueOnce([] as never);
 
     const result = await refreshPricesForUser("owner", { force: true });
 
     expect(prisma.holding.findMany).toHaveBeenCalledWith({
-      where: { quantity: { gt: 0 }, account: { userId: "owner" } },
+      where: { quantity: { gt: 0 }, account: { userId: "owner", isActive: true } },
       select: { symbol: true, assetType: true },
       distinct: ["symbol"],
     });
