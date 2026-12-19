@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 type Props = { assets: number; liabilities: number; privacy: boolean };
 
-export function MobileComposition({ assets, liabilities, privacy }: Props) {
+export function BalanceComposition({ assets, liabilities, privacy }: Props) {
   const t = useTranslations("netWorthCard");
   const locale = useLocale();
   const total = assets + liabilities;
@@ -21,8 +21,8 @@ export function MobileComposition({ assets, liabilities, privacy }: Props) {
 
   return (
     <div
-      data-testid="mobile-composition"
-      className="relative col-span-2 mt-4 flex flex-col gap-2 text-xs tabular-nums md:hidden"
+      data-testid="balance-composition"
+      className="relative col-span-2 mt-4 flex flex-col gap-2 text-xs tabular-nums"
     >
       <div
         aria-hidden="true"
@@ -36,12 +36,12 @@ export function MobileComposition({ assets, liabilities, privacy }: Props) {
         )}
       </div>
       <dl className="flex justify-between font-medium">
-        <div>
-          <dt className="sr-only">{t("assets")}</dt>
+        <div className="flex items-baseline gap-1.5">
+          <dt className="sr-only text-muted-foreground lg:not-sr-only">{t("assets")}</dt>
           <dd className="text-[var(--gain-ink)]">{share(assets, liabilities, 1000 - tenths)}</dd>
         </div>
-        <div>
-          <dt className="sr-only">{t("liabilities")}</dt>
+        <div className="flex items-baseline gap-1.5">
+          <dt className="sr-only text-muted-foreground lg:not-sr-only">{t("liabilities")}</dt>
           <dd className="text-[var(--loss-ink)]">{share(liabilities, assets, tenths)}</dd>
         </div>
       </dl>

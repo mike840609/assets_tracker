@@ -3,23 +3,35 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TrendingUp, ArrowRight } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { SummaryTitle, useSummaryHighlight } from "./dashboard-summary";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 /**
  * Dashboard rail fallback shown when the user has no goals. Projections is a
  * sub-tab of /goals, so without this the planning rail is empty and the feature
- * has no home-screen scent for goal-less users. A whole-card deep link into the
- * Projections sub-tab fills that gap; the in-card link on GoalsMilestoneCard
- * covers the has-goals case.
+ * has no home-screen scent for goal-less users. Keep the projection link
+ * separate from the menu when this card is selected as the highlight.
  */
 export function ProjectionEntryCard() {
   const t = useTranslations("goalsMilestone");
+  const highlighted = useSummaryHighlight("goals");
   return (
-    <Link
-      href="/goals#projections"
-      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    <Card
+      className={
+        highlighted
+          ? "justify-center rounded-2xl"
+          : "gap-0 py-0 transition-colors hover:bg-muted/30"
+      }
     >
-      <Card className="transition-colors hover:bg-muted/30">
+      {highlighted && (
+        <CardHeader>
+          <SummaryTitle panel="goals" />
+        </CardHeader>
+      )}
+      <Link
+        href="/goals#projections"
+        className={`group block rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${highlighted ? "" : "py-4"}`}
+      >
         <CardContent className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2">
@@ -33,7 +45,7 @@ export function ProjectionEntryCard() {
           </div>
           <p className="text-sm text-muted-foreground">{t("projectionHint")}</p>
         </CardContent>
-      </Card>
-    </Link>
+      </Link>
+    </Card>
   );
 }

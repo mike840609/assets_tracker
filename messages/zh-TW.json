@@ -241,6 +241,21 @@
     "emptyDescription": "從新增第一個帳戶開始——銀行帳戶、券商、加密貨幣錢包，或任何您想追蹤的項目。",
     "emptyAction": "新增您的第一個帳戶",
     "emptyHint": "系統每日擷取快照，隨著歷史累積，圖表會逐漸顯示。",
+    "summary": {
+      "choose": "選擇右上角卡片",
+      "changes": "淨資產變化",
+      "goals": "目標進度",
+      "currency": "貨幣曝險",
+      "week": "本週",
+      "month": "本月",
+      "year": "今年",
+      "trailingYear": "近一年",
+      "past90Days": "近 90 天",
+      "sinceFirst": "自首次記錄",
+      "comparison": "比較基準日",
+      "missing": "尚無快照",
+      "method": "本週、本月及今年以期初前最後一筆快照為準。近 90 天與近一年採用對應日期當天或之前最近的快照。「自首次記錄」採用第一筆快照。變化包含存提款。"
+    },
     "viewFullHistory": "查看完整歷史記錄",
     "onboarding": {
       "eyebrow": "預設保護隱私",
@@ -767,6 +782,8 @@
       }
     },
     "activityYear": "{year} 年活動",
+    "earlierWeeks": "查看較早的週次",
+    "laterWeeks": "查看較晚的週次",
     "netWorth": "淨資產",
     "change": "變化",
     "selectedSnapshot": "已選取快照",
@@ -879,6 +896,7 @@
     "colCategory": "類別",
     "colType": "類型",
     "colValue": "價值（{currency}）",
+    "colShare": "佔比",
     "colPercentage": "%",
     "total": "小計"
   },
@@ -1560,6 +1578,7 @@
     "latestPrice": "最新價格",
     "recorded": "記錄",
     "recordPeriod": "{days, plural, =0 {今日開始追蹤} other {已追蹤 # 天}}",
+    "recordPeriodShort": "{days, plural, =0 {今天} other {# 天}}",
     "change": "變動",
     "changePercent": "變動 %",
     "unavailable": "無法取得",

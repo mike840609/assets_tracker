@@ -241,6 +241,21 @@
     "emptyDescription": "Start by adding your first account — a bank account, brokerage, crypto wallet, or anything else you want to track.",
     "emptyAction": "Add your first account",
     "emptyHint": "Snapshots are captured daily, so charts fill in as your history grows.",
+    "summary": {
+      "choose": "Choose top-right card",
+      "changes": "Net Worth Change",
+      "goals": "Goal Progress",
+      "currency": "Currency Exposure",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year",
+      "trailingYear": "Past year",
+      "past90Days": "Past 90 days",
+      "sinceFirst": "Since start",
+      "comparison": "Comparison dates",
+      "missing": "No snapshot",
+      "method": "Changes include deposits and withdrawals. Each period uses the last snapshot before it began. Rolling periods use the closest snapshot on or before the comparison date. “Since start” uses your first snapshot."
+    },
     "viewFullHistory": "View full history",
     "onboarding": {
       "eyebrow": "Private by default",
@@ -767,6 +782,8 @@
       }
     },
     "activityYear": "{year} activity",
+    "earlierWeeks": "Show earlier weeks",
+    "laterWeeks": "Show later weeks",
     "netWorth": "Net worth",
     "change": "Change",
     "selectedSnapshot": "Selected snapshot",
@@ -879,6 +896,7 @@
     "colCategory": "Category",
     "colType": "Type",
     "colValue": "Value ({currency})",
+    "colShare": "Share",
     "colPercentage": "%",
     "total": "Total"
   },
@@ -1560,6 +1578,7 @@
     "latestPrice": "Latest price",
     "recorded": "Recorded",
     "recordPeriod": "{days, plural, =0 {Tracked today} =1 {Tracked for 1 day} other {Tracked for # days}}",
+    "recordPeriodShort": "{days, plural, =0 {Tracked today} =1 {1 day} other {# days}}",
     "change": "Change",
     "changePercent": "Change %",
     "unavailable": "Unavailable",

@@ -204,13 +204,13 @@ export function AllocationChart({ summary }: { summary: NetWorthSummary }) {
               </div>
 
               {/* Custom legend below */}
-              <div className="w-full space-y-1 pt-1">
+              <div className="@container w-full space-y-1 pt-1">
                 {data.map((item, index) => {
                   const isActive = activeIndex === index;
                   return (
                     <div
                       key={item.name}
-                      className={`group flex items-center gap-2 ${isCompact ? "px-2 py-1" : "px-2.5 py-1.5"} rounded-lg cursor-pointer transition-all duration-200 ${
+                      className={`group flex flex-wrap items-center gap-x-2 gap-y-0.5 @max-[15rem]:gap-x-1.5 @max-[15rem]:px-0 ${isCompact ? "px-2 py-1" : "px-2.5 py-1.5"} rounded-lg cursor-pointer transition-all duration-200 ${
                         isActive ? "bg-accent/80 shadow-sm scale-[1.01]" : "hover:bg-accent/50"
                       }`}
                       onMouseEnter={() => setActiveIndex(index)}
@@ -222,15 +222,15 @@ export function AllocationChart({ summary }: { summary: NetWorthSummary }) {
                         className={`w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-200 ${isActive ? "scale-125" : ""}`}
                         style={{ background: COLORS[index % COLORS.length] }}
                       />
-                      <span className="text-sm text-foreground font-medium truncate flex-1 min-w-0">
+                      <span className="text-sm text-foreground font-medium @max-[15rem]:text-xs">
                         {item.name}
                       </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="ml-auto flex items-center gap-1.5 shrink-0 @max-[15rem]:gap-1">
                         <span className="text-xs tabular-nums text-muted-foreground font-medium">
                           {privacyMode ? "••••" : formatCurrency(item.value, summary.baseCurrency)}
                         </span>
                         <span
-                          className={`text-[11px] tabular-nums font-semibold px-1.5 py-0.5 rounded-full transition-colors duration-200 ${
+                          className={`text-xs tabular-nums font-semibold px-1.5 py-0.5 rounded-full @max-[15rem]:px-0.5 transition-colors duration-200 ${
                             isActive
                               ? "bg-foreground/10 text-foreground"
                               : "bg-muted text-muted-foreground"

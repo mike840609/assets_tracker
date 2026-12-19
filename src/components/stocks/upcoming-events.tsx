@@ -5,10 +5,13 @@ import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { PortfolioEvent } from "@/lib/services/portfolio-events";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { cn } from "@/lib/utils";
 import { FeedVersion } from "./event-feed-provider";
 import { loadFeed, readFeed } from "./event-feed";
 import styles from "./upcoming-events.module.css";
 
+const DASHBOARD_PREVIEW_EVENTS = 4;
 const PREVIEW_DAYS = 3;
 const PREVIEW_PER_DAY = 3;
 
@@ -20,6 +23,8 @@ export function UpcomingEvents({ dashboard = false }: { dashboard?: boolean }) {
 function Timeline({ version, dashboard }: { version: string; dashboard: boolean }) {
   const t = useTranslations("stocks.events");
   const locale = useLocale();
+  const narrow = useIsMobile(1024);
+  const desktopDashboard = dashboard && !narrow;
   const [events, setEvents] = useState<PortfolioEvent[] | undefined>(
     () => readFeed(version)?.events,
   );
@@ -66,24 +71,30 @@ function Timeline({ version, dashboard }: { version: string; dashboard: boolean 
 
   // The feed is already ordered by Taiwan day. Keep events on the same date together.
   const days = new Map<string, PortfolioEvent[]>();
-  for (const event of events) {
+  const preview =
+    desktopDashboard && !expanded ? events.slice(0, DASHBOARD_PREVIEW_EVENTS) : events;
+  for (const event of preview) {
     const day = days.get(event.date);
     if (day) day.push(event);
     else days.set(event.date, [event]);
   }
 
   const dates = Array.from(days);
-  const canExpand =
-    dates.length > PREVIEW_DAYS || dates.some(([, items]) => items.length > PREVIEW_PER_DAY);
-  const visible = expanded ? dates : dates.slice(0, PREVIEW_DAYS);
+  const single = desktopDashboard && events.length === 1;
+  const canExpand = desktopDashboard
+    ? events.length > DASHBOARD_PREVIEW_EVENTS
+    : dates.length > PREVIEW_DAYS || dates.some(([, items]) => items.length > PREVIEW_PER_DAY);
+  const visible = expanded || desktopDashboard ? dates : dates.slice(0, PREVIEW_DAYS);
   const dateFormat = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     timeZone: "UTC",
   });
   return (
-    <Card size="sm" className="px-4">
-      <div className="flex items-center gap-3">
+    <Card size="sm" className={cn("px-4", single && "flex-row items-center gap-5")}>
+      <div
+        className={cn("flex items-center gap-3", single && "shrink-0 border-r border-border pr-5")}
+      >
         <CardTitle>{t("title")}</CardTitle>
         <span className="text-xs text-muted-foreground">{t("period")}</span>
         {canExpand && (
@@ -98,13 +109,16 @@ function Timeline({ version, dashboard }: { version: string; dashboard: boolean 
           </button>
         )}
       </div>
-      <div className={styles.timeline}>
+      <div className={cn(styles.timeline, single && "min-w-0 flex-1")}>
         <ol
           aria-label={t("title")}
           className={visible.length > 1 && visible.length <= 4 ? styles.across : undefined}
         >
           {visible.map(([date, items], index) => (
-            <li key={date} className={styles.day}>
+            <li
+              key={date}
+              className={cn(styles.day, single && "grid-cols-[auto_1rem_minmax(0,1fr)]!")}
+            >
               <time
                 dateTime={date}
                 className={index === 0 ? "font-medium text-primary" : "text-muted-foreground"}
@@ -113,27 +127,29 @@ function Timeline({ version, dashboard }: { version: string; dashboard: boolean 
               </time>
               <span aria-hidden className={styles.marker} />
               <ul className="space-y-1.5">
-                {(expanded ? items : items.slice(0, PREVIEW_PER_DAY)).map((event) => (
-                  <li
-                    key={event.symbol + event.kind}
-                    className={`${styles.event} flex flex-wrap items-baseline gap-x-2`}
-                  >
-                    <span className="break-all font-mono font-medium">{event.symbol}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {event.kind === "dividend"
-                        ? t("dividend")
-                        : [
-                            t("earnings"),
-                            event.session === "UNKNOWN"
-                              ? null
-                              : t(event.session === "BMO" ? "beforeOpen" : "afterClose"),
-                            event.isEstimate ? t("estimate") : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                    </span>
-                  </li>
-                ))}
+                {(expanded || desktopDashboard ? items : items.slice(0, PREVIEW_PER_DAY)).map(
+                  (event) => (
+                    <li
+                      key={event.symbol + event.kind}
+                      className={`${styles.event} flex flex-wrap items-baseline gap-x-2`}
+                    >
+                      <span className="break-all font-mono font-medium">{event.symbol}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {event.kind === "dividend"
+                          ? t("dividend")
+                          : [
+                              t("earnings"),
+                              event.session === "UNKNOWN"
+                                ? null
+                                : t(event.session === "BMO" ? "beforeOpen" : "afterClose"),
+                              event.isEstimate ? t("estimate") : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                      </span>
+                    </li>
+                  ),
+                )}
               </ul>
             </li>
           ))}

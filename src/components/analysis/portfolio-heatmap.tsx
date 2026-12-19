@@ -8,7 +8,7 @@ import { Treemap, type TreemapNode } from "recharts";
 import { useDensity } from "@/components/layout/density-context";
 import { usePrivacyMode } from "@/components/layout/privacy-mode-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useContainerSize } from "@/hooks/use-container-size";
+import { useContainerSize, useContainerWidth } from "@/hooks/use-container-size";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { formatCurrency } from "@/lib/currencies";
 import { cn } from "@/lib/utils";
@@ -218,6 +218,12 @@ export function PortfolioHeatmap({
   const isPhone = useIsMobile(640);
   const shouldReduceMotion = useReducedMotion();
   const chartSummaryId = useId();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const cardWidth = useContainerWidth(cardRef);
+  const singleColumn = useIsMobile(1024);
+  // The dashboard has a fixed-height slot beside allocation. Let the actual
+  // card width (including sidebar changes) decide where the legend fits.
+  const stacked = fillHeight && !singleColumn && cardWidth > 0 && cardWidth < 672;
   const chartRef = useRef<HTMLDivElement>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const [activeNode, setActiveNode] = useState<HeatmapNode | null>(null);
@@ -233,10 +239,10 @@ export function PortfolioHeatmap({
     if (chartWidth < 760) return Math.max(240, Math.round(chartWidth * 0.55));
     return isCompact ? 220 : 280;
   }, [chartWidth, hasVisibleSelection, isCompact, isPhone]);
-  // In fillHeight mode the container stretches to the taller side panel; render the
-  // treemap at that measured height so it consumes the gap instead of leaving it blank.
+  // The compact legend shares the slot with the plot. Use the remaining
+  // height, even when it is shorter than the standalone chart.
   const chartHeight =
-    fillHeight && !isPhone && chartContainerHeight > baseChartHeight
+    fillHeight && !singleColumn && chartContainerHeight > 0
       ? chartContainerHeight
       : baseChartHeight;
 
@@ -421,7 +427,7 @@ export function PortfolioHeatmap({
     ) : null;
 
   return (
-    <Card size={isCompact ? "sm" : "default"} style={heatmapStyle}>
+    <Card ref={cardRef} size={isCompact ? "sm" : "default"} style={heatmapStyle}>
       <CardHeader className="pb-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
@@ -462,12 +468,20 @@ export function PortfolioHeatmap({
           <>
             <div
               className={cn(
-                "grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]",
+                "grid gap-3",
+                stacked
+                  ? "grid-cols-1 grid-rows-[minmax(0,1fr)_auto]"
+                  : "sm:gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]",
                 fillHeight && "lg:min-h-0 lg:flex-1",
               )}
             >
               <div className={cn("min-w-0", fillHeight && "lg:flex lg:min-h-0 lg:flex-col")}>
-                <div className="mb-2 flex min-h-8 items-center gap-2 overflow-hidden">
+                <div
+                  className={cn(
+                    "mb-2 flex min-h-8 items-center gap-2 overflow-hidden",
+                    stacked && !selectedAccount && "hidden",
+                  )}
+                >
                   {selectedAccount && (
                     <>
                       <button
@@ -496,10 +510,9 @@ export function PortfolioHeatmap({
                   aria-hidden={privacyMode || undefined}
                   className={cn(
                     "relative min-h-[168px] overflow-hidden bg-[color-mix(in_oklch,var(--muted)_24%,var(--card))] ring-1 ring-border/60 sm:min-h-[240px] transition-[filter] duration-300",
-                    fillHeight ? "lg:flex-1" : "lg:min-h-0",
+                    fillHeight ? "lg:min-h-0 lg:flex-1" : "lg:min-h-0",
                     privacyMode && "blur-sm pointer-events-none select-none",
                   )}
-                  style={fillHeight ? { minHeight: baseChartHeight } : undefined}
                   role="img"
                   aria-label={chartLabel}
                   aria-describedby={chartSummaryId}
@@ -536,13 +549,15 @@ export function PortfolioHeatmap({
               <div
                 className={cn("min-w-0 space-y-3", fillHeight && "lg:flex lg:min-h-0 lg:flex-col")}
               >
-                {renderDetailCard("hidden sm:block")}
+                {!stacked && renderDetailCard("hidden sm:block")}
 
                 {selectedAccount?.children && selectedAccount.children.length > 0 ? (
                   <div
                     className={cn(
-                      "max-h-[15rem] space-y-1 overflow-y-auto rounded-xl border border-border/60 bg-muted/10 p-1 sm:max-h-[18rem] lg:max-h-[23rem]",
-                      fillHeight && "lg:min-h-0 lg:flex-1",
+                      stacked
+                        ? "grid max-h-32 grid-cols-2 gap-1.5 overflow-y-auto"
+                        : "max-h-[15rem] space-y-1 overflow-y-auto rounded-xl border border-border/60 bg-muted/10 p-1 sm:max-h-[18rem] lg:max-h-[23rem]",
+                      fillHeight && !stacked && "lg:min-h-0 lg:flex-1",
                     )}
                   >
                     {selectedAccount.children.map((child) => (
@@ -555,6 +570,7 @@ export function PortfolioHeatmap({
                         aria-pressed={activeNode?.id === child.id}
                         className={cn(
                           "grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:min-h-10",
+                          stacked && "min-w-0 gap-x-2 bg-muted/30 px-2 py-1.5",
                           activeNode?.id === child.id &&
                             "bg-[color:var(--heatmap-child-active-bg)] ring-1 ring-inset ring-[color:var(--heatmap-child-active-border)]",
                         )}
@@ -570,7 +586,9 @@ export function PortfolioHeatmap({
                           style={{ backgroundColor: tileFill(child.color, false, child.tone) }}
                         />
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium">{child.name}</span>
+                          <span className="block truncate text-sm font-medium" title={child.name}>
+                            {child.name}
+                          </span>
                           <span
                             className={cn(
                               "mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs",
@@ -583,7 +601,7 @@ export function PortfolioHeatmap({
                             <span className="min-w-0 truncate font-medium tabular-nums">
                               {privacyMode
                                 ? HIDDEN
-                                : formatCurrency(child.value, summary.baseCurrency, true)}
+                                : formatCurrency(child.value, summary.baseCurrency, !stacked)}
                             </span>
                           </span>
                         </span>
@@ -594,8 +612,10 @@ export function PortfolioHeatmap({
                   <div className="relative sm:contents">
                     <div
                       className={cn(
-                        "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 pr-2 overscroll-x-contain scrollbar-none sm:mx-0 sm:grid sm:max-h-[18rem] sm:grid-cols-2 sm:gap-1.5 sm:overflow-x-visible sm:overflow-y-auto sm:px-0 lg:block lg:max-h-[23rem] lg:space-y-1.5",
-                        fillHeight && "lg:min-h-0 lg:flex-1",
+                        stacked
+                          ? "grid max-h-32 grid-cols-2 gap-1.5 overflow-y-auto"
+                          : "-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 pr-2 overscroll-x-contain scrollbar-none sm:mx-0 sm:grid sm:max-h-[18rem] sm:grid-cols-2 sm:gap-1.5 sm:overflow-x-visible sm:overflow-y-auto sm:px-0 lg:block lg:max-h-[23rem] lg:space-y-1.5",
+                        fillHeight && !stacked && "lg:min-h-0 lg:flex-1",
                       )}
                       style={
                         isPhone
@@ -621,6 +641,7 @@ export function PortfolioHeatmap({
                           aria-pressed={selectedAccountId === account.id}
                           className={cn(
                             "grid min-h-11 w-40 shrink-0 snap-start grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-full md:min-h-10",
+                            stacked && "min-w-0 bg-muted/30 px-2 py-1.5",
                             activeNode?.id === account.id || selectedAccountId === account.id
                               ? "border-[color:var(--heatmap-active-border)] bg-[color:var(--heatmap-active-bg)]"
                               : "border-transparent hover:bg-muted/60",
@@ -638,18 +659,41 @@ export function PortfolioHeatmap({
                               backgroundColor: tileFill(account.color, false, account.tone),
                             }}
                           />
-                          <span className="min-w-0">
-                            <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 lg:flex-col lg:items-stretch xl:flex-row xl:items-baseline">
-                              <span className="block truncate text-sm font-medium">
-                                {account.name}
-                              </span>
-                              <span className="shrink-0 truncate text-xs font-medium tabular-nums sm:max-w-[46%] sm:text-right lg:max-w-none lg:text-left xl:max-w-[46%] xl:text-right">
-                                {privacyMode
-                                  ? HIDDEN
-                                  : formatCurrency(account.value, summary.baseCurrency, true)}
-                              </span>
+                          <span
+                            className={cn(
+                              "grid min-w-0 gap-x-2 gap-y-0.5",
+                              stacked
+                                ? "grid-cols-[auto_minmax(0,1fr)]"
+                                : "sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_auto]",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "truncate text-sm font-medium",
+                                stacked && "col-span-full",
+                              )}
+                              title={account.name}
+                            >
+                              {account.name}
                             </span>
-                            <span className="block text-xs text-muted-foreground tabular-nums">
+                            <span
+                              className={cn(
+                                "truncate text-xs font-medium tabular-nums",
+                                stacked
+                                  ? "order-last text-right"
+                                  : "sm:text-right lg:text-left xl:text-right",
+                              )}
+                            >
+                              {privacyMode
+                                ? HIDDEN
+                                : formatCurrency(account.value, summary.baseCurrency, !stacked)}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-xs text-muted-foreground tabular-nums",
+                                !stacked && "col-span-full",
+                              )}
+                            >
                               {privacyMode ? HIDDEN : formatPercent(account.portfolioShare)}
                             </span>
                           </span>
