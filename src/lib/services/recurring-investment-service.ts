@@ -120,7 +120,7 @@ export async function materializeDueInvestments(
     // rule from), so its due occurrences are skipped, not posted. The schedule
     // still advances: unarchiving resumes at the next date instead of
     // back-filling every period it spent archived.
-    if (!rule.account.isActive) log.info("cron.recurring.skip_archived", { ruleId: rule.id });
+    if (!rule.account.isActive) log.info("cron.investment.skip_archived", { ruleId: rule.id });
     if (occurrences.length === 0 || !rule.account.isActive) {
       await prisma.recurringInvestment.updateMany({
         where: {

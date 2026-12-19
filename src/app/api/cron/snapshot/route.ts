@@ -142,6 +142,9 @@ export async function GET(request: Request) {
     // with its reason. Only a contract whose expiration-day intrinsic value is
     // genuinely 0 is written off as worthless.
     let expiredOptionsChanged = false;
+    // Archived accounts are deliberately included, unlike the recurring sweeps:
+    // expiry is a fact about the contract, not the user's intent, and a contract
+    // skipped here can never auto-settle later (the window above is one day).
     const expiredOptions = await prisma.holding.findMany({
       where: {
         assetType: "OPTION",

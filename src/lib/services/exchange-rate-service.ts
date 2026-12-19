@@ -475,6 +475,7 @@ export async function getUnresolvedRatePairs(
 ): Promise<string[]> {
   "use cache";
   cacheTag("exchange-rates");
+  cacheTag("accounts");
   cacheTag(`accounts:${userId}`);
   cacheTag("goals");
   cacheTag(`goals:${userId}`);

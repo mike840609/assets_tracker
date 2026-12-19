@@ -216,7 +216,8 @@ describe("materializeDueInvestments", () => {
   it("posts nothing for an archived account but still advances its schedule", async () => {
     const { prisma } = await import("@/lib/prisma");
     vi.mocked(prisma.priceCache.findUnique).mockClear();
-    h.dueRules = [rule({ account: { currency: "USD", isActive: false } })];
+    const updatedAt = d("2026-06-01");
+    h.dueRules = [rule({ updatedAt, account: { currency: "USD", isActive: false } })];
 
     const result = await materializeDueInvestments(d("2026-06-14"));
 
@@ -230,6 +231,24 @@ describe("materializeDueInvestments", () => {
     expect(iso(h.ruleUpdates[0].data.nextRunDate as Date)).toBe("2026-07-10");
     // The rule itself stays enabled, so unarchiving resumes it.
     expect(h.ruleUpdates[0].data.isActive).toBe(true);
+    // Guarded like every other advance: a rule edited meanwhile loses the CAS.
+    expect(h.ruleUpdates[0].where).toEqual({
+      id: "r1",
+      isActive: true,
+      nextRunDate: d("2026-06-10"),
+      updatedAt,
+    });
+  });
+
+  it("still ends a rule past its end date while the account is archived", async () => {
+    h.dueRules = [
+      rule({ endDate: d("2026-06-30"), account: { currency: "USD", isActive: false } }),
+    ];
+
+    await materializeDueInvestments(d("2026-06-14"));
+
+    expect(h.createManyCalls).toEqual([]);
+    expect(h.ruleUpdates[0].data.isActive).toBe(false);
   });
 
   it("does not back-fill the periods an account spent archived", async () => {
