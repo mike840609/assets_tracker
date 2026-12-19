@@ -21,10 +21,12 @@ export async function getMarketFreshness(userId: string, baseCurrency: string) {
 // can advance the persisted quote times without expiring the prices tag.
 async function getSymbols(userId: string) {
   "use cache";
-  cacheTag(`accounts:${userId}`);
+  // The global tag too: the cron settles expired options without a user tag.
+  cacheTag("accounts", `accounts:${userId}`);
   cacheLife("minutes");
   const holdings = await prisma.holding.findMany({
-    where: { account: { userId }, assetType: { not: "OTHER" } },
+    // Closed positions (incl. options settled at expiry) no longer get quotes.
+    where: { account: { userId }, assetType: { not: "OTHER" }, quantity: { gt: 0 } },
     select: { symbol: true },
     distinct: ["symbol"],
   });

@@ -350,7 +350,7 @@ describe("refreshAllPrices — cron-wide symbol collection", () => {
     await refreshAllPrices();
 
     expect(prisma.holding.findMany).toHaveBeenCalledWith({
-      where: { account: { user: { demoWorkspace: null } } },
+      where: { quantity: { gt: 0 }, account: { user: { demoWorkspace: null } } },
       select: { symbol: true, assetType: true },
       distinct: ["symbol"],
     });
@@ -428,6 +428,25 @@ describe("manual refresh failure scope", () => {
       });
     },
   );
+});
+
+describe("manual refresh symbol collection", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("skips closed positions, such as an option the cron settled at expiry", async () => {
+    vi.mocked(prisma.holding.findMany).mockResolvedValueOnce([] as never);
+    vi.mocked(prisma.stockWatchItem.findMany).mockResolvedValueOnce([] as never);
+
+    const result = await refreshPricesForUser("owner", { force: true });
+
+    expect(prisma.holding.findMany).toHaveBeenCalledWith({
+      where: { quantity: { gt: 0 }, account: { userId: "owner" } },
+      select: { symbol: true, assetType: true },
+      distinct: ["symbol"],
+    });
+    // Nothing open to price is not a failure.
+    expect(result.failed ?? 0).toBe(0);
+  });
 });
 
 describe("refreshPricesForStockSymbols — claim deduplication", () => {
