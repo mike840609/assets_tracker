@@ -19,7 +19,7 @@ vi.mock("@/lib/logger", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     recurringCashTransaction: {
-      findMany: vi.fn(async () => h.dueRules),
+      findMany: vi.fn(async () => h.dueRules.map((r) => ({ account: { isActive: true }, ...r }))),
       update: vi.fn(async (args: { where: unknown; data: Record<string, unknown> }) => {
         h.ruleUpdates.push(args);
         return {};
@@ -213,6 +213,32 @@ describe("materializeDueRecurringTransactions", () => {
     h.ruleUpdates = [];
     h.createManyCount = null;
     h.reservationCount = 1;
+  });
+
+  it("posts nothing to an archived account but still advances the schedule", async () => {
+    h.dueRules = [
+      {
+        id: "rule1",
+        accountId: "acc1",
+        type: "DEPOSIT",
+        amount: 100,
+        note: "Salary",
+        frequency: "WEEKLY",
+        startDate: d("2026-06-01"),
+        endDate: null,
+        nextRunDate: d("2026-06-01"),
+        account: { isActive: false },
+      },
+    ];
+
+    const result = await materializeDueRecurringTransactions(d("2026-06-14"));
+
+    expect(result).toEqual({ created: 0, rulesProcessed: 1 });
+    expect(h.createManyCalls).toEqual([]);
+    expect(h.accountUpdates).toEqual([]);
+    // Both due weeks are skipped; unarchiving resumes on 06-15, not with a back-fill.
+    expect(iso(h.ruleUpdates[0].data.nextRunDate as Date)).toBe("2026-06-15");
+    expect(h.ruleUpdates[0].data.isActive).toBe(true);
   });
 
   it("posts due occurrences and increments balance by the signed total", async () => {
@@ -416,6 +442,7 @@ describe("materializeDueRecurringTransactions — cutoff & filtering", () => {
         account: { user: { demoWorkspace: null } },
         id: "rule-1",
       },
+      include: { account: { select: { isActive: true } } },
     });
   });
 });

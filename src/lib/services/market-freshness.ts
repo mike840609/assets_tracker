@@ -25,8 +25,12 @@ async function getSymbols(userId: string) {
   cacheTag("accounts", `accounts:${userId}`);
   cacheLife("minutes");
   const holdings = await prisma.holding.findMany({
-    // Closed positions (incl. options settled at expiry) no longer get quotes.
-    where: { account: { userId }, assetType: { not: "OTHER" }, quantity: { gt: 0 } },
+    // Same set the refresh prices: open positions in active (unarchived) accounts.
+    where: {
+      account: { userId, isActive: true },
+      assetType: { not: "OTHER" },
+      quantity: { gt: 0 },
+    },
     select: { symbol: true },
     distinct: ["symbol"],
   });

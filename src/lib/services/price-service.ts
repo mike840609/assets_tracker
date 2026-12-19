@@ -528,7 +528,8 @@ export async function refreshAllPrices(): Promise<RefreshPricesResult> {
     prisma.holding.findMany({
       // A closed position (sold out, or an option the cron settled at expiry)
       // has no value to price, and an expired contract no longer has a quote.
-      where: { quantity: { gt: 0 }, account: { user: { demoWorkspace: null } } },
+      // An archived account's holdings are neither valued nor shown anywhere.
+      where: { quantity: { gt: 0 }, account: { isActive: true, user: { demoWorkspace: null } } },
       select: { symbol: true, assetType: true },
       distinct: ["symbol"],
     }),
@@ -553,7 +554,7 @@ export async function refreshPricesForUser(
 ): Promise<RefreshPricesResult> {
   const [holdings, trackedStocks] = await Promise.all([
     prisma.holding.findMany({
-      where: { quantity: { gt: 0 }, account: { userId } },
+      where: { quantity: { gt: 0 }, account: { userId, isActive: true } },
       select: { symbol: true, assetType: true },
       distinct: ["symbol"],
     }),
